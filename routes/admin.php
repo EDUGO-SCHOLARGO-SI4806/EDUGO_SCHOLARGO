@@ -1,10 +1,16 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
-use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', EnsureAdmin::class])
+/*
+|--------------------------------------------------------------------------
+| Rute Admin
+|--------------------------------------------------------------------------
+| Dimuat dari routes/web.php (require __DIR__.'/admin.php';)
+*/
+
+Route::middleware('admin')
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -16,4 +22,8 @@ Route::middleware(['auth', EnsureAdmin::class])
         Route::get('/documents/{document}', [AccountController::class, 'document'])->name('documents.show');
         Route::post('/accounts/{user}/approve', [AccountController::class, 'approve'])->name('accounts.approve');
         Route::post('/accounts/{user}/reject', [AccountController::class, 'reject'])->name('accounts.reject');
+        Route::post('/accounts/{user}/revoke', [AccountController::class, 'revoke'])->name('accounts.revoke');
+
+        // PBI-05 + PBI-06: setujui banyak akun sekaligus dari hasil filter
+        Route::post('/accounts-bulk/approve', [AccountController::class, 'bulkApprove'])->name('accounts.bulk-approve');
     });
