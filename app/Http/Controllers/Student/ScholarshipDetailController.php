@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
+use App\Models\User;
 use App\Models\StudentProfile;
 use App\Services\EligibilityService;
 use Illuminate\Http\Request;
@@ -24,11 +25,14 @@ class ScholarshipDetailController extends Controller
         $eligibility = $user?->role === 'mahasiswa'
             ? $checker->check(StudentProfile::where('user_id', $user->id)->first(), $scholarship)
             : null;
+        $isBookmarked = $user?->role === User::ROLE_STUDENT
+            && $user->favoriteBeasiswas()->whereKey($scholarship->id)->exists();
 
         return view('student.scholarships.show', [
             'scholarship'   => $scholarship,
             'periodeStatus' => $this->periodeStatus($scholarship),
             'eligibility'   => $eligibility,
+            'isBookmarked'  => $isBookmarked,
         ]);
     }
 

@@ -127,6 +127,17 @@
 
                 <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mt-1.5">{{ $scholarship->name }}</h1>
 
+                @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+                    <form method="POST" action="{{ route($isBookmarked ? 'student.bookmarks.destroy' : 'student.bookmarks.store', $scholarship->id) }}" class="mt-4">
+                        @csrf
+                        @if($isBookmarked) @method('DELETE') @endif
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border {{ $isBookmarked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }} text-xs font-bold transition">
+                            <span aria-hidden="true">🔖</span>{{ $isBookmarked ? 'Tersimpan · Hapus bookmark' : 'Simpan ke bookmark' }}
+                        </button>
+                        <a href="{{ route('student.bookmarks.index') }}" class="ml-2 text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
+                    </form>
+                @endif
+
                 <div class="flex flex-wrap items-center gap-3 mt-3 text-xs">
                     <span class="px-3 py-1 bg-brand-50 text-brand-700 font-bold rounded-full border border-brand-200">
                         {{ $scholarship->category ?? 'Pendanaan Penuh' }}

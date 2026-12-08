@@ -58,6 +58,8 @@
         .sisa { font-size:11px; font-weight:600; color:#b45309; }
         .meta { font-size:11px; color:var(--muted); }
         .btn-detail { background:var(--green-btn); color:#fff; font-weight:600; font-size:14px; padding:12px 16px; border-radius:8px; }
+        .btn-bookmark { background:#fff; color:var(--green); border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+        .btn-bookmark:hover { background:#ecfdf5; }
         .card .row + .row { margin-top:14px; }
 
         .empty { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:48px; text-align:center; color:var(--muted); grid-column:1/-1; }
@@ -96,6 +98,9 @@
     <nav class="menu">
         <a href="{{ route('beasiswa.index') }}" class="on">Beranda</a>
         @auth
+            @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                <a href="{{ route('student.bookmarks.index') }}">🔖 Tersimpan</a>
+            @endif
             <a href="{{ route('profile.show') }}">Profil</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
                 @csrf
@@ -110,6 +115,11 @@
 </header>
 
 <main class="wrap">
+    @if (session('status'))
+        <div role="status" style="margin-bottom:16px;padding:12px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;color:#047857;font-size:13px;font-weight:600;">
+            {{ session('status') }}
+        </div>
+    @endif
     <form id="filter-form" method="GET" action="{{ route('beasiswa.index') }}">
         <section class="hero">
             <h1>Temukan &amp; Daftar Beasiswa Impianmu dengan Mudah</h1>
@@ -194,6 +204,21 @@
                         </svg>
                     </span>
                     {{ $b->penyelenggara }}
+                    @auth
+                        @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                            @if(in_array($b->id, $bookmarkedIds, true))
+                                <form method="POST" action="{{ route('student.bookmarks.destroy', $b) }}" style="margin-left:auto">
+                                    @csrf @method('DELETE')
+                                    <button class="btn-bookmark" type="submit" aria-label="Hapus {{ $b->nama }} dari bookmark">🔖 Tersimpan</button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('student.bookmarks.store', $b) }}" style="margin-left:auto">
+                                    @csrf
+                                    <button class="btn-bookmark" type="submit" aria-label="Simpan {{ $b->nama }} ke bookmark">♧ Simpan</button>
+                                </form>
+                            @endif
+                        @endif
+                    @endauth
                 </div>
 
                 <h3>{{ $b->nama }}</h3>

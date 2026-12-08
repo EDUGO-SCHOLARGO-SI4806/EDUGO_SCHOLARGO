@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
+use App\Http\Controllers\Student\BookmarkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -124,6 +125,12 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
 });
 
 // Student
+Route::middleware('auth')->prefix('mahasiswa')->name('student.')->group(function () {
+    Route::get('/bookmark', [BookmarkController::class, 'index'])->name('bookmarks.index');
+    Route::post('/beasiswa/{beasiswa}/bookmark', [BookmarkController::class, 'store'])->name('bookmarks.store');
+    Route::delete('/beasiswa/{beasiswa}/bookmark', [BookmarkController::class, 'destroy'])->name('bookmarks.destroy');
+});
+
 Route::get('/scholarships/{scholarship}', [ScholarshipDetailController::class, 'show'])
     ->name('student.scholarships.show');
 

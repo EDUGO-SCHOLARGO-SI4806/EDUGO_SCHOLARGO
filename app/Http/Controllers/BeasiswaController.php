@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Beasiswa;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class BeasiswaController extends Controller
@@ -30,8 +31,13 @@ class BeasiswaController extends Controller
         }
 
         $beasiswas = $query->paginate(12)->withQueryString();
+        $bookmarkedIds = $request->user()?->role === User::ROLE_STUDENT
+            ? $request->user()->favoriteBeasiswas()
+                ->whereIn('beasiswas.id', $beasiswas->getCollection()->modelKeys())
+                ->pluck('beasiswas.id')->all()
+            : [];
         $filter = collect($request->only(['batas_waktu', 'jenjang', 'pendanaan']))->filter()->isNotEmpty();
-        return view('beasiswa.index', compact('beasiswas', 'keyword', 'filter'));
+        return view('beasiswa.index', compact('beasiswas', 'keyword', 'filter', 'bookmarkedIds'));
     }
 
     /**
