@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileDocumentController;
+use App\Http\Controllers\Admin\ApplicationVerificationController;
 use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\ApplicantManagementController;
 use App\Http\Controllers\BeasiswaController;
@@ -123,8 +124,11 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
     Route::put('/requirements/{id}/period', [ScholarshipRequirementController::class, 'updatePeriod'])->name('requirements.period.update');
     Route::patch('/requirements/{id}/period/toggle', [ScholarshipRequirementController::class, 'togglePeriod'])->name('requirements.period.toggle');
 
-    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28)
+    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28 & PBI-31)
     Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
+    Route::get('/applicants/{application}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
+    Route::patch('/documents/{document}/verify', [ApplicationVerificationController::class, 'verifyDocument'])->name('admin.documents.verify');
+    Route::get('/documents/{document}/preview', [ApplicationVerificationController::class, 'previewDocument'])->name('admin.documents.preview');
 });
 
 // Student

@@ -15,7 +15,7 @@ class ApplicationDocument extends Model
     public const VERIFICATION_INVALID = 'invalid';
 
     public const VERIFICATION_LABELS = [
-        self::VERIFICATION_PENDING => 'Belum Dicek',
+        self::VERIFICATION_PENDING => 'Belum diperiksa',
         self::VERIFICATION_VALID   => 'Valid',
         self::VERIFICATION_INVALID => 'Tidak Valid',
     ];
@@ -32,13 +32,24 @@ class ApplicationDocument extends Model
         'file_size',
         'verification_status',
         'verification_note',
+        'is_valid',
+        'validation_note',
+        'verified_by',
+        'verified_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'file_size' => 'integer',
+            'file_size'   => 'integer',
+            'is_valid'    => 'boolean',
+            'verified_at' => 'datetime',
         ];
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
     }
 
     public function application(): BelongsTo

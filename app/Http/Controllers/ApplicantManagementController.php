@@ -59,4 +59,22 @@ class ApplicantManagementController extends Controller
             'statusCounts'
         ));
     }
+
+    /**
+     * Menampilkan halaman Detail Pendaftar & Verifikasi Dokumen (PBI-31).
+     */
+    public function show(Request $request, ScholarshipApplication $application)
+    {
+        $application->load(['scholarship', 'user.studentProfile', 'documents' => function ($query) {
+            $query->orderBy('id');
+        }]);
+
+        $requestedDocId = $request->old('document_id') ?? $request->query('doc');
+        $selectedDocument = $requestedDocId
+            ? $application->documents->firstWhere('id', (int) $requestedDocId)
+            : null;
+        $selectedDocument ??= $application->documents->first();
+
+        return view('applicants.show', compact('application', 'selectedDocument'));
+    }
 }

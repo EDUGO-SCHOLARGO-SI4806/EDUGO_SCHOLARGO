@@ -85,6 +85,7 @@
                         <th class="py-3.5 px-6">Dokumen</th>
                         <th class="py-3.5 px-6">Tanggal Daftar</th>
                         <th class="py-3.5 px-6">Status</th>
+                        <th class="py-3.5 px-6 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -92,11 +93,15 @@
                         @php
                             $profile = $application->user?->studentProfile;
                             $docTotal = $application->documents->count();
-                            $docValid = $application->documents->where('verification_status', 'valid')->count();
+                            $docValid = $application->documents->filter(function ($doc) {
+                                return $doc->is_valid === true || $doc->verification_status === 'valid';
+                            })->count();
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-4 px-6">
-                                <p class="font-semibold text-gray-900">{{ $application->user?->name ?? '-' }}</p>
+                                <a href="{{ route('applicants.show', $application) }}" class="font-semibold text-gray-900 hover:text-brand-700 transition">
+                                    {{ $application->user?->name ?? '-' }}
+                                </a>
                                 <p class="text-xs text-gray-400 mt-0.5">
                                     {{ $profile?->nim ?? 'NIM belum diisi' }} • {{ $profile?->program_studi ?? '-' }}
                                 </p>
@@ -124,10 +129,19 @@
                                     {{ $application->statusLabel() }}
                                 </span>
                             </td>
+                            <td class="py-4 px-6 text-right whitespace-nowrap">
+                                <a href="{{ route('applicants.show', $application) }}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 text-xs font-semibold hover:bg-brand-600 hover:text-white transition">
+                                    <span>Periksa Berkas</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-10 text-center text-gray-400 text-sm">
+                            <td colspan="7" class="py-10 text-center text-gray-400 text-sm">
                                 Belum ada mahasiswa yang mengirim pendaftaran{{ $selectedScholarship ? ' untuk beasiswa ini' : '' }}.
                             </td>
                         </tr>

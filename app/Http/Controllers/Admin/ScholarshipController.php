@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreScholarshipRequest;
 use App\Http\Requests\UpdateScholarshipRequest;
 use App\Models\Beasiswa;
+use App\Models\Scholarship;
+use App\Models\ScholarshipApplication;
 use Illuminate\Support\Facades\Storage;
 
 class ScholarshipController extends Controller
@@ -20,7 +22,22 @@ class ScholarshipController extends Controller
 
     public function show(Beasiswa $scholarship)
     {
-        return view('admin.scholarships.show', compact('scholarship'));
+        $matchingScholarship = Scholarship::where('id', $scholarship->id)->first()
+            ?? Scholarship::where('name', $scholarship->nama)->first();
+
+        $applicantCount = $matchingScholarship
+            ? ScholarshipApplication::submittedOnly()
+                ->where('scholarship_id', $matchingScholarship->id)
+                ->count()
+            : 0;
+
+        $matchingScholarshipId = $matchingScholarship?->id;
+
+        return view('admin.scholarships.show', compact(
+            'scholarship',
+            'applicantCount',
+            'matchingScholarshipId'
+        ));
     }
 
     public function create()
