@@ -13,6 +13,7 @@ use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Student\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -132,5 +133,10 @@ Route::get('/scholarships/{id}/persyaratan', [ScholarshipRequirementController::
 
 Route::get('/beasiswa', [BeasiswaController::class, 'index'])->name('beasiswa.index');
 Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('beasiswa.show');
+
+// PBI-40: Dashboard ringkasan aktivitas beasiswa (Mahasiswa)
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('student.dashboard');
 
 require __DIR__.'/admin.php';
