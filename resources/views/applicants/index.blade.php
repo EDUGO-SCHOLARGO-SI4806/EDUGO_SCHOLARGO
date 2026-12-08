@@ -1,0 +1,147 @@
+@extends('layouts.admin')
+
+@section('title', 'Data Pendaftar Beasiswa')
+@section('breadcrumb', 'Data Pendaftar')
+
+@section('content')
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-brand-50 text-brand-700 text-xs font-semibold rounded-full mb-2 border border-brand-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span>
+                PBI-28 • Kelola Data Pendaftar & Dokumen
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900">Daftar Pendaftar per Beasiswa</h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Pantau mahasiswa yang sudah mengirim pendaftaran beserta status pendaftarannya.
+            </p>
+        </div>
+
+        <form method="GET" action="{{ route('applicants.index') }}" class="flex items-center gap-2">
+            <label for="scholarship_id" class="sr-only">Program Beasiswa</label>
+            <select id="scholarship_id" name="scholarship_id" onchange="this.form.submit()"
+                    class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 bg-white focus:border-brand-500 focus:outline-none">
+                <option value="">Semua Program Beasiswa</option>
+                @foreach($scholarships as $scholarship)
+                    <option value="{{ $scholarship->id }}" @selected($selectedScholarship && $selectedScholarship->id === $scholarship->id)>
+                        {{ $scholarship->name }} ({{ $scholarship->submitted_applications_count }})
+                    </option>
+                @endforeach
+            </select>
+            @if($selectedScholarship)
+                <a href="{{ route('applicants.index') }}" class="px-3 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">
+                    Reset
+                </a>
+            @endif
+        </form>
+    </div>
+
+    <!-- Ringkasan Status Pendaftar -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Total Pendaftar</p>
+            <p class="text-2xl font-extrabold text-gray-900 mt-1">{{ $statusCounts['total'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-blue-200 shadow-sm p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-500">Menunggu</p>
+            <p class="text-2xl font-extrabold text-blue-700 mt-1">{{ $statusCounts['submitted'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">Diverifikasi</p>
+            <p class="text-2xl font-extrabold text-indigo-700 mt-1">{{ $statusCounts['verified'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-500">Perlu Revisi</p>
+            <p class="text-2xl font-extrabold text-amber-700 mt-1">{{ $statusCounts['revision'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Lolos</p>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ $statusCounts['passed'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-500">Tidak Lolos</p>
+            <p class="text-2xl font-extrabold text-rose-700 mt-1">{{ $statusCounts['failed'] }}</p>
+        </div>
+    </div>
+
+    <!-- Tabel Pendaftar -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <h3 class="font-semibold text-gray-800 text-sm">
+                {{ $selectedScholarship ? 'Pendaftar ' . $selectedScholarship->name : 'Seluruh Pendaftar Beasiswa' }}
+            </h3>
+            <span class="text-xs text-gray-400">{{ $applications->total() }} pendaftar</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-gray-50/75 border-b border-gray-200 text-xs uppercase text-gray-500 font-semibold tracking-wider">
+                        <th class="py-3.5 px-6">Mahasiswa</th>
+                        <th class="py-3.5 px-6">Program Beasiswa</th>
+                        <th class="py-3.5 px-6">IPK / Semester</th>
+                        <th class="py-3.5 px-6">Dokumen</th>
+                        <th class="py-3.5 px-6">Tanggal Daftar</th>
+                        <th class="py-3.5 px-6">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($applications as $application)
+                        @php
+                            $profile = $application->user?->studentProfile;
+                            $docTotal = $application->documents->count();
+                            $docValid = $application->documents->where('verification_status', 'valid')->count();
+                        @endphp
+                        <tr class="hover:bg-gray-50/60 transition">
+                            <td class="py-4 px-6">
+                                <p class="font-semibold text-gray-900">{{ $application->user?->name ?? '-' }}</p>
+                                <p class="text-xs text-gray-400 mt-0.5">
+                                    {{ $profile?->nim ?? 'NIM belum diisi' }} • {{ $profile?->program_studi ?? '-' }}
+                                </p>
+                            </td>
+                            <td class="py-4 px-6 text-gray-700">
+                                {{ $application->scholarship?->name ?? '-' }}
+                            </td>
+                            <td class="py-4 px-6 text-gray-700">
+                                <span class="font-semibold">{{ $profile?->ipk ?? '-' }}</span>
+                                <span class="text-xs text-gray-400">/ Smt {{ $profile?->semester ?? '-' }}</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                                    {{ $docTotal }} Berkas
+                                    @if($docTotal > 0)
+                                        <span class="text-purple-400">• {{ $docValid }} valid</span>
+                                    @endif
+                                </span>
+                            </td>
+                            <td class="py-4 px-6 text-xs text-gray-600">
+                                {{ $application->submitted_at?->translatedFormat('d M Y') ?? '-' }}
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $application->statusBadgeClass() }}">
+                                    {{ $application->statusLabel() }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-10 text-center text-gray-400 text-sm">
+                                Belum ada mahasiswa yang mengirim pendaftaran{{ $selectedScholarship ? ' untuk beasiswa ini' : '' }}.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($applications->hasPages())
+            <div class="px-6 py-4 border-t border-gray-100">
+                {{ $applications->links() }}
+            </div>
+        @endif
+    </div>
+
+</div>
+@endsection

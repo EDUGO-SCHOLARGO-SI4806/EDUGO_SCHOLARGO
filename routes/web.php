@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileDocumentController;
 use App\Http\Controllers\Admin\ScholarshipController;
+use App\Http\Controllers\ApplicantManagementController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
@@ -121,6 +122,9 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
     Route::get('/requirements/{id}/period', [ScholarshipRequirementController::class, 'period'])->name('requirements.period');
     Route::put('/requirements/{id}/period', [ScholarshipRequirementController::class, 'updatePeriod'])->name('requirements.period.update');
     Route::patch('/requirements/{id}/period/toggle', [ScholarshipRequirementController::class, 'togglePeriod'])->name('requirements.period.toggle');
+
+    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28)
+    Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
 });
 
 // Student
