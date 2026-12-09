@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Scholarship extends Model
 {
@@ -52,5 +53,10 @@ class Scholarship extends Model
     public function registrationPeriod()
     {
         return $this->hasOne(RegistrationPeriod::class, 'scholarship_id');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class);
     }
 }

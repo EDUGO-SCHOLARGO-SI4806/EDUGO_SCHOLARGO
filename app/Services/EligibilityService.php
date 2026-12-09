@@ -6,8 +6,8 @@ use App\Models\Scholarship;
 use App\Models\StudentProfile;
 
 /**
- * PBI-22: cek kesesuaian profil mahasiswa (IPK, semester) dengan syarat beasiswa.
- * Hanya menilai syarat kualifikasi. Status periode pendaftaran dicek terpisah (PBI-23).
+ * Checks whether a student's GPA and semester meet a scholarship's academic criteria.
+ * Registration period availability is checked separately.
  */
 class EligibilityService
 {

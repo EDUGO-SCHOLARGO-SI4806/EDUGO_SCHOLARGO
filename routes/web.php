@@ -13,6 +13,7 @@ use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
 use App\Http\Controllers\Student\BookmarkController;
+use App\Http\Controllers\Student\ScholarshipApplicationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -125,6 +126,13 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
 });
 
 // Student
+Route::middleware('auth')->prefix('mahasiswa')->name('student.')->group(function () {
+    Route::get('/scholarships/{scholarship}/apply', [ScholarshipApplicationController::class, 'create'])->name('applications.create');
+    Route::post('/scholarships/{scholarship}/apply/review', [ScholarshipApplicationController::class, 'review'])->name('applications.review');
+    Route::get('/scholarships/{scholarship}/apply/review', [ScholarshipApplicationController::class, 'confirm'])->name('applications.confirm');
+    Route::post('/scholarships/{scholarship}/apply/submit', [ScholarshipApplicationController::class, 'submit'])->name('applications.submit');
+});
+
 Route::middleware('auth')->prefix('mahasiswa')->name('student.')->group(function () {
     Route::get('/bookmark', [BookmarkController::class, 'index'])->name('bookmarks.index');
     Route::post('/beasiswa/{beasiswa}/bookmark', [BookmarkController::class, 'store'])->name('bookmarks.store');

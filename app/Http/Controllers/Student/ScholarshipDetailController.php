@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
 use App\Models\User;
 use App\Models\StudentProfile;
+use App\Models\ScholarshipApplication;
 use App\Services\EligibilityService;
 use Illuminate\Http\Request;
 
 class ScholarshipDetailController extends Controller
 {
-    // PBI-20: detail. PBI-21: syarat, dokumen, periode. PBI-22: cek kesesuaian profil.
+    // Scholarship details, registration period, profile eligibility, and saved status.
     public function show(Request $request, Scholarship $scholarship, EligibilityService $checker)
     {
         // draft tidak boleh dilihat mahasiswa; data yang di-soft-delete otomatis 404
@@ -27,12 +28,25 @@ class ScholarshipDetailController extends Controller
             : null;
         $isBookmarked = $user?->role === User::ROLE_STUDENT
             && $user->favoriteBeasiswas()->whereKey($scholarship->id)->exists();
+        $isRegistrationOpen = $this->periodeStatus($scholarship) === 'dibuka';
+        $hasSubmittedApplication = $user?->role === User::ROLE_STUDENT
+            && ScholarshipApplication::where('user_id', $user->id)
+                ->where('scholarship_id', $scholarship->id)
+                ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
+                ->exists();
+        $canApply = $user?->role === User::ROLE_STUDENT
+            && $isRegistrationOpen
+            && in_array($eligibility['status'] ?? null, ['eligible', 'no_requirement'], true)
+            && ! $hasSubmittedApplication;
 
         return view('student.scholarships.show', [
             'scholarship'   => $scholarship,
             'periodeStatus' => $this->periodeStatus($scholarship),
             'eligibility'   => $eligibility,
             'isBookmarked'  => $isBookmarked,
+            'isRegistrationOpen' => $isRegistrationOpen,
+            'hasSubmittedApplication' => $hasSubmittedApplication,
+            'canApply' => $canApply,
         ]);
     }
 
