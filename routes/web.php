@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
+use App\Http\Controllers\PendaftaranController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -132,5 +133,9 @@ Route::get('/scholarships/{id}/persyaratan', [ScholarshipRequirementController::
 
 Route::get('/beasiswa', [BeasiswaController::class, 'index'])->name('beasiswa.index');
 Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('beasiswa.show');
+
+Route::get('/pendaftaran', [PendaftaranController::class, 'index'])
+    ->middleware('auth')
+    ->name('pendaftaran.index');
 
 require __DIR__.'/admin.php';

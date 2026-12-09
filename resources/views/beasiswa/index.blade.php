@@ -96,6 +96,7 @@
     <nav class="menu">
         <a href="{{ route('beasiswa.index') }}" class="on">Beranda</a>
         @auth
+            <a href="{{ route('pendaftaran.index') }}">Pendaftaranku</a>
             <a href="{{ route('profile.show') }}">Profil</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
                 @csrf
