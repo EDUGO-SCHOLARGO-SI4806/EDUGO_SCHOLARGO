@@ -85,6 +85,7 @@
                         <th class="py-3.5 px-6">Dokumen</th>
                         <th class="py-3.5 px-6">Tanggal Daftar</th>
                         <th class="py-3.5 px-6">Status</th>
+                        <th class="py-3.5 px-6 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -124,10 +125,16 @@
                                     {{ $application->statusLabel() }}
                                 </span>
                             </td>
+                            <td class="py-4 px-6 text-right">
+                                <a href="{{ route('applicants.show', $application->id) }}"
+                                   class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition">
+                                    Lihat Detail
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-10 text-center text-gray-400 text-sm">
+                            <td colspan="7" class="py-10 text-center text-gray-400 text-sm">
                                 Belum ada mahasiswa yang mengirim pendaftaran{{ $selectedScholarship ? ' untuk beasiswa ini' : '' }}.
                             </td>
                         </tr>

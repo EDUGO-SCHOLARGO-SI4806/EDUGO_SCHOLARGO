@@ -139,5 +139,51 @@ class ApplicantListTest extends TestCase
         $filled->assertOk();
         $filled->assertSee('2 Berkas');
         $filled->assertSee('1 valid');
+        $filled->assertSee('Lihat Detail');
+    }
+
+    public function test_organizer_can_view_applicant_detail_and_preview_document(): void
+    {
+        $application = $this->makeApplicant('Aulia Detail', $this->scholarshipA, ScholarshipApplication::STATUS_SUBMITTED, 3.85);
+        $doc = ApplicationDocument::create([
+            'scholarship_application_id' => $application->id,
+            'document_name'              => 'Transkrip Nilai Akademik',
+            'file_path'                  => 'applications/test/transkrip.pdf',
+            'original_name'              => 'transkrip_aulia.pdf',
+            'verification_status'        => ApplicationDocument::VERIFICATION_PENDING,
+        ]);
+
+        $showRes = $this->actingAs($this->organizer)
+            ->get(route('applicants.show', $application->id));
+        $showRes->assertOk();
+        $showRes->assertSee('Aulia Detail');
+        $showRes->assertSee('3.85');
+        $showRes->assertSee('Transkrip Nilai Akademik');
+        $showRes->assertSee('Lihat Berkas');
+
+        $previewRes = $this->actingAs($this->organizer)
+            ->get(route('applicants.documents.preview', [$application->id, $doc->id]));
+        $previewRes->assertOk();
+        $previewRes->assertSee('ScholarGO · PRATINJAU DOKUMEN');
+        $previewRes->assertSee('Transkrip Nilai Akademik');
+    }
+
+    public function test_draft_application_cannot_be_viewed_on_detail_or_preview(): void
+    {
+        $draftApp = $this->makeApplicant('Budi Draft', $this->scholarshipA, ScholarshipApplication::STATUS_DRAFT);
+        $doc = ApplicationDocument::create([
+            'scholarship_application_id' => $draftApp->id,
+            'document_name'              => 'KTP',
+            'file_path'                  => 'applications/test/ktp.pdf',
+            'verification_status'        => ApplicationDocument::VERIFICATION_PENDING,
+        ]);
+
+        $this->actingAs($this->organizer)
+            ->get(route('applicants.show', $draftApp->id))
+            ->assertNotFound();
+
+        $this->actingAs($this->organizer)
+            ->get(route('applicants.documents.preview', [$draftApp->id, $doc->id]))
+            ->assertNotFound();
     }
 }

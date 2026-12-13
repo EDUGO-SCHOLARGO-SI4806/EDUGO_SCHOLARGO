@@ -123,8 +123,10 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
     Route::put('/requirements/{id}/period', [ScholarshipRequirementController::class, 'updatePeriod'])->name('requirements.period.update');
     Route::patch('/requirements/{id}/period/toggle', [ScholarshipRequirementController::class, 'togglePeriod'])->name('requirements.period.toggle');
 
-    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28)
+    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28 & PBI-29)
     Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
+    Route::get('/applicants/{id}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
+    Route::get('/applicants/{id}/documents/{docId}/preview', [ApplicantManagementController::class, 'previewDocument'])->name('applicants.documents.preview');
 });
 
 // Student
