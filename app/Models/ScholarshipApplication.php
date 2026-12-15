@@ -77,6 +77,55 @@ class ScholarshipApplication extends Model
         return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
     }
 
+    /**
+     * Status pendaftaran tersinkron dengan hasil verifikasi dokumen PBI-31.
+     */
+    public function syncedStatus(): string
+    {
+        if (in_array($this->status, [self::STATUS_DRAFT, self::STATUS_PASSED, self::STATUS_FAILED], true)) {
+            return (string) $this->status;
+        }
+
+        $docs = $this->relationLoaded('documents') ? $this->documents : $this->documents()->get();
+        if ($docs->isEmpty()) {
+            return (string) $this->status;
+        }
+
+        if ($docs->contains(fn (ApplicationDocument $d): bool => $d->is_valid === false || $d->verification_status === ApplicationDocument::VERIFICATION_INVALID)) {
+            return self::STATUS_REVISION;
+        }
+
+        if ($docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID)) {
+            return self::STATUS_VERIFIED;
+        }
+
+        return self::STATUS_SUBMITTED;
+    }
+
+    public function studentStatusLabel(): string
+    {
+        return match ($this->syncedStatus()) {
+            self::STATUS_SUBMITTED => 'Menunggu Verifikasi',
+            self::STATUS_VERIFIED  => 'Terverifikasi',
+            self::STATUS_REVISION  => 'Perlu Revisi',
+            self::STATUS_PASSED    => 'Lolos',
+            self::STATUS_FAILED    => 'Tidak Lolos',
+            default                => 'Draft',
+        };
+    }
+
+    public function studentStatusBadgeStyle(): string
+    {
+        return match ($this->syncedStatus()) {
+            self::STATUS_SUBMITTED => 'bg-amber-50 text-amber-700 border-amber-200',
+            self::STATUS_VERIFIED  => 'bg-blue-50 text-blue-700 border-blue-200',
+            self::STATUS_REVISION  => 'bg-rose-50 text-rose-700 border-rose-200',
+            self::STATUS_PASSED    => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            self::STATUS_FAILED    => 'bg-gray-100 text-gray-600 border-gray-200',
+            default                => 'bg-gray-100 text-gray-600 border-gray-200',
+        };
+    }
+
     public function statusBadgeClass(): string
     {
         return match ($this->status) {

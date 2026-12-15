@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VerifyDocumentRequest;
 use App\Models\ApplicationDocument;
+use App\Models\ScholarshipApplication;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,6 +30,8 @@ class ApplicationVerificationController extends Controller
         $doc->verified_by = auth()->id();
         $doc->verified_at = now();
         $doc->save();
+
+        $this->syncApplicationStatus($doc);
 
         $statusText = $isValid ? 'Valid' : 'Tidak Valid';
 
@@ -65,5 +68,45 @@ class ApplicationVerificationController extends Controller
     private function findDocument(int $id): ApplicationDocument
     {
         return ApplicationDocument::findOrFail($id);
+    }
+
+    /**
+     * Sinkronisasi status ringkasan pendaftaran berdasarkan status seluruh dokumennya.
+     */
+    private function syncApplicationStatus(ApplicationDocument $doc): void
+    {
+        $application = $doc->application()->with('documents')->first();
+        if (! $application) {
+            return;
+        }
+
+        if (in_array($application->status, [
+            ScholarshipApplication::STATUS_DRAFT,
+            ScholarshipApplication::STATUS_PASSED,
+            ScholarshipApplication::STATUS_FAILED,
+        ], true)) {
+            return;
+        }
+
+        $docs = $application->documents;
+        if ($docs->isEmpty()) {
+            return;
+        }
+
+        $hasInvalid = $docs->contains(fn (ApplicationDocument $d): bool => $d->is_valid === false || $d->verification_status === ApplicationDocument::VERIFICATION_INVALID);
+        $allValid = $docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID);
+
+        if ($hasInvalid) {
+            $application->status = ScholarshipApplication::STATUS_REVISION;
+            $application->verified_at = null;
+        } elseif ($allValid) {
+            $application->status = ScholarshipApplication::STATUS_VERIFIED;
+            $application->verified_at = now();
+        } else {
+            $application->status = ScholarshipApplication::STATUS_SUBMITTED;
+            $application->verified_at = null;
+        }
+
+        $application->save();
     }
 }

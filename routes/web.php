@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\ApplicantManagementController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
+use App\Http\Controllers\Student\ApplicationController as StudentApplicationController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
 use Illuminate\Support\Facades\Route;
 
@@ -95,6 +96,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/documents', [ProfileDocumentController::class, 'store'])->name('profile.documents.store');
     Route::get('/profile/documents/{document}/download', [ProfileDocumentController::class, 'download'])->name('profile.documents.download');
     Route::delete('/profile/documents/{document}', [ProfileDocumentController::class, 'destroy'])->name('profile.documents.destroy');
+
+    // Pendaftaranku (Daftar Pendaftaran Saya - Mahasiswa)
+    Route::get('/pendaftaranku', [StudentApplicationController::class, 'index'])->name('student.applications.index');
+    Route::get('/pendaftaranku/{application}', [StudentApplicationController::class, 'show'])->name('student.applications.show');
 });
 // Rute Penyelenggara Beasiswa (Katalog Beasiswa & Persyaratan)
 Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsOrganizer::class])->group(function () {
