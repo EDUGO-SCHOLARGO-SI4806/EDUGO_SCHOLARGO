@@ -48,7 +48,12 @@
         <section class="card">
             <h2>Beasiswa yang dipilih</h2>
             <div class="scholarship">{{ $scholarship->name }}</div>
-            <div class="hint">Penyelenggara: {{ $scholarship->organizer }} · Pendaftaran sedang dibuka</div>
+            <div class="hint">Penyelenggara: {{ $scholarship->organizer }}</div>
+            @if($isRegistrationOpen)
+                <div class="hint">Periode pendaftaran sedang dibuka.</div>
+            @else
+                <div class="hint" style="color:#b45309">Periode pendaftaran sudah ditutup. Draf tetap bisa disimpan, tetapi belum bisa dikirim.</div>
+            @endif
         </section>
 
         <section class="card">
@@ -91,8 +96,11 @@
         </section>
 
         <div class="actions">
-            <span class="hint">Data akan ditinjau sebelum dikirim.</span>
-            <button class="btn primary" type="submit">Tinjau Pendaftaran →</button>
+            <a class="btn secondary" href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+                <button class="btn secondary" type="submit" formaction="{{ route('student.applications.drafts.store', $scholarship) }}" formnovalidate>Simpan sebagai draf</button>
+                <button class="btn primary" type="submit">Tinjau Pendaftaran →</button>
+            </div>
         </div>
     </form>
 </main>

@@ -20,16 +20,17 @@ class ScholarshipApplicationController extends Controller
         $user = $this->student($request);
         $this->loadApplicationRelations($scholarship);
 
-        if ($redirect = $this->applicationGate($user, $scholarship, $eligibility)) {
-            return $redirect;
-        }
-
         $application = ScholarshipApplication::where('user_id', $user->id)
             ->where('scholarship_id', $scholarship->id)->first();
 
         if ($application?->status === ScholarshipApplication::STATUS_SUBMITTED) {
             return redirect()->route('student.scholarships.show', $scholarship)
                 ->with('application_status', 'Kamu sudah mengirim pendaftaran untuk beasiswa ini.');
+        }
+
+        // Existing drafts remain editable after the registration window closes.
+        if (! $application && ($redirect = $this->applicationGate($user, $scholarship, $eligibility))) {
+            return $redirect;
         }
 
         $profile = $user->studentProfile ?? new StudentProfile();
@@ -41,7 +42,63 @@ class ScholarshipApplicationController extends Controller
             ? $birthDate->format('Y-m-d')
             : (string) $birthDate;
 
-        return view('student.applications.create', compact('scholarship', 'profile', 'values'));
+        $isRegistrationOpen = $this->registrationIsOpen($scholarship);
+
+        return view('student.applications.create', compact('scholarship', 'profile', 'values', 'isRegistrationOpen'));
+    }
+
+    public function drafts(Request $request): View
+    {
+        $user = $this->student($request);
+        $applications = ScholarshipApplication::with('scholarship')
+            ->where('user_id', $user->id)
+            ->where('status', ScholarshipApplication::STATUS_DRAFT)
+            ->latest('updated_at')
+            ->paginate(12);
+
+        return view('student.applications.drafts', compact('applications'));
+    }
+
+    public function saveDraft(Request $request, Scholarship $scholarship): RedirectResponse
+    {
+        $user = $this->student($request);
+        $this->loadApplicationRelations($scholarship);
+
+        if ($this->alreadySubmitted($user, $scholarship)) {
+            return redirect()->route('student.scholarships.show', $scholarship)
+                ->with('application_status', 'Pendaftaran untuk beasiswa ini sudah dikirim.');
+        }
+
+        $data = $this->validateDraft($request);
+        $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
+
+        $saved = DB::transaction(function () use ($user, $scholarship, $applicant): bool {
+            $application = ScholarshipApplication::firstOrNew([
+                'user_id' => $user->id,
+                'scholarship_id' => $scholarship->id,
+            ]);
+
+            if ($application->status === ScholarshipApplication::STATUS_SUBMITTED) {
+                return false;
+            }
+
+            $application->applicant_data = $applicant;
+            $application->status = ScholarshipApplication::STATUS_DRAFT;
+            $application->submitted_at = null;
+            $application->save();
+
+            return true;
+        });
+
+        if (! $saved) {
+            return redirect()->route('student.scholarships.show', $scholarship)
+                ->with('application_status', 'Pendaftaran untuk beasiswa ini sudah dikirim.');
+        }
+
+        $request->session()->forget($this->reviewSessionKey($scholarship));
+
+        return redirect()->route('student.applications.drafts.index')
+            ->with('draft_status', 'Draf pendaftaran berhasil disimpan. Kamu bisa melanjutkannya kapan saja.');
     }
 
     public function review(Request $request, Scholarship $scholarship, EligibilityService $eligibility): View|RedirectResponse
@@ -213,21 +270,38 @@ class ScholarshipApplicationController extends Controller
         ]);
     }
 
+    private function validateDraft(Request $request): array
+    {
+        return $request->validate([
+            'nim' => ['nullable', 'string', 'max:20'],
+            'kampus' => ['nullable', 'string', 'max:255'],
+            'program_studi' => ['nullable', 'string', 'max:255'],
+            'jenjang' => ['nullable', 'in:D3,D4,S1,S2,S3'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'tanggal_lahir' => ['nullable', 'date', 'before:today'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'motivation' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'jenjang.in' => 'Pilih jenjang studi yang tersedia.',
+        ]);
+    }
+
     private function applicantSnapshot(User $user, ?StudentProfile $profile, array $data): array
     {
         return [
             'name' => $user->name,
             'email' => $user->email,
-            'nim' => $data['nim'],
-            'kampus' => $data['kampus'],
-            'program_studi' => $data['program_studi'],
-            'jenjang' => $data['jenjang'],
-            'phone' => $data['phone'],
+            'nim' => $data['nim'] ?? null,
+            'kampus' => $data['kampus'] ?? null,
+            'program_studi' => $data['program_studi'] ?? null,
+            'jenjang' => $data['jenjang'] ?? null,
+            'phone' => $data['phone'] ?? null,
             'ipk' => $profile?->ipk,
             'semester' => $profile?->semester,
-            'tanggal_lahir' => $data['tanggal_lahir'],
-            'alamat' => $data['alamat'],
-            'motivation' => $data['motivation'],
+            'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
+            'alamat' => $data['alamat'] ?? null,
+            'motivation' => $data['motivation'] ?? null,
         ];
     }
 

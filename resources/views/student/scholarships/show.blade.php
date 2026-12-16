@@ -80,6 +80,9 @@
             <!-- Nav Links -->
             <nav class="flex items-center gap-6 text-xs font-semibold text-gray-600">
                 <a href="{{ route('beasiswa.index') }}" class="text-brand-600 hover:text-brand-700">Beranda</a>
+                @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+                    <a href="{{ route('student.applications.drafts.index') }}" class="hover:text-gray-900">Draf Saya</a>
+                @endif
                 <a href="{{ route('profile.show') }}" class="hover:text-gray-900">Profil</a>
                 <a href="#" class="hover:text-gray-900">Notifikasi</a>
                 @auth
@@ -486,6 +489,10 @@
                         <div role="status" class="w-full text-center py-3 bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm rounded-xl">
                             Pendaftaran Sudah Dikirim ✓
                         </div>
+                    @elseif($hasDraftApplication)
+                        <a href="{{ route('student.applications.create', $scholarship) }}" class="w-full block text-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl transition">
+                            Lanjutkan Draf Pendaftaran →
+                        </a>
                     @elseif(!$isRegistrationOpen)
                         <button disabled class="w-full py-3 bg-gray-300 text-gray-500 font-bold text-sm rounded-xl cursor-not-allowed">
                             Pendaftaran Ditutup

@@ -127,7 +127,9 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
 
 // Student
 Route::middleware('auth')->prefix('mahasiswa')->name('student.')->group(function () {
+    Route::get('/applications/drafts', [ScholarshipApplicationController::class, 'drafts'])->name('applications.drafts.index');
     Route::get('/scholarships/{scholarship}/apply', [ScholarshipApplicationController::class, 'create'])->name('applications.create');
+    Route::post('/scholarships/{scholarship}/apply/draft', [ScholarshipApplicationController::class, 'saveDraft'])->name('applications.drafts.store');
     Route::post('/scholarships/{scholarship}/apply/review', [ScholarshipApplicationController::class, 'review'])->name('applications.review');
     Route::get('/scholarships/{scholarship}/apply/review', [ScholarshipApplicationController::class, 'confirm'])->name('applications.confirm');
     Route::post('/scholarships/{scholarship}/apply/submit', [ScholarshipApplicationController::class, 'submit'])->name('applications.submit');

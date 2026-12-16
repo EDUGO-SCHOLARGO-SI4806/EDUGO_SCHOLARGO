@@ -34,6 +34,11 @@ class ScholarshipDetailController extends Controller
                 ->where('scholarship_id', $scholarship->id)
                 ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
                 ->exists();
+        $hasDraftApplication = $user?->role === User::ROLE_STUDENT
+            && ScholarshipApplication::where('user_id', $user->id)
+                ->where('scholarship_id', $scholarship->id)
+                ->where('status', ScholarshipApplication::STATUS_DRAFT)
+                ->exists();
         $canApply = $user?->role === User::ROLE_STUDENT
             && $isRegistrationOpen
             && in_array($eligibility['status'] ?? null, ['eligible', 'no_requirement'], true)
@@ -46,6 +51,7 @@ class ScholarshipDetailController extends Controller
             'isBookmarked'  => $isBookmarked,
             'isRegistrationOpen' => $isRegistrationOpen,
             'hasSubmittedApplication' => $hasSubmittedApplication,
+            'hasDraftApplication' => $hasDraftApplication,
             'canApply' => $canApply,
         ]);
     }

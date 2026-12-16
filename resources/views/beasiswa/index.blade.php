@@ -100,6 +100,7 @@
         @auth
             @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
                 <a href="{{ route('student.bookmarks.index') }}">🔖 Tersimpan</a>
+                <a href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
             @endif
             <a href="{{ route('profile.show') }}">Profil</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">

@@ -60,6 +60,16 @@
         </dl>
     </section>
 
+    @error('application')<div role="alert" style="margin-bottom:12px;color:#b91c1c;font-size:12px">{{ $message }}</div>@enderror
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+        <form method="POST" action="{{ route('student.applications.drafts.store', $scholarship) }}">
+            @csrf
+            @foreach (['nim', 'kampus', 'program_studi', 'jenjang', 'phone', 'tanggal_lahir', 'alamat', 'motivation'] as $field)
+                <input type="hidden" name="{{ $field }}" value="{{ $data[$field] }}">
+            @endforeach
+            <button class="btn secondary" type="submit">Simpan perubahan sebagai draf</button>
+        </form>
+    </div>
     <form method="POST" action="{{ route('student.applications.submit', $scholarship) }}">
         @csrf
         <section class="card">
@@ -68,7 +78,6 @@
                 <span>Saya menyatakan data pendaftaran ini benar dan bersedia mengirimkannya untuk ditinjau.</span>
             </label>
             @error('confirmation')<div style="margin-top:8px;color:#b91c1c;font-size:12px">{{ $message }}</div>@enderror
-            @error('application')<div style="margin-top:8px;color:#b91c1c;font-size:12px">{{ $message }}</div>@enderror
         </section>
         <div class="actions">
             <a class="btn secondary" href="{{ route('student.applications.create', $scholarship) }}">Ubah data</a>
