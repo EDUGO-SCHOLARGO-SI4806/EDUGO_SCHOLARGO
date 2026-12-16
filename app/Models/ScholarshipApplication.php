@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Notifications\ApplicationStatusChanged;
+use App\Notifications\RevisionRequested;
 
 class ScholarshipApplication extends Model
 {
@@ -31,11 +32,22 @@ class ScholarshipApplication extends Model
 
     protected $table = 'scholarship_applications';
 
-    // PBI-37: kirim notifikasi ke mahasiswa setiap status berubah
+    // PBI-37 & PBI-38: kirim notifikasi ke mahasiswa saat status/catatan revisi berubah
     protected static function booted(): void
     {
         static::updated(function (self $app) {
-            if ($app->wasChanged('status') && $app->status !== self::STATUS_DRAFT && $app->user) {
+            if (! $app->user) {
+                return;
+            }
+
+            // PBI-38: diminta revisi, atau catatan revisi diperbarui
+            if ($app->status === self::STATUS_REVISION && ($app->wasChanged('status') || $app->wasChanged('reviewer_note'))) {
+                $app->user->notify(new RevisionRequested($app));
+                return;
+            }
+
+            // PBI-37: perubahan status & hasil seleksi
+            if ($app->wasChanged('status') && $app->status !== self::STATUS_DRAFT) {
                 $app->user->notify(new ApplicationStatusChanged($app));
             }
         });
