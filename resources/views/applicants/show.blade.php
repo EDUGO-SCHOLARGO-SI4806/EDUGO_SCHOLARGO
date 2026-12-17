@@ -258,6 +258,9 @@
         @endif
     </div>
 
+    <!-- Langkah 2: Status Seleksi (PBI-33) -->
+    @include('admin.applications._status', ['application' => $application])
+
     <!-- Modal Pratinjau Berkas -->
     <div x-show="previewOpen"
          x-cloak

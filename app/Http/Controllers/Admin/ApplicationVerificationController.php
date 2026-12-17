@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\UpdateApplicationStatusAction;
+use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateStatusRequest;
 use App\Http\Requests\VerifyDocumentRequest;
 use App\Models\ApplicationDocument;
 use App\Models\ScholarshipApplication;
@@ -108,5 +111,26 @@ class ApplicationVerificationController extends Controller
         }
 
         $application->save();
+    }
+
+    /**
+     * PBI-33: Mengubah status seleksi pendaftar (Diverifikasi, Lolos, Tidak Lolos).
+     */
+    public function updateStatus(
+        UpdateStatusRequest $request,
+        ScholarshipApplication $application,
+        UpdateApplicationStatusAction $action
+    ): RedirectResponse {
+        $targetStatus = ApplicationStatus::from($request->validated('status'));
+
+        $action->execute(
+            $application,
+            $targetStatus,
+            $request->validated('status_note')
+        );
+
+        return redirect()
+            ->route('applicants.show', $application)
+            ->with('status_success', "Status seleksi pendaftar berhasil diperbarui menjadi \"{$targetStatus->label()}\".");
     }
 }

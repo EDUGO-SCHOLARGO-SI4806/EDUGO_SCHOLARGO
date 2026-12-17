@@ -123,14 +123,51 @@
             </span>
         </div>
 
-        @if ($syncedStatus === \App\Models\ScholarshipApplication::STATUS_REVISION)
+        @if ($syncedStatus === \App\Enums\ApplicationStatus::Passed->value)
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 space-y-1">
+                <p>
+                    <strong class="font-semibold">Selamat! Kamu Lolos Seleksi.</strong>
+                    Pendaftaranmu telah dinyatakan lolos oleh penyelenggara.
+                </p>
+                @if ($application->status_note)
+                    <p class="text-xs text-emerald-800">
+                        <span class="font-semibold">Catatan penyelenggara:</span> {{ $application->status_note }}
+                    </p>
+                @endif
+            </div>
+        @elseif ($syncedStatus === \App\Enums\ApplicationStatus::Failed->value)
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 space-y-1">
+                <p>
+                    <strong class="font-semibold">Tidak Lolos Seleksi:</strong>
+                    Pendaftaranmu belum memenuhi kriteria seleksi pada tahap ini.
+                </p>
+                @if ($application->status_note)
+                    <p class="text-xs text-rose-800">
+                        <span class="font-semibold">Alasan penyelenggara:</span> {{ $application->status_note }}
+                    </p>
+                @endif
+            </div>
+        @elseif ($syncedStatus === \App\Models\ScholarshipApplication::STATUS_REVISION)
             <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                 <strong class="font-semibold">Perlu Revisi:</strong> Ada dokumen yang ditandai tidak valid oleh penyelenggara. Periksa catatan revisi di bawah ini.
             </div>
-        @elseif ($syncedStatus === \App\Models\ScholarshipApplication::STATUS_VERIFIED)
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                <strong class="font-semibold">Terverifikasi:</strong> Seluruh dokumen persyaratanmu telah diperiksa dan dinyatakan valid oleh penyelenggara.
+        @elseif ($syncedStatus === \App\Enums\ApplicationStatus::Verified->value)
+            <div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 space-y-1">
+                <p>
+                    <strong class="font-semibold">Diverifikasi:</strong> Seluruh dokumen persyaratanmu telah diperiksa dan dinyatakan valid oleh penyelenggara.
+                </p>
+                @if ($application->status_note)
+                    <p class="text-xs text-blue-800">
+                        <span class="font-semibold">Catatan penyelenggara:</span> {{ $application->status_note }}
+                    </p>
+                @endif
             </div>
+        @endif
+
+        @if ($application->status_changed_at)
+            <p class="text-xs text-gray-400">
+                Status seleksi terakhir diperbarui pada {{ $application->status_changed_at->copy()->locale('id')->translatedFormat('d F Y, H:i') }}
+            </p>
         @endif
     </div>
 

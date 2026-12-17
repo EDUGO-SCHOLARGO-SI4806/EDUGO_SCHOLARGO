@@ -259,6 +259,9 @@
         <?php endif; ?>
     </div>
 
+    <!-- Langkah 2: Status Seleksi (PBI-33) -->
+    <?php echo $__env->make('admin.applications._status', ['application' => $application], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
     <!-- Modal Pratinjau Berkas -->
     <div x-show="previewOpen"
          x-cloak
