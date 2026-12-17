@@ -92,7 +92,7 @@
                     <b>{{ $p->tanggal_pengajuan->locale('id')->translatedFormat('j F Y') }}</b>
                 </div>
                 <span class="badge {{ $p->status_class }}">{{ $p->status_label }}</span>
-                <a href="#" class="btn">Lihat Detail</a>
+                <a href="{{ route('pendaftaran.show', $p) }}" class="btn">Lihat Detail</a>
             </div>
         </article>
 

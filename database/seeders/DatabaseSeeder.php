@@ -23,6 +23,12 @@ class DatabaseSeeder extends Seeder
         // 2. Data katalog beasiswa awal
         $this->call(BeasiswaSeeder::class);
 
+        // 2a. PBI #35: Jadwal tahapan seleksi tiap beasiswa (butuh data beasiswa)
+        $this->call(TahapanSeleksiSeeder::class);
+
+        // 2b. PBI #34: Contoh pendaftaran mahasiswa (butuh akun & beasiswa)
+        $this->call(PendaftaranSeeder::class);
+
         // Mahasiswa dengan profil lengkap
         $lengkap = User::updateOrCreate(
             ['email' => 'rafi@scholargo.test'],

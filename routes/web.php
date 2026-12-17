@@ -134,8 +134,10 @@ Route::get('/scholarships/{id}/persyaratan', [ScholarshipRequirementController::
 Route::get('/beasiswa', [BeasiswaController::class, 'index'])->name('beasiswa.index');
 Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('beasiswa.show');
 
-Route::get('/pendaftaran', [PendaftaranController::class, 'index'])
-    ->middleware('auth')
-    ->name('pendaftaran.index');
+// PBI #34 & #35: Pendaftaranku (mahasiswa, wajib login)
+Route::middleware('auth')->group(function () {
+    Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
+    Route::get('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
+});
 
 require __DIR__.'/admin.php';
