@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +16,13 @@ Route::middleware('admin')
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        // PBI-41: dashboard ringkasan pendaftar per status
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        // PBI-42: statistik dan laporan pendaftaran
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+
         // PBI-04 dan PBI-05: daftar (dengan cari dan filter) dan detail akun
         Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
         Route::get('/accounts/{user}', [AccountController::class, 'show'])->name('accounts.show');
