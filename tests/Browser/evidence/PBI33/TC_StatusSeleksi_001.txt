@@ -1,0 +1,8 @@
+Command:
+C:\php83\php.exe -d display_errors=0 -d error_reporting="E_ALL & ~E_DEPRECATED" artisan dusk tests/Browser/PBI33/StatusSeleksiTest.php --env=dusk.local --filter="test_tc_status_seleksi_001_ubah_status_ke_diverifikasi"
+
+Output:
+{"tool":"phpunit","result":"passed","tests":1,"passed":1,"assertions":3,"duration_ms":6043}
+
+Screenshot Evidence:
+tests/Browser/screenshots/TC_StatusSeleksi_001.png

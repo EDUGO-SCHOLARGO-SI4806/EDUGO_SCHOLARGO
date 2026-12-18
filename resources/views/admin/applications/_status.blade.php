@@ -11,16 +11,49 @@
     $isDraft = $currentStatus === ApplicationStatus::Draft;
     $oldStatus = old('status', '');
     $oldStatusNote = old('status_note', '');
+    $passedValue = ApplicationStatus::Passed->value;
     $failedValue = ApplicationStatus::Failed->value;
+    $applicantName = $application->user?->name ?? 'Pendaftar';
 @endphp
 
 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
      x-data="{
          selectedStatus: @js($oldStatus),
          statusNote: @js($oldStatusNote),
+         passedValue: @js($passedValue),
          failedValue: @js($failedValue),
+         confirmOpen: false,
+         clientError: '',
          get isFailedSelected() {
              return this.selectedStatus === this.failedValue;
+         },
+         get isFinalTarget() {
+             return this.selectedStatus === this.passedValue || this.selectedStatus === this.failedValue;
+         },
+         get selectedStatusLabel() {
+             if (this.selectedStatus === this.passedValue) return 'Lolos';
+             if (this.selectedStatus === this.failedValue) return 'Tidak Lolos';
+             return 'Diverifikasi';
+         },
+         handleSubmit() {
+             this.clientError = '';
+             if (!this.selectedStatus) {
+                 this.clientError = 'Status tujuan seleksi wajib dipilih.';
+                 return;
+             }
+             if (this.isFailedSelected && !this.statusNote.trim()) {
+                 this.clientError = 'Catatan alasan wajib diisi jika status diubah menjadi Tidak Lolos.';
+                 return;
+             }
+             if (this.isFinalTarget) {
+                 this.confirmOpen = true;
+                 return;
+             }
+             this.$refs.statusForm.submit();
+         },
+         confirmSubmit() {
+             this.confirmOpen = false;
+             this.$refs.statusForm.submit();
          }
      }">
 
@@ -129,7 +162,11 @@
                     </p>
                 </div>
             @else
-                <form method="POST" action="{{ route('admin.applications.status', $application) }}" class="space-y-4">
+                <form method="POST"
+                      action="{{ route('admin.applications.status', $application) }}"
+                      x-ref="statusForm"
+                      @submit.prevent="handleSubmit()"
+                      class="space-y-4">
                     @csrf
                     @method('PATCH')
 
@@ -140,6 +177,7 @@
                         <select id="status_target"
                                 name="status"
                                 x-model="selectedStatus"
+                                @change="clientError = ''"
                                 required
                                 class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:outline-none transition">
                             <option value="">Pilih status</option>
@@ -175,6 +213,7 @@
                                   rows="4"
                                   maxlength="500"
                                   x-model="statusNote"
+                                  @input="clientError = ''"
                                   :required="isFailedSelected"
                                   placeholder="Tambahkan catatan seleksi..."
                                   class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:outline-none transition"></textarea>
@@ -185,6 +224,9 @@
                             <span x-show="!isFailedSelected"></span>
                             <span><span x-text="statusNote.length"></span>/500 karakter</span>
                         </div>
+                        <p x-show="clientError"
+                           x-text="clientError"
+                           class="mt-1.5 text-xs font-medium text-rose-600"></p>
                     </div>
 
                     <div class="pt-1 flex justify-end">
@@ -198,6 +240,72 @@
                     </div>
                 </form>
             @endif
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Status Final (Lolos / Tidak Lolos) -->
+    <div x-show="confirmOpen"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4"
+         @keydown.escape.window="confirmOpen = false">
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md overflow-hidden"
+             @click.away="confirmOpen = false">
+            <div class="px-6 py-5 border-b border-gray-100 flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
+                     :class="isFailedSelected
+                         ? 'bg-rose-50 text-rose-600 border-rose-200'
+                         : 'bg-emerald-50 text-emerald-600 border-emerald-200'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-gray-900">Konfirmasi Status Final</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Pastikan keputusan seleksi untuk {{ $applicantName }} sudah benar.</p>
+                </div>
+            </div>
+
+            <div class="px-6 py-5 space-y-4 text-sm text-gray-600">
+                <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3">
+                    <span class="text-xs font-medium text-gray-500">Status yang akan disimpan</span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border"
+                          :class="isFailedSelected
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'">
+                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                        <span x-text="selectedStatusLabel"></span>
+                    </span>
+                </div>
+
+                <template x-if="statusNote.trim().length > 0">
+                    <div class="rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs text-gray-700 space-y-1">
+                        <p class="font-semibold text-gray-800">Catatan seleksi:</p>
+                        <p class="leading-relaxed break-words" x-text="statusNote"></p>
+                    </div>
+                </template>
+
+                <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 leading-relaxed">
+                    <strong>Perhatian:</strong> Status <span class="font-semibold" x-text="selectedStatusLabel"></span> bersifat
+                    <strong>final</strong> dan tidak dapat diubah lagi oleh penyelenggara setelah disimpan.
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3">
+                <button type="button"
+                        @click="confirmOpen = false"
+                        class="px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
+                    Batal
+                </button>
+                <button type="button"
+                        @click="confirmSubmit()"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-white transition shadow-sm"
+                        :class="isFailedSelected
+                            ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20'
+                            : 'bg-brand-600 hover:bg-brand-700 shadow-brand-600/20'">
+                    Ya, Simpan Status
+                </button>
+            </div>
         </div>
     </div>
 </div>
