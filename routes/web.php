@@ -134,3 +134,4 @@ Route::get('/beasiswa', [BeasiswaController::class, 'index'])->name('beasiswa.in
 Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('beasiswa.show');
 
 require __DIR__.'/admin.php';
+require __DIR__.'/fr09-dokumen.php';
