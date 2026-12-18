@@ -2,13 +2,13 @@
 
 namespace App\Notifications;
 
-use App\Models\ScholarshipApplication;
+use App\Models\ApplicationDocument;
 use Illuminate\Notifications\Notification;
 
-// PBI-38: Notifikasi ke mahasiswa saat berkas pendaftaran diminta revisi
+// PBI-38: Notifikasi ke mahasiswa saat dokumen pendaftaran ditandai tidak valid (perlu revisi)
 class RevisionRequested extends Notification
 {
-    public function __construct(public ScholarshipApplication $application) {}
+    public function __construct(public ApplicationDocument $document) {}
 
     public function via(object $notifiable): array
     {
@@ -17,16 +17,16 @@ class RevisionRequested extends Notification
 
     public function toArray(object $notifiable): array
     {
-        $app     = $this->application;
-        $nama    = $app->scholarship->name ?? 'Beasiswa';
-        $catatan = trim((string) $app->reviewer_note);
+        $doc     = $this->document;
+        $nama    = $doc->application->scholarship->name ?? 'Beasiswa';
+        $catatan = trim((string) $doc->validation_note);
 
         return [
-            'application_id' => $app->id,
-            'status'         => $app->status,
+            'application_id' => $doc->scholarship_application_id,
+            'document_id'    => $doc->id,
+            'status'         => 'revision',
             'status_label'   => 'Perlu Revisi',
-            'note'           => $catatan,
-            'message'        => "Berkas pendaftaran {$nama} perlu direvisi, segera perbaiki."
+            'message'        => "Dokumen \"{$doc->document_name}\" pada pendaftaran {$nama} perlu direvisi, segera perbaiki."
                                 . ($catatan !== '' ? " Catatan: {$catatan}" : ''),
         ];
     }
