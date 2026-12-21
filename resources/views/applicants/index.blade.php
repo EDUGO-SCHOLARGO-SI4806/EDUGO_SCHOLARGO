@@ -20,6 +20,8 @@
         </div>
 
         <form method="GET" action="{{ route('applicants.index') }}" class="flex items-center gap-2">
+            <input type="hidden" name="q" value="{{ $search }}">
+            <input type="hidden" name="status" value="{{ $statusFilter }}">
             <label for="scholarship_id" class="sr-only">Program Beasiswa</label>
             <select id="scholarship_id" name="scholarship_id" onchange="this.form.submit()"
                     class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 bg-white focus:border-brand-500 focus:outline-none">
@@ -30,7 +32,7 @@
                     </option>
                 @endforeach
             </select>
-            @if($selectedScholarship)
+            @if($selectedScholarship || $search !== '' || $statusFilter !== '')
                 <a href="{{ route('applicants.index') }}" class="px-3 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">
                     Reset
                 </a>
@@ -68,11 +70,36 @@
 
     <!-- Tabel Pendaftar -->
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h3 class="font-semibold text-gray-800 text-sm">
-                {{ $selectedScholarship ? 'Pendaftar ' . $selectedScholarship->name : 'Seluruh Pendaftar Beasiswa' }}
-            </h3>
-            <span class="text-xs text-gray-400">{{ $applications->total() }} pendaftar</span>
+        <div class="px-6 py-4 border-b border-gray-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h3 class="font-semibold text-gray-800 text-sm">
+                    {{ $selectedScholarship ? 'Pendaftar ' . $selectedScholarship->name : 'Seluruh Pendaftar Beasiswa' }}
+                </h3>
+                <span class="text-xs text-gray-400">{{ $applications->total() }} pendaftar</span>
+            </div>
+
+            <!-- Form Cari & Filter Status (PBI-30) -->
+            <form method="GET" action="{{ route('applicants.index') }}" class="flex flex-wrap items-center gap-2">
+                @if($selectedScholarship)
+                    <input type="hidden" name="scholarship_id" value="{{ $selectedScholarship->id }}">
+                @endif
+                <div class="relative">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama, NIM, atau universitas..."
+                           class="h-9 w-full sm:w-64 rounded-xl border border-gray-200 pl-9 pr-3 text-xs outline-none focus:border-brand-500">
+                </div>
+                <select name="status" onchange="this.form.submit()" class="h-9 rounded-xl border border-gray-200 px-3 text-xs font-medium text-gray-700 bg-white focus:border-brand-500 focus:outline-none">
+                    <option value="">Semua Status</option>
+                    @foreach(\App\Models\ScholarshipApplication::STATUS_LABELS as $key => $label)
+                        @if($key !== \App\Models\ScholarshipApplication::STATUS_DRAFT)
+                            <option value="{{ $key }}" @selected($statusFilter === $key)>{{ $label }}</option>
+                        @endif
+                    @endforeach
+                </select>
+                <button type="submit" class="h-9 px-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                    Cari
+                </button>
+            </form>
         </div>
 
         <div class="overflow-x-auto">

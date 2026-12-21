@@ -16,19 +16,31 @@ class ApplicantManagementController extends Controller
      */
     public function index(Request $request)
     {
-        $scholarships = Scholarship::withCount([
+        $organizerId = (int) auth()->id();
+
+        $scholarships = Scholarship::ownedBy($organizerId)->withCount([
             'applications as submitted_applications_count' => function ($query) {
                 $query->where('status', '!=', ScholarshipApplication::STATUS_DRAFT);
             },
         ])->orderBy('name')->get();
 
         $selectedScholarshipId = $request->query('scholarship_id');
-        $selectedScholarship = $selectedScholarshipId
-            ? $scholarships->firstWhere('id', (int) $selectedScholarshipId)
-            : null;
+        $selectedScholarship = null;
+        if ($selectedScholarshipId) {
+            $selectedScholarship = $scholarships->firstWhere('id', (int) $selectedScholarshipId);
+            if (!$selectedScholarship && Scholarship::whereKey((int) $selectedScholarshipId)->exists()) {
+                abort(403, 'Anda tidak berhak melihat pendaftar beasiswa milik penyelenggara lain.');
+            }
+        }
+
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
 
         $baseQuery = ScholarshipApplication::query()
             ->submittedOnly()
+            ->whereHas('scholarship', function ($query) use ($organizerId) {
+                $query->ownedBy($organizerId);
+            })
             ->when($selectedScholarship, function ($query) use ($selectedScholarship) {
                 $query->where('scholarship_id', $selectedScholarship->id);
             });
@@ -48,6 +60,23 @@ class ApplicantManagementController extends Controller
         ];
 
         $applications = (clone $baseQuery)
+            ->when($statusFilter !== '', function ($query) use ($statusFilter) {
+                $query->where('status', $statusFilter);
+            })
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('registration_code', 'like', "%{$search}%")
+                      ->orWhereHas('user', function ($uq) use ($search) {
+                          $uq->where('name', 'like', "%{$search}%")
+                             ->orWhere('email', 'like', "%{$search}%");
+                      })
+                      ->orWhereHas('user.studentProfile', function ($pq) use ($search) {
+                          $pq->where('nim', 'like', "%{$search}%")
+                             ->orWhere('kampus', 'like', "%{$search}%")
+                             ->orWhere('program_studi', 'like', "%{$search}%");
+                      });
+                });
+            })
             ->with(['scholarship', 'user.studentProfile', 'documents'])
             ->latest('submitted_at')
             ->latest('id')
@@ -58,7 +87,9 @@ class ApplicantManagementController extends Controller
             'scholarships',
             'selectedScholarship',
             'applications',
-            'statusCounts'
+            'statusCounts',
+            'search',
+            'statusFilter'
         ));
     }
 
@@ -71,6 +102,8 @@ class ApplicantManagementController extends Controller
             ->with(['scholarship', 'user.studentProfile', 'documents.requiredDocument'])
             ->findOrFail($id);
 
+        abort_if((int) $application->scholarship?->user_id !== (int) auth()->id(), 403, 'Anda tidak berhak melihat detail pendaftar beasiswa milik penyelenggara lain.');
+
         return view('applicants.show', compact('application'));
     }
 
@@ -80,8 +113,10 @@ class ApplicantManagementController extends Controller
     public function previewDocument($id, $docId)
     {
         $application = ScholarshipApplication::submittedOnly()
-            ->with(['user.studentProfile'])
+            ->with(['scholarship', 'user.studentProfile'])
             ->findOrFail($id);
+
+        abort_if((int) $application->scholarship?->user_id !== (int) auth()->id(), 403, 'Anda tidak berhak melihat dokumen pendaftar beasiswa milik penyelenggara lain.');
 
         $document = ApplicationDocument::where('scholarship_application_id', $application->id)
             ->findOrFail($docId);
@@ -134,5 +169,35 @@ class ApplicantManagementController extends Controller
 HTML;
 
         return response($html, 200)->header('Content-Type', 'text/html; charset=UTF-8');
+    }
+
+    /**
+     * Mengunduh berkas dokumen pendaftar (PBI-30).
+     */
+    public function downloadDocument($id, $docId)
+    {
+        $application = ScholarshipApplication::submittedOnly()
+            ->with(['scholarship', 'user'])
+            ->findOrFail($id);
+
+        abort_if((int) $application->scholarship?->user_id !== (int) auth()->id(), 403, 'Anda tidak berhak mengunduh dokumen pendaftar beasiswa milik penyelenggara lain.');
+
+        $document = ApplicationDocument::where('scholarship_application_id', $application->id)
+            ->findOrFail($docId);
+
+        $downloadName = $document->original_name ?: (str()->slug($document->document_name) . '.pdf');
+
+        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
+            return Storage::disk('public')->download($document->file_path, $downloadName);
+        }
+
+        $content = "ScholarGO - Dokumen Pendaftar\n"
+            . "Dokumen: {$document->document_name}\n"
+            . "Pendaftar: " . ($application->user?->name ?? '-') . "\n"
+            . "Kode Pendaftaran: " . ($application->registration_code ?? '-') . "\n";
+
+        return response()->streamDownload(function () use ($content) {
+            echo $content;
+        }, $downloadName, ['Content-Type' => 'application/octet-stream']);
     }
 }

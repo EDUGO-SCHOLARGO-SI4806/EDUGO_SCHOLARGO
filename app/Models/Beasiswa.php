@@ -15,6 +15,7 @@ class Beasiswa extends Model
     protected $table = 'beasiswas';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'penyelenggara',
         'jenjang',
@@ -49,6 +50,16 @@ class Beasiswa extends Model
         }
 
         return max(0, (int) now()->startOfDay()->diffInDays($this->tanggal_tutup->copy()->startOfDay(), false));
+    }
+
+    public function scopeOwnedBy(Builder $query, int $userId): Builder
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     // Scope: Hanya beasiswa aktif / masih dibuka
