@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany; // PBI #35
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
@@ -159,6 +160,10 @@ class Beasiswa extends Model
         return $this->hasOne(RegistrationPeriod::class, 'scholarship_id');
     }
 
+    // PBI #35: Jadwal tahapan seleksi, urut dari tahap pertama
+    public function tahapanSeleksi(): HasMany
+    {
+        return $this->hasMany(TahapanSeleksi::class)->orderBy('urutan');
     public function favoritedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'beasiswa_favorites')->withTimestamps();

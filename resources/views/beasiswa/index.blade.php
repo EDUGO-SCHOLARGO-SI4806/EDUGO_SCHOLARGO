@@ -99,6 +99,7 @@
     <nav class="menu">
         <a href="{{ route('beasiswa.index') }}" class="on">Beranda</a>
         @auth
+            <a href="{{ route('pendaftaran.index') }}">Pendaftaranku</a>
             @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
                 <a href="{{ route('student.bookmarks.index') }}">🔖 Tersimpan</a>
                 <a href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
