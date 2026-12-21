@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Formulir Pendaftaran - ScholarGO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
+        a { color:inherit; text-decoration:none; }
+        header { background:#fff; border-bottom:1px solid #e5e7eb; min-height:64px; padding:12px 32px; display:flex; align-items:center; }
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
@@ -33,6 +40,7 @@
     </style>
 </head>
 <body>
+@include('partials.student-header')
 <header><a href="{{ route('beasiswa.index') }}" class="logo">🎓 Scholar<b>GO</b></a></header>
 <main>
     <a class="back" href="{{ route('student.scholarships.show', $scholarship) }}">← Kembali ke detail beasiswa</a>
@@ -41,6 +49,7 @@
     @endif
     <h1>Formulir Pendaftaran</h1>
     <p class="subtitle">Lengkapi dan tinjau data sebelum mengirim pendaftaran.</p>
+    <div class="steps"><div class="step active">1 · Isi formulir</div><div class="step">2 · Tinjau data</div><div class="step">3 · Kirim</div></div>
     <div class="steps"><div class="step active">1 · Isi formulir</div><div class="step">2 · Dokumen wajib</div><div class="step">3 · Lampiran prestasi</div><div class="step">4 · Tinjau &amp; kirim</div></div>
 
     <form method="POST" action="{{ route('student.applications.review', $scholarship) }}">
@@ -58,6 +67,10 @@
 
         <section class="card">
             <h2>Data diri dan akademik</h2>
+            <p class="hint" style="margin-bottom:16px">Data ini diambil dari profil. <a href="{{ route('profile.edit') }}" style="color:#047857;text-decoration:underline">Ubah di profil</a> jika ada data yang perlu diperbarui.</p>
+            <div class="grid">
+                <div class="field"><label>Nama lengkap</label><input class="readonly" readonly value="{{ auth()->user()->name }}"></div>
+                <div class="field"><label>Email</label><input class="readonly" readonly value="{{ auth()->user()->email }}"></div>
             <div class="grid">
                 <div class="field"><label>Nama lengkap</label><input class="readonly" value="{{ auth()->user()->name }}" readonly></div>
                 <div class="field"><label>Email</label><input class="readonly" value="{{ auth()->user()->email }}" readonly></div>
@@ -66,11 +79,18 @@
                     'kampus' => ['Nama kampus', 'text', 'Nama perguruan tinggi'],
                     'program_studi' => ['Program studi', 'text', 'Program studi yang sedang ditempuh'],
                     'phone' => ['Nomor telepon', 'tel', 'Nomor yang dapat dihubungi'],
+                    'jenjang' => ['Jenjang studi', 'text', 'Belum diisi di profil'],
                     'tanggal_lahir' => ['Tanggal lahir', 'date', ''],
                     'alamat' => ['Alamat domisili', 'text', 'Alamat lengkap'],
                 ] as $field => [$label, $type, $placeholder])
                     <div class="field {{ $field === 'alamat' ? 'full' : '' }}">
                         <label for="{{ $field }}">{{ $label }} <span style="color:#dc2626">*</span></label>
+                        <input id="{{ $field }}" name="{{ $field }}" class="readonly" type="{{ $type }}" value="{{ $field === 'tanggal_lahir' ? $profile->tanggal_lahir?->format('Y-m-d') : ($profile->$field ?? '') }}" readonly>
+                        @error($field)<div class="error">{{ $message }}</div>@enderror
+                    </div>
+                @endforeach
+                <div class="field"><label>IPK saat ini</label><input class="readonly" value="{{ $profile->ipk ?? '' }}" readonly><div class="hint">Diambil dari profil dan digunakan untuk memeriksa syarat.</div></div>
+                <div class="field"><label>Semester saat ini</label><input class="readonly" value="{{ $profile->semester ?? '' }}" readonly><div class="hint">Diambil dari profil dan digunakan untuk memeriksa syarat.</div></div>
                         <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" value="{{ old($field, $values[$field] ?? '') }}" placeholder="{{ $placeholder }}" maxlength="{{ in_array($field, ['nim', 'phone'], true) ? 20 : ($field === 'alamat' ? 500 : 255) }}" required>
                         @error($field)<div class="error">{{ $message }}</div>@enderror
                     </div>
@@ -99,6 +119,7 @@
             <a class="btn secondary" href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
                 <button class="btn secondary" type="submit" formaction="{{ route('student.applications.drafts.store', $scholarship) }}" formnovalidate>Simpan sebagai draf</button>
+                <button class="btn primary" type="submit">Tinjau Pendaftaran →</button>
                 <button class="btn primary" type="submit" dusk="lanjut-dokumen">Lanjut: Dokumen Wajib →</button>
             </div>
         </div>

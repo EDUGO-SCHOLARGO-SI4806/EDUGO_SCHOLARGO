@@ -87,6 +87,7 @@
     $nama = auth()->user()?->name ?? 'Mahasiswa';
 @endphp
 
+@include('partials.student-header')
 <header class="nav">
     <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
 
@@ -209,6 +210,7 @@
                     {{ $b->penyelenggara }}
                     @auth
                         @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                            @include('partials.liquid-heart', ['beasiswa' => $b, 'saved' => in_array($b->id, $bookmarkedIds, true)])
                             @if(in_array($b->id, $bookmarkedIds, true))
                                 <form method="POST" action="{{ route('student.bookmarks.destroy', $b) }}" style="margin-left:auto">
                                     @csrf @method('DELETE')

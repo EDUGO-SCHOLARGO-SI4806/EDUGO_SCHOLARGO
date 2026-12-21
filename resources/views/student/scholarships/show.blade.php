@@ -53,6 +53,7 @@
         $namaUser = auth()->user()?->name ?? 'Mahasiswa';
     @endphp
 
+    @include('partials.student-header')
     <!-- Top Navigation (Mockup Gambar 26) -->
     <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -137,6 +138,10 @@
                 <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mt-1.5">{{ $scholarship->name }}</h1>
 
                 @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        @include('partials.liquid-heart', ['beasiswa' => $scholarship, 'saved' => $isBookmarked])
+                        <a href="{{ route('student.bookmarks.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
+                    </div>
                     <form method="POST" action="{{ route($isBookmarked ? 'student.bookmarks.destroy' : 'student.bookmarks.store', $scholarship->id) }}" class="mt-4">
                         @csrf
                         @if($isBookmarked) @method('DELETE') @endif
@@ -489,6 +494,13 @@
                         <div role="status" class="w-full text-center py-3 bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm rounded-xl">
                             Pendaftaran Sudah Dikirim ✓
                         </div>
+                        <a href="{{ route('student.applications.receipt', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition">
+                            Unduh Bukti Pendaftaran (PDF)
+                        </a>
+                    @elseif($hasDraftApplication)
+                        <a href="{{ route('student.applications.create', $scholarship) }}" class="w-full block text-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl transition">
+                            Lanjutkan Draf Pendaftaran →
+                        </a>
                         @if(Route::has('pendaftaran.dokumen.dari-beasiswa'))
                             <a href="{{ route('pendaftaran.dokumen.dari-beasiswa', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/30 transition">
                                 Lihat Dokumen Pendaftaran &rarr;

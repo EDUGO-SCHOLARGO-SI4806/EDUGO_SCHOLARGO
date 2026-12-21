@@ -8,11 +8,33 @@ use App\Models\ScholarshipApplication;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\EligibilityService;
+use App\Services\ApplicationReceiptPdf;
 use App\Services\PendaftaranDokumenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Illuminate\Http\Response;
+
+class ScholarshipApplicationController extends Controller
+{
+    public function receipt(Request $request, Scholarship $scholarship, ApplicationReceiptPdf $pdf): Response
+    {
+        $user = $this->student($request);
+        $application = ScholarshipApplication::with('scholarship')
+            ->where('user_id', $user->id)
+            ->where('scholarship_id', $scholarship->id)
+            ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
+            ->whereNotNull('submitted_at')
+            ->firstOrFail();
+
+        $filename = 'bukti-pendaftaran-SG-' . str_pad((string) $application->id, 6, '0', STR_PAD_LEFT) . '.pdf';
+
+        return response($pdf->generate($application), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'private, no-store',
+        ]);
 
 class ScholarshipApplicationController extends Controller
 {
@@ -128,6 +150,7 @@ class ScholarshipApplicationController extends Controller
         $data = $this->validateApplication($request);
         $request->session()->put($this->reviewSessionKey($scholarship), $data);
 
+        return redirect()->route('student.applications.confirm', $scholarship);
         // Lanjut ke langkah 2: unggah dokumen wajib (FR-09).
         $pendaftaran = $this->pendaftaranDokumen->siapkan($user, $scholarship);
 
@@ -155,6 +178,9 @@ class ScholarshipApplicationController extends Controller
                 ->with('application_error', 'Isi formulir pendaftaran terlebih dahulu.');
         }
 
+        $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
+
+        return view('student.applications.review', compact('scholarship', 'applicant', 'data'));
         // Langkah 2 (dokumen wajib) harus lengkap dulu.
         $pendaftaran = $this->pendaftaranDokumen->siapkan($user, $scholarship);
         if ($belum = $this->pendaftaranDokumen->langkahBelumSelesai($pendaftaran)) {
@@ -189,6 +215,9 @@ class ScholarshipApplicationController extends Controller
         $request->validate(['confirmation' => ['required', 'accepted']], [
             'confirmation.accepted' => 'Konfirmasi pendaftaran wajib dicentang.',
         ]);
+        $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
+
+        $submitted = DB::transaction(function () use ($user, $scholarship, $applicant): bool {
 
         // Langkah 2 (dokumen wajib) harus lengkap dulu.
         $pendaftaran = $this->pendaftaranDokumen->siapkan($user, $scholarship);
@@ -227,6 +256,7 @@ class ScholarshipApplicationController extends Controller
         $request->session()->forget($this->reviewSessionKey($scholarship));
 
         return redirect()->route('student.scholarships.show', $scholarship)
+            ->with('application_status', 'Pendaftaranmu berhasil dikirim ke sistem.');
             ->with('application_status', 'Pendaftaran dan dokumen persyaratan berhasil dikirim.');
     }
 
@@ -277,6 +307,13 @@ class ScholarshipApplicationController extends Controller
 
     private function validateApplication(Request $request): array
     {
+        $this->useProfileFields($request);
+        $rules = [
+            'nim' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+            'kampus' => ['required', 'string', 'max:255'],
+            'program_studi' => ['required', 'string', 'max:255'],
+            'jenjang' => ['required', 'in:D3,D4,S1,S2,S3'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
         $rules = [
             'nim' => ['required', 'string', 'max:20'],
             'kampus' => ['required', 'string', 'max:255'],
@@ -290,6 +327,8 @@ class ScholarshipApplicationController extends Controller
 
         return $request->validate($rules, [
             'required' => ':attribute wajib diisi.',
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
             'jenjang.in' => 'Pilih jenjang studi yang tersedia.',
             'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
             'motivation.min' => 'Alasan mendaftar minimal 20 karakter.',
@@ -302,6 +341,13 @@ class ScholarshipApplicationController extends Controller
 
     private function validateDraft(Request $request): array
     {
+        $this->useProfileFields($request);
+        return $request->validate([
+            'nim' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+            'kampus' => ['nullable', 'string', 'max:255'],
+            'program_studi' => ['nullable', 'string', 'max:255'],
+            'jenjang' => ['nullable', 'in:D3,D4,S1,S2,S3'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
         return $request->validate([
             'nim' => ['nullable', 'string', 'max:20'],
             'kampus' => ['nullable', 'string', 'max:255'],
@@ -312,8 +358,24 @@ class ScholarshipApplicationController extends Controller
             'alamat' => ['nullable', 'string', 'max:500'],
             'motivation' => ['nullable', 'string', 'max:2000'],
         ], [
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
             'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
             'jenjang.in' => 'Pilih jenjang studi yang tersedia.',
+        ]);
+    }
+
+    private function useProfileFields(Request $request): void
+    {
+        $profile = $request->user()->studentProfile;
+        $request->merge([
+            'nim' => $profile?->nim,
+            'kampus' => $profile?->kampus,
+            'program_studi' => $profile?->program_studi,
+            'jenjang' => $profile?->jenjang,
+            'phone' => $profile?->phone,
+            'tanggal_lahir' => $profile?->tanggal_lahir?->format('Y-m-d'),
+            'alamat' => $profile?->alamat,
         ]);
     }
 
@@ -322,6 +384,15 @@ class ScholarshipApplicationController extends Controller
         return [
             'name' => $user->name,
             'email' => $user->email,
+            'nim' => $profile?->nim,
+            'kampus' => $profile?->kampus,
+            'program_studi' => $profile?->program_studi,
+            'jenjang' => $profile?->jenjang,
+            'phone' => $profile?->phone,
+            'ipk' => $profile?->ipk,
+            'semester' => $profile?->semester,
+            'tanggal_lahir' => $profile?->tanggal_lahir?->format('Y-m-d'),
+            'alamat' => $profile?->alamat,
             'nim' => $data['nim'] ?? null,
             'kampus' => $data['kampus'] ?? null,
             'program_studi' => $data['program_studi'] ?? null,

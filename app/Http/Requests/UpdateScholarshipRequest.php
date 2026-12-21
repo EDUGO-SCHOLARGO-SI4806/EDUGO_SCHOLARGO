@@ -6,6 +6,19 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateScholarshipRequest extends FormRequest
 {
+    private const LEGACY_FIELD_ALIASES = [
+        'name' => 'nama',
+        'organizer_name' => 'penyelenggara',
+        'description' => 'deskripsi',
+        'level' => 'jenjang',
+        'end_date' => 'tanggal_tutup',
+        'start_date' => 'tanggal_buka',
+        'amount' => 'nominal',
+        'quota' => 'kuota',
+        'category' => 'kategori',
+        'source_url' => 'link_sumber',
+    ];
+
     public function authorize(): bool
     {
         return true;
@@ -13,53 +26,43 @@ class UpdateScholarshipRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $merge = [];
-        if ($this->filled('name') && ! $this->filled('nama')) {
-            $merge['nama'] = $this->name;
-        }
-        if ($this->filled('organizer_name') && ! $this->filled('penyelenggara')) {
-            $merge['penyelenggara'] = $this->organizer_name;
-        }
-        if ($this->filled('description') && ! $this->filled('deskripsi')) {
-            $merge['deskripsi'] = $this->description;
-        }
-        if ($this->filled('level') && ! $this->filled('jenjang')) {
-            $merge['jenjang'] = $this->level;
-        }
-        if ($this->filled('end_date') && ! $this->filled('tanggal_tutup')) {
-            $merge['tanggal_tutup'] = $this->end_date;
-        }
-        if ($this->filled('start_date') && ! $this->filled('tanggal_buka')) {
-            $merge['tanggal_buka'] = $this->start_date;
-        }
-        if ($this->filled('amount') && ! $this->filled('nominal')) {
-            $merge['nominal'] = $this->amount;
-        }
-        if ($this->filled('quota') && ! $this->filled('kuota')) {
-            $merge['kuota'] = $this->quota;
-        }
-        if ($this->filled('category') && ! $this->filled('kategori')) {
-            $merge['kategori'] = $this->category;
-        }
-        if ($this->filled('source_url') && ! $this->filled('link_sumber')) {
-            $merge['link_sumber'] = $this->source_url;
+        $merge = $this->legacyFieldValues();
+        $category = $merge['kategori'] ?? $this->input('kategori');
+        $fundingType = $this->fundingTypeForCategory($category);
+
+        if ($fundingType !== null) {
+            $merge['jenis_pendanaan'] = $fundingType;
         }
 
-        $category = $merge['kategori'] ?? $this->input('kategori');
-        if (is_string($category)) {
-            $fundingByCategory = [
-                'full scholarship' => 'Pendanaan Penuh',
-                'partial scholarship' => 'Pendanaan Parsial',
-            ];
-            $normalizedCategory = strtolower(trim($category));
-            if (isset($fundingByCategory[$normalizedCategory])) {
-                $merge['jenis_pendanaan'] = $fundingByCategory[$normalizedCategory];
+        if ($merge !== []) {
+            $this->merge($merge);
+        }
+    }
+
+    private function legacyFieldValues(): array
+    {
+        $values = [];
+
+        foreach (self::LEGACY_FIELD_ALIASES as $legacyField => $currentField) {
+            if ($this->filled($legacyField) && ! $this->filled($currentField)) {
+                $values[$currentField] = $this->input($legacyField);
             }
         }
 
-        if (! empty($merge)) {
-            $this->merge($merge);
+        return $values;
+    }
+
+    private function fundingTypeForCategory(mixed $category): ?string
+    {
+        if (! is_string($category)) {
+            return null;
         }
+
+        return match (strtolower(trim($category))) {
+            'full scholarship' => 'Pendanaan Penuh',
+            'partial scholarship' => 'Pendanaan Parsial',
+            default => null,
+        };
     }
 
     public function rules(): array

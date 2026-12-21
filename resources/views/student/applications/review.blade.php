@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tinjau Pendaftaran - ScholarGO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
+        a { color:inherit; text-decoration:none; }
+        header { background:#fff; border-bottom:1px solid #e5e7eb; min-height:64px; padding:12px 32px; display:flex; align-items:center; }
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
@@ -33,6 +40,12 @@
     </style>
 </head>
 <body>
+@include('partials.student-header')
+<main>
+    <a class="back" href="{{ route('student.applications.create', $scholarship) }}">← Kembali ke formulir</a>
+    <h1>Tinjau Pendaftaran</h1>
+    <p class="subtitle">Pastikan data di bawah ini benar sebelum mengirim.</p>
+    <div class="steps"><div class="step">1 · Isi formulir</div><div class="step active">2 · Tinjau data</div><div class="step">3 · Kirim</div></div>
 <header><a href="{{ route('beasiswa.index') }}" class="logo">🎓 Scholar<b>GO</b></a></header>
 <main>
     <a class="back" href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}">← Kembali ke lampiran prestasi</a>
