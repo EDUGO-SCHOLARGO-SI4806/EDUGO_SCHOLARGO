@@ -16,6 +16,7 @@ use App\Http\Controllers\ScholarshipRequirementController;
 use App\Http\Controllers\Student\ApplicationController as StudentApplicationController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Student\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -140,6 +141,11 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
     Route::patch('/documents/{document}/verify', [ApplicationVerificationController::class, 'verifyDocument'])->name('admin.documents.verify');
     Route::get('/documents/{document}/preview', [ApplicationVerificationController::class, 'previewDocument'])->name('admin.documents.preview');
     Route::patch('/applications/{application}/status', [ApplicationVerificationController::class, 'updateStatus'])->name('admin.applications.status');
+    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28, PBI-29)
+    Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
+    Route::get('/applicants/{id}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
+    Route::get('/applicants/{id}/documents/{docId}/preview', [ApplicantManagementController::class, 'previewDocument'])->name('applicants.documents.preview');
+    Route::get('/applicants/{id}/documents/{docId}/download', [ApplicantManagementController::class, 'downloadDocument'])->name('applicants.documents.download');
 });
 
 // Student
@@ -151,5 +157,10 @@ Route::get('/scholarships/{id}/persyaratan', [ScholarshipRequirementController::
 
 Route::get('/beasiswa', [BeasiswaController::class, 'index'])->name('beasiswa.index');
 Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('beasiswa.show');
+
+// PBI-40: Dashboard ringkasan aktivitas beasiswa (Mahasiswa)
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('student.dashboard');
 
 require __DIR__.'/admin.php';

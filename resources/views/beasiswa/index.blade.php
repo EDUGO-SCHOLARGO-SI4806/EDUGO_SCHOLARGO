@@ -119,6 +119,10 @@
                     <span style="background:#ef4444; color:#fff; font-size:11px; font-weight:700; padding:1px 6px; border-radius:999px; line-height:1.4;">{{ $unread }}</span>
                 @endif
             </a>
+            @if (auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                <a href="{{ route('student.dashboard') }}">Dashboard</a>
+            @endif
+            <a href="{{ route('profile.show') }}">Profil</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
                 @csrf
                 <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
