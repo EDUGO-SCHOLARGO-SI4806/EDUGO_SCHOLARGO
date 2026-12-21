@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Beasiswa;
+use App\Models\ScholarshipRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class ReportController extends Controller
@@ -74,17 +76,17 @@ class ReportController extends Controller
         );
 
         return view('admin.reports.index', [
-            'filters'        => $filters,
-            'demo'           => $this->isDemo(),
+            'filters'         => $filters,
+            'demo'            => $this->isDemo(),
             'beasiswaOptions' => $all->pluck('beasiswa', 'scholarship_id')->unique()->sort(),
-            'statusLabels'   => self::STATUS_LABELS,
-            'total'          => $total,
-            'perStatus'      => $perStatus,
-            'acceptanceRate' => $acceptanceRate,
-            'perBeasiswa'    => $perBeasiswa,
-            'trend'          => $trend,
-            'trendMax'       => max(1, $trend->max('count')),
-            'items'          => $items,
+            'statusLabels'    => self::STATUS_LABELS,
+            'total'           => $total,
+            'perStatus'       => $perStatus,
+            'acceptanceRate'  => $acceptanceRate,
+            'perBeasiswa'     => $perBeasiswa,
+            'trend'           => $trend,
+            'trendMax'        => max(1, $trend->max('count')),
+            'items'           => $items,
         ]);
     }
 
@@ -160,38 +162,60 @@ class ReportController extends Controller
      *   scholarship_id (int), beasiswa (string), mahasiswa (string), email (string),
      *   status ('draft'|'diproses'|'diterima'|'ditolak'), tanggal (Carbon|null).
      *
-     * TODO PBI 22: ganti isi method ini dengan query ke tabel pendaftaran
-     * (join ke users dan beasiswas), lalu petakan status ke empat nilai di atas.
+     * Saat ini membaca tabel sementara scholarship_registrations.
+     * TODO PBI 22: selaraskan dengan tabel pendaftaran asli saat sudah masuk ke main.
      */
     private function loadRegistrations(): Collection
     {
         // Mode demo (hanya lokal): /admin/reports?demo=1
         if ($this->isDemo()) {
-            $beasiswas = Beasiswa::orderBy('id')->take(5)->get();
-
-            if ($beasiswas->isEmpty()) {
-                return collect();
-            }
-
-            $names = ['Budi Santoso', 'Citra Lestari', 'Dimas Pratama', 'Eka Putri',
-                      'Fajar Nugroho', 'Gita Anggraini', 'Hendra Wijaya', 'Indah Permata'];
-            $statuses = ['diterima', 'diproses', 'draft', 'ditolak', 'diproses', 'diterima', 'diproses', 'ditolak'];
-
-            return collect(range(0, 23))->map(function ($i) use ($beasiswas, $names, $statuses) {
-                $name = $names[$i % 8];
-                $b = $beasiswas[$i % $beasiswas->count()];
-
-                return [
-                    'scholarship_id' => $b->id,
-                    'beasiswa'       => $b->nama,
-                    'mahasiswa'      => $name,
-                    'email'          => strtolower(strtok($name, ' ')).'@mahasiswa.test',
-                    'status'         => $statuses[($i * 3 + intdiv($i, 5)) % 8],
-                    'tanggal'        => now()->subDays($i * 6 + 2),
-                ];
-            });
+            return $this->demoRegistrations();
         }
 
-        return collect();
+        if (! Schema::hasTable('scholarship_registrations')) {
+            return collect();
+        }
+
+        return ScholarshipRegistration::query()
+            ->with([
+                'user:id,name,email',
+                'beasiswa' => fn ($q) => $q->withTrashed()->select('id', 'nama'),
+            ])
+            ->get()
+            ->map(fn (ScholarshipRegistration $r) => [
+                'scholarship_id' => $r->beasiswa_id,
+                'beasiswa'       => $r->beasiswa?->nama ?? '(beasiswa dihapus)',
+                'mahasiswa'      => $r->user?->name ?? '-',
+                'email'          => $r->user?->email ?? '-',
+                'status'         => $r->status,
+                'tanggal'        => $r->submitted_at ?? $r->created_at,
+            ]);
+    }
+
+    private function demoRegistrations(): Collection
+    {
+        $beasiswas = Beasiswa::orderBy('id')->take(5)->get();
+
+        if ($beasiswas->isEmpty()) {
+            return collect();
+        }
+
+        $names = ['Budi Santoso', 'Citra Lestari', 'Dimas Pratama', 'Eka Putri',
+                  'Fajar Nugroho', 'Gita Anggraini', 'Hendra Wijaya', 'Indah Permata'];
+        $statuses = ['diterima', 'diproses', 'draft', 'ditolak', 'diproses', 'diterima', 'diproses', 'ditolak'];
+
+        return collect(range(0, 23))->map(function ($i) use ($beasiswas, $names, $statuses) {
+            $name = $names[$i % 8];
+            $b = $beasiswas[$i % $beasiswas->count()];
+
+            return [
+                'scholarship_id' => $b->id,
+                'beasiswa'       => $b->nama,
+                'mahasiswa'      => $name,
+                'email'          => strtolower(strtok($name, ' ')).'@mahasiswa.test',
+                'status'         => $statuses[($i * 3 + intdiv($i, 5)) % 8],
+                'tanggal'        => now()->subDays($i * 6 + 2),
+            ];
+        });
     }
 }

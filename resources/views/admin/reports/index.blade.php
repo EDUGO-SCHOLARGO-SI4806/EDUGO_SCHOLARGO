@@ -111,12 +111,14 @@
 
         <div class="rounded-2xl border border-gray-200 bg-white p-5">
             <h2 class="mb-4 text-base font-semibold text-gray-900">Tren Pendaftaran 6 Bulan Terakhir</h2>
-            <div class="flex h-40 items-end gap-3">
+            {{-- Tinggi batang dalam piksel (maks 120px) agar tidak bergantung pada tinggi induk --}}
+            <div class="flex items-end gap-3" style="height: 150px;">
                 @foreach ($trend as $point)
+                    @php($barHeight = $point['count'] > 0 ? max(6, (int) round($point['count'] / $trendMax * 120)) : 2)
                     <div class="flex flex-1 flex-col items-center justify-end">
                         <span class="mb-1 text-xs font-medium text-gray-600">{{ $point['count'] }}</span>
-                        <div class="w-full rounded-t-lg bg-emerald-500"
-                             style="height: {{ max(2, round($point['count'] / $trendMax * 100)) }}%"></div>
+                        <div class="w-full rounded-t-lg {{ $point['count'] > 0 ? 'bg-emerald-500' : 'bg-gray-200' }}"
+                             style="height: {{ $barHeight }}px;"></div>
                     </div>
                 @endforeach
             </div>

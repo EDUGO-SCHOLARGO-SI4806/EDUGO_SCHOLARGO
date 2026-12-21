@@ -3,78 +3,80 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Beasiswa;
+use App\Models\ProfileDocument;
+use App\Models\ScholarshipRegistration;
+use App\Models\StudentProfile;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
+    /** Dokumen utama yang dihitung di dashboard. */
+    private const MAIN_DOCUMENTS = ['ktm', 'transkrip', 'foto'];
+
     /**
-     * PBI-40: ringkasan aktivitas beasiswa untuk mahasiswa.
+     * PBI-40: dashboard ringkasan aktivitas beasiswa (mahasiswa).
      */
-    public function index(Request $request)
+    public function index()
     {
-        $user = $request->user();
+        $user = auth()->user();
 
         abort_unless($user->role === User::ROLE_STUDENT, 403, 'Halaman ini hanya untuk mahasiswa.');
 
-        // Profil dan dokumen
-        $profile = $user->studentProfile;
+        $profile = StudentProfile::where('user_id', $user->id)->first();
         $profilePercent = $profile ? $profile->completionPercentage() : 0;
 
-        $mainDocTypes = ['ktm', 'transkrip', 'foto'];
-        $uploadedTypes = $user->profileDocuments()->pluck('document_type')->unique()->all();
-        $docUploaded = count(array_intersect($mainDocTypes, $uploadedTypes));
-        $docTotal = count($mainDocTypes);
+        $docUploaded = ProfileDocument::where('user_id', $user->id)
+            ->whereIn('document_type', self::MAIN_DOCUMENTS)
+            ->distinct()
+            ->count('document_type');
 
-        // Pendaftaran saya
         $registrations = $this->loadRegistrations($user);
 
-        $regCounts = [
-            'total'    => $registrations->count(),
-            'draft'    => $registrations->where('status', 'draft')->count(),
-            'diproses' => $registrations->where('status', 'diproses')->count(),
-            'diterima' => $registrations->where('status', 'diterima')->count(),
-            'ditolak'  => $registrations->where('status', 'ditolak')->count(),
-        ];
-
         return view('student.dashboard', [
-            'user'           => $user,
-            'profile'        => $profile,
+            'nama'           => $user->name,
             'profilePercent' => $profilePercent,
             'docUploaded'    => $docUploaded,
-            'docTotal'       => $docTotal,
+            'docTotal'       => count(self::MAIN_DOCUMENTS),
             'registrations'  => $registrations,
-            'regCounts'      => $regCounts,
+            'regCounts'      => [
+                'total'    => $registrations->count(),
+                'draft'    => $registrations->where('status', 'draft')->count(),
+                'diproses' => $registrations->where('status', 'diproses')->count(),
+                'diterima' => $registrations->where('status', 'diterima')->count(),
+                'ditolak'  => $registrations->where('status', 'ditolak')->count(),
+            ],
         ]);
     }
 
     /**
-     * Sumber data pendaftaran mahasiswa.
+     * Sumber data pendaftaran milik mahasiswa yang login.
      *
-     * Kontrak: kembalikan Collection berisi array dengan kunci
+     * Kontrak: Collection berisi array dengan kunci
      *   scholarship_id (int), nama (string), penyelenggara (string),
      *   tanggal (Carbon|null), status ('draft'|'diproses'|'diterima'|'ditolak').
      *
-     * TODO PBI 22: ganti isi method ini dengan query ke tabel pendaftaran,
-     * lalu petakan nilai statusnya ke empat status di atas.
+     * Saat ini membaca tabel sementara scholarship_registrations.
+     * TODO PBI 22: selaraskan dengan tabel pendaftaran asli saat sudah masuk ke main.
      */
     private function loadRegistrations(User $user): Collection
     {
-        // Mode demo (hanya lokal): /dashboard?demo=1 untuk melihat tampilan terisi.
-        if (app()->environment('local') && request()->boolean('demo')) {
-            $statuses = ['diterima', 'diproses', 'draft', 'ditolak'];
-
-            return Beasiswa::aktif()->take(4)->get()->values()->map(fn ($b, $i) => [
-                'scholarship_id' => $b->id,
-                'nama'           => $b->nama,
-                'penyelenggara'  => $b->penyelenggara,
-                'tanggal'        => now()->subDays(($i + 1) * 3),
-                'status'         => $statuses[$i],
-            ]);
+        if (! Schema::hasTable('scholarship_registrations')) {
+            return collect();
         }
 
-        return collect();
+        return ScholarshipRegistration::query()
+            ->where('user_id', $user->id)
+            ->with(['beasiswa' => fn ($q) => $q->withTrashed()->select('id', 'nama', 'penyelenggara')])
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (ScholarshipRegistration $r) => [
+                'scholarship_id' => $r->beasiswa_id,
+                'nama'           => $r->beasiswa?->nama ?? '(beasiswa dihapus)',
+                'penyelenggara'  => $r->beasiswa?->penyelenggara ?? '-',
+                'tanggal'        => $r->submitted_at ?? $r->created_at,
+                'status'         => $r->status,
+            ]);
     }
 }
