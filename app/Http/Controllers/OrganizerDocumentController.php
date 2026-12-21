@@ -19,14 +19,18 @@ use Throwable;
 /**
  * FR-01 - Pengumpulan Bukti Legalitas Penyelenggara (Sprint 1, Salsabila)
  *
- *  PBI-01  create() + store()      : unggah dokumen legalitas saat pembuatan akun
- *  PBI-02  Form Request            : validasi kelengkapan, format, dan ukuran file
- *  PBI-03  index() + resubmit()    : (ditambahkan di PBI-03)
+ *  PBI-01  create() + store()      : unggah dokumen legalitas saat pembuatan akun,
+ *                                    termasuk validasi kelengkapan, format, dan ukuran file (Form Request)
+ *  PBI-02  receipt()               : tanda terima pengajuan verifikasi (bisa dicetak / simpan PDF)
+ *  PBI-03  index() + resubmit()    : status verifikasi + unggah ulang dokumen
  */
 class OrganizerDocumentController extends Controller
 {
     /** Disk privat (storage/app/private): dokumen legalitas tidak boleh publik. */
     private const DISK = 'local';
+
+    /** Jam di tanda terima ditampilkan dalam WIB. */
+    private const ZONA_WAKTU = 'Asia/Jakarta';
 
     /**
      * PBI-03: halaman status verifikasi + daftar dokumen.
@@ -47,6 +51,33 @@ class OrganizerDocumentController extends Controller
     }
 
     /**
+     * PBI-02: tanda terima pengajuan verifikasi.
+     * Halaman berdiri sendiri supaya rapi saat dicetak / disimpan sebagai PDF lewat browser.
+     */
+    public function receipt(Request $request): View
+    {
+        $profile = $request->user()->organizerProfile;
+
+        // Belum pernah mengajukan: tampilkan pemberitahuan, bukan tanda terima.
+        if (! $profile || ! $profile->submitted_at) {
+            return view('organizer.documents.receipt', ['profile' => null]);
+        }
+
+        $profile->load(['documents', 'user']);
+        $waktuPengajuan = $profile->submitted_at->copy()->timezone(self::ZONA_WAKTU);
+
+        return view('organizer.documents.receipt', [
+            'profile' => $profile,
+            'documents' => $profile->documents->keyBy(fn (OrganizerDocument $document) => $document->type->value),
+            'types' => OrganizerDocumentType::cases(),
+            'waktuPengajuan' => $waktuPengajuan,
+            // Contoh: VRF-20261221-1430-0007 (tanggal & jam pengajuan + ID lembaga).
+            // Berganti setiap kali penyelenggara mengajukan ulang setelah ditolak.
+            'nomorPengajuan' => sprintf('VRF-%s-%04d', $waktuPengajuan->format('Ymd-Hi'), $profile->id),
+        ]);
+    }
+
+    /**
      * PBI-01: form unggah dokumen legalitas.
      */
     public function create(Request $request): View|RedirectResponse
@@ -61,7 +92,7 @@ class OrganizerDocumentController extends Controller
     }
 
     /**
-     * PBI-01 + PBI-02: simpan data lembaga dan semua dokumen (validasi ada di Form Request).
+     * PBI-01: simpan data lembaga dan semua dokumen (validasi kelengkapan, format, dan ukuran ada di Form Request).
      */
     public function store(StoreOrganizerDocumentsRequest $request): RedirectResponse
     {
@@ -102,7 +133,7 @@ class OrganizerDocumentController extends Controller
             ->with('success', 'Dokumen berhasil dikirim. Pengajuan Anda sedang menunggu verifikasi Admin.');
     }
 
-        /**
+    /**
      * PBI-03: unggah ulang dokumen yang kurang / tidak sesuai setelah pengajuan ditolak.
      */
     public function resubmit(ResubmitOrganizerDocumentsRequest $request): RedirectResponse
@@ -155,7 +186,7 @@ class OrganizerDocumentController extends Controller
             ->route('organizer.documents.index')
             ->with('success', 'Dokumen berhasil diunggah ulang. Pengajuan Anda kembali menunggu verifikasi.');
     }
-    
+
     /**
      * Unduh dokumen - hanya boleh oleh pemiliknya.
      */
