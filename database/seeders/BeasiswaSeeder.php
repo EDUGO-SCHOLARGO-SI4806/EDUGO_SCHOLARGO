@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class BeasiswaSeeder extends Seeder
 {
-    public function run(): void
+        public function run(): void
     {
         $data = [
             ['Global Education Foundation', 'Beasiswa Global Leaders 2026',  'S1',     'Dalam negeri', -1],
@@ -27,10 +27,11 @@ class BeasiswaSeeder extends Seeder
                 'jenis_pendanaan' => 'Pendanaan Penuh',
                 'deskripsi'       => 'Program beasiswa untuk mahasiswa berprestasi.',
                 'status'          => 'published',
+                'tanggal_buka'    => now()->subDays(7),
                 'tanggal_tutup'   => now()->addDays($hari),
             ]);
         }
 
-        Beasiswa::factory()->count(4)->create();
+        Beasiswa::factory()->count(4)->published()->withDates()->create();
     }
 }

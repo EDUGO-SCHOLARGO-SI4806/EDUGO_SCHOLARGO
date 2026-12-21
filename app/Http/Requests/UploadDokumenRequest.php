@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * FR-09 / PBI-27 - Validasi file dokumen persyaratan.
+ * FR-09 / PBI #25 - Validasi file dokumen persyaratan.
  *
  * Aturan: wajib ada file, format PDF atau JPG, ukuran maksimal 2 MB,
  * dengan pesan error berbahasa Indonesia yang jelas.

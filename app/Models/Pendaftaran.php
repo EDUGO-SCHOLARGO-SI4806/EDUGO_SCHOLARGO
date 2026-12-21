@@ -72,6 +72,12 @@ class Pendaftaran extends Model
         return $this->hasMany(DokumenPendaftaran::class);
     }
 
+    /** PBI #26: lampiran prestasi opsional. */
+    public function lampiranPrestasi(): HasMany
+    {
+        return $this->hasMany(LampiranPrestasi::class)->orderBy('id');
+    }
+
     /**
      * Mahasiswa boleh mengunggah dokumen selama pendaftaran masih draft,
      * atau ketika admin meminta revisi berkas.

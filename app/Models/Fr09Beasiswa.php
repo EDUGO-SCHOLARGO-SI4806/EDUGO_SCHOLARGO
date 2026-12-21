@@ -14,6 +14,7 @@ class Fr09Beasiswa extends Model
     protected $table = 'beasiswa';
 
     protected $fillable = [
+        'scholarship_id',
         'nama',
         'penyelenggara',
         'jenjang',

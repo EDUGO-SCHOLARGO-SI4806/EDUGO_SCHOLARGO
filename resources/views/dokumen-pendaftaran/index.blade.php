@@ -1,6 +1,7 @@
 {{--
     FR-09 Upload Dokumen Persyaratan - Salsabila
-    PBI-26 unggah dokumen sesuai jenis wajib | PBI-27 pesan validasi | PBI-28 lihat & ganti
+    PBI #25 Unggah dokumen wajib + validasi PDF/JPG maks. 2 MB (langkah 2 pendaftaran)
+    Lihat & ganti dokumen sebelum dikirim juga ada di halaman ini.
 --}}
 @extends('layouts.app')
 
@@ -30,26 +31,25 @@
 
     <div class="container py-4" style="max-width: 900px;">
         <div class="mb-4">
-            <a href="{{ url('/') }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;">
-                <i class="bi bi-arrow-left"></i> Kembali
-            </a>
+            @if ($beasiswaDidaftar)
+                <a href="{{ route('student.applications.create', $beasiswaDidaftar) }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;" dusk="kembali-ke-formulir">
+                    <i class="bi bi-arrow-left"></i> Kembali ke formulir
+                </a>
+            @else
+                <a href="{{ route('pendaftaran.dokumen.list') }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;">
+                    <i class="bi bi-arrow-left"></i> Kembali ke Dokumen Saya
+                </a>
+            @endif
             <h1 class="h3 fw-bold mb-1" style="color: var(--sg-secondary);">Upload Dokumen Persyaratan</h1>
             <p class="text-muted mb-0">{{ $pendaftaran->beasiswa->nama }} &middot; {{ $pendaftaran->beasiswa->penyelenggara }}</p>
         </div>
 
-        @if (session('success'))
-            <div class="alert alert-success d-flex align-items-center gap-2" role="status" dusk="alert-sukses">
-                <i class="bi bi-check-circle-fill"></i>
-                <div>{{ session('success') }}</div>
-            </div>
+        {{-- Langkah pendaftaran: formulir + semua dokumen dikirim bersamaan di langkah 5 --}}
+        @if ($beasiswaDidaftar)
+            @include('pendaftaran.langkah', ['aktif' => 2])
         @endif
 
-        @if (session('error'))
-            <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" dusk="alert-gagal">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-                <div>{{ session('error') }}</div>
-            </div>
-        @endif
+        {{-- Pesan sukses/gagal sudah ditampilkan oleh layouts.app, jadi tidak diulang di sini. --}}
 
         @if ($errors->any())
             <div class="alert alert-danger" role="alert" dusk="alert-validasi">
@@ -128,8 +128,7 @@
                         @php
                             $verifBadge = match($dokumen->status_verifikasi) {
                                 'valid' => 'bg-success',
-                                'perlu_revisi' => 'bg-warning text-dark',
-                                'ditolak' => 'bg-danger',
+                                'tidak_valid' => 'bg-danger',
                                 default => 'bg-secondary',
                             };
                         @endphp
@@ -142,7 +141,7 @@
                                     </div>
                                     <div class="text-muted small">
                                         {{ $dokumen->jenisFile() }} &middot; {{ $dokumen->ukuranTerbaca() }} &middot; Versi {{ $dokumen->versi }}
-                                        &middot; Diunggah {{ $dokumen->diunggah_pada?->format('d/m/Y H:i') }}
+                                        &middot; Diunggah {{ $dokumen->diunggah_pada?->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
                                     </div>
                                 </div>
                                 <span class="badge {{ $verifBadge }} rounded-pill px-3 py-2" dusk="status-verifikasi-{{ $persyaratan->id }}">
@@ -183,7 +182,7 @@
                                         <input type="file"
                                                class="form-control"
                                                id="file-ganti-{{ $persyaratan->id }}"
-                                               name="file"
+                                               name="dokumen"
                                                accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
                                                dusk="input-file-{{ $persyaratan->id }}">
                                         <button type="submit"
@@ -210,7 +209,7 @@
                                     <input type="file"
                                            class="form-control"
                                            id="file-unggah-{{ $persyaratan->id }}"
-                                           name="file"
+                                           name="dokumen"
                                            accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
                                            dusk="input-file-{{ $persyaratan->id }}">
                                     <button type="submit"
@@ -242,5 +241,28 @@
                 </div>
             </div>
         @endforelse
+
+        {{-- Navigasi langkah pendaftaran --}}
+        @if ($beasiswaDidaftar)
+            <div class="card border-0 shadow-sm mt-4" style="border-radius: 12px;" dusk="navigasi-langkah">
+                <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <a href="{{ route('student.applications.create', $beasiswaDidaftar) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke formulir
+                    </a>
+                    @if ($jumlahTerunggah >= $jumlahWajib)
+                        <a href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}" class="btn text-white" style="background-color: var(--sg-primary);" dusk="lanjut-lampiran">
+                            Lanjut: Lampiran Prestasi <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    @else
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary" disabled dusk="lanjut-lampiran-nonaktif">
+                                Lanjut: Lampiran Prestasi <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                            <div class="text-muted small mt-1">Unggah semua dokumen wajib dulu untuk lanjut.</div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endif
     </div>
 @endsection

@@ -94,34 +94,28 @@ class DokumenPendaftaran extends Model
     }
 
     /**
-     * PBI-28: kapan dokumen boleh diganti?
-     * - Pendaftaran masih draft            -> semua dokumen boleh diganti.
-     * - Pendaftaran berstatus perlu revisi -> hanya dokumen yang BELUM dinyatakan valid.
-     * - Status lain (sudah dikirim, dst.)  -> terkunci.
+     * Kapan dokumen boleh diganti?
+     * - Pendaftaran masih draft (PBI #25, halaman Dokumen Wajib) -> semua dokumen boleh diganti.
+     * - Pendaftaran sudah dikirim (PBI #27, halaman Dokumen yang Dikirim)
+     *   -> boleh diganti selama admin BELUM memeriksa dokumen itu (status masih "menunggu").
+     * - Selain itu (sudah diperiksa / pendaftaran sudah diproses admin) -> terkunci.
      */
     public function bisaDiganti(): bool
     {
-        $status = $this->pendaftaran->status;
-
-        if ($status === Pendaftaran::STATUS_DRAFT) {
-            return true;
-        }
-
-        if ($status === Pendaftaran::STATUS_PERLU_REVISI) {
-            return $this->status_verifikasi !== self::STATUS_VALID;
-        }
-
-        return false;
+        return match ($this->pendaftaran->status) {
+            Pendaftaran::STATUS_DRAFT => true,
+            Pendaftaran::STATUS_DIKIRIM => $this->status_verifikasi === self::STATUS_MENUNGGU,
+            default => false,
+        };
     }
 
     /** Alasan dokumen terkunci, untuk ditampilkan ke mahasiswa. */
     public function alasanTerkunci(): string
     {
-        if ($this->pendaftaran->status === Pendaftaran::STATUS_PERLU_REVISI
-            && $this->status_verifikasi === self::STATUS_VALID) {
-            return 'Dokumen ini sudah dinyatakan valid oleh admin, jadi tidak perlu diganti.';
-        }
-
-        return 'Dokumen terkunci karena pendaftaran sudah dikirim.';
+        return match (true) {
+            $this->status_verifikasi === self::STATUS_VALID => 'Dokumen ini sudah diverifikasi admin (valid), jadi tidak bisa diganti lagi.',
+            $this->status_verifikasi === self::STATUS_TIDAK_VALID => 'Dokumen ini sudah diperiksa admin, jadi tidak bisa diganti lagi. Lihat catatan admin.',
+            default => 'Pendaftaran sudah diproses admin, jadi dokumen tidak bisa diganti lagi.',
+        };
     }
 }

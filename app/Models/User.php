@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -144,5 +145,15 @@ class User extends Authenticatable
     public function profileDocuments(): HasMany
     {
         return $this->hasMany(ProfileDocument::class);
+    }
+
+    public function favoriteBeasiswas(): BelongsToMany
+    {
+        return $this->belongsToMany(Beasiswa::class, 'beasiswa_favorites')->withTimestamps();
+    }
+
+    public function scholarshipApplications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class);
     }
 }

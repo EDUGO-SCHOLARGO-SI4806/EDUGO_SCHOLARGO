@@ -6,31 +6,65 @@ use App\Http\Requests\UploadDokumenRequest;
 use App\Models\DokumenPendaftaran;
 use App\Models\DokumenPersyaratan;
 use App\Models\Pendaftaran;
+use App\Models\Scholarship;
+use App\Models\ScholarshipApplication;
+use App\Models\User;
+use App\Services\PendaftaranDokumenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * FR-09 Upload Dokumen Persyaratan - Salsabila (102022400342)
  *
- * PBI-26  Mahasiswa mengunggah dokumen sesuai jenis yang diwajibkan   -> index(), store()
- * PBI-27  Validasi format & ukuran (PDF/JPG, maks. 2 MB)               -> UploadDokumenRequest
- * PBI-28  Mahasiswa melihat dan mengganti dokumen yang sudah diunggah -> show(), file(), update()
+ * PBI #25  Unggah dokumen sesuai jenis wajib + validasi PDF/JPG maks. 2 MB
+ *          (langkah 2 pendaftaran, sebelum dikirim)  -> index(), store(), update()
+ *          Validasi file ada di UploadDokumenRequest.
+ * PBI #27  Melihat dokumen yang sudah diunggah      -> show(), file()
+ *          Mengganti setelah dikirim ada di DokumenTerkirimController.
  */
 class DokumenPendaftaranController extends Controller
 {
-    /** Disk privat: file tidak bisa diakses langsung lewat URL publik. */
-    private const DISK = 'local';
+    private const DISK = PendaftaranDokumenService::DISK;
 
-    /** PBI-26: daftar jenis dokumen wajib + status unggahnya. */
-    public function index(Pendaftaran $pendaftaran): View
+    public function __construct(private PendaftaranDokumenService $pendaftaranDokumen) {}
+
+    /**
+     * PBI #27: tombol "Lihat Dokumen Pendaftaran" di detail beasiswa (setelah dikirim)
+     * membuka halaman Dokumen yang Dikirim.
+     */
+    public function dariBeasiswa(Request $request, Scholarship $scholarship): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user?->role === User::ROLE_STUDENT, 403);
+
+        $sudahDikirim = ScholarshipApplication::where('user_id', $user->id)
+            ->where('scholarship_id', $scholarship->id)
+            ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
+            ->exists();
+
+        if (! $sudahDikirim) {
+            return redirect()->route('student.scholarships.show', $scholarship)
+                ->with('application_error', 'Kirim formulir pendaftaran terlebih dahulu.');
+        }
+
+        $pendaftaran = $this->pendaftaranDokumen->siapkan($user, $scholarship);
+
+        return redirect()->route('pendaftaran.dokumen-terkirim.index', $pendaftaran);
+    }
+
+    /** PBI #25: daftar jenis dokumen wajib + status unggahnya (langkah 2). */
+    public function index(Pendaftaran $pendaftaran): View|RedirectResponse
     {
         Gate::authorize('kelolaDokumen', $pendaftaran);
+
+        // Sudah dikirim: lihat & ganti dokumen ada di halaman PBI #27.
+        if (! $pendaftaran->bisaUnggahDokumen()) {
+            return redirect()->route('pendaftaran.dokumen-terkirim.index', $pendaftaran);
+        }
 
         $pendaftaran->load(['beasiswa.dokumenPersyaratan', 'dokumen']);
 
@@ -40,10 +74,12 @@ class DokumenPendaftaranController extends Controller
         return view('dokumen-pendaftaran.index', [
             'pendaftaran' => $pendaftaran,
             'dokumenPerJenis' => $pendaftaran->dokumen->keyBy('dokumen_persyaratan_id'),
+            // Terisi kalau mahasiswa sedang mengisi pendaftaran (belum dikirim).
+            'beasiswaDidaftar' => $this->pendaftaranDokumen->beasiswaYangSedangDidaftar($pendaftaran),
         ]);
     }
 
-    /** PBI-26 + PBI-27: unggah dokumen pertama kali untuk satu jenis dokumen. */
+    /** PBI #25: unggah dokumen pertama kali untuk satu jenis dokumen. */
     public function store(UploadDokumenRequest $request, Pendaftaran $pendaftaran): RedirectResponse
     {
         if (! $pendaftaran->bisaUnggahDokumen()) {
@@ -62,7 +98,7 @@ class DokumenPendaftaranController extends Controller
 
         $pendaftaran->dokumen()->create(array_merge(
             ['dokumen_persyaratan_id' => $persyaratan->id],
-            $this->simpanFile($request->file('dokumen'), $pendaftaran),
+            $this->pendaftaranDokumen->atributFile($request->file('dokumen'), $pendaftaran),
         ));
 
         return redirect()
@@ -70,7 +106,7 @@ class DokumenPendaftaranController extends Controller
             ->with('success', "Dokumen {$persyaratan->nama_dokumen} berhasil diunggah.");
     }
 
-    /** PBI-28: halaman detail + pratinjau dokumen. */
+    /** PBI #27: halaman detail + pratinjau dokumen. */
     public function show(Pendaftaran $pendaftaran, DokumenPendaftaran $dokumen): View
     {
         Gate::authorize('view', $pendaftaran);
@@ -85,7 +121,7 @@ class DokumenPendaftaranController extends Controller
         ]);
     }
 
-    /** PBI-28: menampilkan (inline) atau mengunduh file dokumen. */
+    /** PBI #27: menampilkan (inline) atau mengunduh file dokumen. */
     public function file(Request $request, Pendaftaran $pendaftaran, DokumenPendaftaran $dokumen): StreamedResponse
     {
         Gate::authorize('view', $pendaftaran);
@@ -103,50 +139,21 @@ class DokumenPendaftaranController extends Controller
         ]);
     }
 
-    /** PBI-28 + PBI-27: mengganti file dokumen yang sudah diunggah. */
+    /** PBI #25: mengganti file dokumen sebelum pendaftaran dikirim. */
     public function update(UploadDokumenRequest $request, Pendaftaran $pendaftaran, DokumenPendaftaran $dokumen): RedirectResponse
     {
         $this->pastikanDokumenMilik($pendaftaran, $dokumen);
 
-        if (! $dokumen->bisaDiganti()) {
-            return back()->with('error', $dokumen->alasanTerkunci());
+        if (! $pendaftaran->bisaUnggahDokumen()) {
+            return redirect()->route('pendaftaran.dokumen-terkirim.index', $pendaftaran)
+                ->with('error', 'Pendaftaran sudah dikirim. Ganti dokumen lewat halaman ini selama admin belum memverifikasi.');
         }
 
-        $pathLama = $dokumen->path;
-
-        $dokumen->fill($this->simpanFile($request->file('dokumen'), $pendaftaran));
-        $dokumen->versi = $dokumen->versi + 1;
-        $dokumen->save();
-
-        // File lama dihapus setelah data baru tersimpan.
-        if ($pathLama && $pathLama !== $dokumen->path) {
-            Storage::disk(self::DISK)->delete($pathLama);
-        }
-
-        $namaDokumen = $dokumen->persyaratan->nama_dokumen;
+        $this->pendaftaranDokumen->gantiFile($dokumen, $request->file('dokumen'));
 
         return redirect()
             ->route('pendaftaran.dokumen.index', $pendaftaran)
-            ->with('success', "Dokumen {$namaDokumen} berhasil diganti.");
-    }
-
-    /**
-     * Simpan file ke storage privat dan kembalikan atribut untuk database.
-     * Status verifikasi selalu kembali ke "menunggu" karena file-nya baru.
-     *
-     * @return array<string, mixed>
-     */
-    private function simpanFile(UploadedFile $file, Pendaftaran $pendaftaran): array
-    {
-        return [
-            'nama_file_asli' => Str::limit($file->getClientOriginalName(), 200, ''),
-            'path' => $file->store("dokumen-pendaftaran/{$pendaftaran->id}", self::DISK),
-            'mime_type' => $file->getMimeType(),
-            'ukuran' => $file->getSize(),
-            'status_verifikasi' => DokumenPendaftaran::STATUS_MENUNGGU,
-            'catatan_verifikasi' => null,
-            'diunggah_pada' => now(),
-        ];
+            ->with('success', "Dokumen {$dokumen->persyaratan->nama_dokumen} berhasil diganti.");
     }
 
     /** Cegah akses dokumen milik pendaftaran lain lewat URL yang diutak-atik. */
