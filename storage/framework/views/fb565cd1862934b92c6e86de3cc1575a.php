@@ -87,33 +87,7 @@
     $nama = auth()->user()?->name ?? 'Mahasiswa';
 ?>
 
-<header class="nav">
-    <a href="<?php echo e(route('beasiswa.index')); ?>" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
-
-    <div class="search">
-        <input form="filter-form" type="search" name="q" value="<?php echo e($keyword); ?>"
-               maxlength="100" placeholder="Cari Beasiswa" autocomplete="off">
-    </div>
-
-    <nav class="menu">
-        <a href="<?php echo e(route('beasiswa.index')); ?>" class="on">Beranda</a>
-        <?php if(auth()->guard()->check()): ?>
-            <?php if(auth()->user()->role === \App\Models\User::ROLE_STUDENT): ?>
-                <a href="<?php echo e(route('student.bookmarks.index')); ?>">🔖 Tersimpan</a>
-                <a href="<?php echo e(route('student.applications.drafts.index')); ?>">Draf Saya</a>
-            <?php endif; ?>
-            <a href="<?php echo e(route('profile.show')); ?>">Profil</a>
-            <form method="POST" action="<?php echo e(route('logout')); ?>" style="display:inline; margin:0;">
-                <?php echo csrf_field(); ?>
-                <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
-            </form>
-            <a href="<?php echo e(route('profile.show')); ?>" class="avatar" title="<?php echo e($nama); ?>"><?php echo e(strtoupper(substr($nama, 0, 1))); ?></a>
-        <?php else: ?>
-            <a href="<?php echo e(route('login')); ?>">Masuk</a>
-            <a href="<?php echo e(route('register')); ?>">Daftar</a>
-        <?php endif; ?>
-    </nav>
-</header>
+<?php echo $__env->make('partials.student-header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
 <main class="wrap">
     <?php if(session('status')): ?>
@@ -209,17 +183,7 @@
 
                     <?php if(auth()->guard()->check()): ?>
                         <?php if(auth()->user()->role === \App\Models\User::ROLE_STUDENT): ?>
-                            <?php if(in_array($b->id, $bookmarkedIds, true)): ?>
-                                <form method="POST" action="<?php echo e(route('student.bookmarks.destroy', $b)); ?>" style="margin-left:auto">
-                                    <?php echo csrf_field(); ?> <?php echo method_field('DELETE'); ?>
-                                    <button class="btn-bookmark" type="submit" aria-label="Hapus <?php echo e($b->nama); ?> dari bookmark">🔖 Tersimpan</button>
-                                </form>
-                            <?php else: ?>
-                                <form method="POST" action="<?php echo e(route('student.bookmarks.store', $b)); ?>" style="margin-left:auto">
-                                    <?php echo csrf_field(); ?>
-                                    <button class="btn-bookmark" type="submit" aria-label="Simpan <?php echo e($b->nama); ?> ke bookmark">♧ Simpan</button>
-                                </form>
-                            <?php endif; ?>
+                            <?php echo $__env->make('partials.liquid-heart', ['beasiswa' => $b, 'saved' => in_array($b->id, $bookmarkedIds, true)], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>

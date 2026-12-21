@@ -53,40 +53,7 @@
         $namaUser = auth()->user()?->name ?? 'Mahasiswa';
     @endphp
 
-    <!-- Top Navigation (Mockup Gambar 26) -->
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Brand -->
-            @include('partials.brand')
-
-            <!-- Search Bar Mock -->
-            <div class="hidden md:flex flex-1 max-w-md mx-8">
-                <form action="{{ route('beasiswa.index') }}" method="GET" class="relative w-full">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                    </div>
-                    <input type="text" name="q" placeholder="Cari beasiswa impianmu..." class="w-full pl-9 pr-4 py-1.5 rounded-full bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-brand-500">
-                </form>
-            </div>
-
-            <!-- Nav Links -->
-            <nav class="flex items-center gap-6 text-xs font-semibold text-gray-600">
-                <a href="{{ route('beasiswa.index') }}" class="text-brand-600 hover:text-brand-700">Beranda</a>
-                @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
-                    <a href="{{ route('student.applications.drafts.index') }}" class="hover:text-gray-900">Draf Saya</a>
-                @endif
-                <a href="{{ route('profile.show') }}" class="hover:text-gray-900">Profil</a>
-                <a href="#" class="hover:text-gray-900">Notifikasi</a>
-                @auth
-                    <a href="{{ route('profile.show') }}" class="w-8 h-8 rounded-full bg-brand-100 text-brand-800 border border-brand-200 flex items-center justify-center font-bold text-xs" title="{{ $namaUser }}">
-                        {{ strtoupper(substr($namaUser, 0, 2)) }}
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700">Masuk</a>
-                @endauth
-            </nav>
-        </div>
-    </header>
+    @include('partials.student-header')
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -129,14 +96,10 @@
                 <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mt-1.5">{{ $scholarship->name }}</h1>
 
                 @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
-                    <form method="POST" action="{{ route($isBookmarked ? 'student.bookmarks.destroy' : 'student.bookmarks.store', $scholarship->id) }}" class="mt-4">
-                        @csrf
-                        @if($isBookmarked) @method('DELETE') @endif
-                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border {{ $isBookmarked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }} text-xs font-bold transition">
-                            <span aria-hidden="true">🔖</span>{{ $isBookmarked ? 'Tersimpan · Hapus bookmark' : 'Simpan ke bookmark' }}
-                        </button>
-                        <a href="{{ route('student.bookmarks.index') }}" class="ml-2 text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
-                    </form>
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        @include('partials.liquid-heart', ['beasiswa' => $scholarship, 'saved' => $isBookmarked])
+                        <a href="{{ route('student.bookmarks.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
+                    </div>
                 @endif
 
                 <div class="flex flex-wrap items-center gap-3 mt-3 text-xs">

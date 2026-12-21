@@ -25,6 +25,11 @@
         .actions a,.actions button { flex:1; text-align:center; border:0; border-radius:8px; padding:11px 10px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
         .actions button { width:100%; }
         .detail { background:var(--green-btn); color:#fff; }.remove { background:#fff; border:1px solid #fecaca !important; color:#b91c1c; }
+        .hold-delete .remove { position:relative; overflow:hidden; touch-action:none; user-select:none; }
+        .hold-delete .remove::before { content:''; position:absolute; inset:0 auto 0 0; width:0; background:#fecaca; transition:width .15s ease; }
+        .hold-delete .remove.holding::before { width:100%; transition:width .6s linear; }
+        .hold-delete .remove span { position:relative; }
+        @media(prefers-reduced-motion:reduce) { .hold-delete .remove::before { transition:none; } }
         .empty { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:48px; text-align:center; color:var(--muted); grid-column:1/-1; }
         .empty a { display:inline-block; margin-top:12px; background:var(--green-btn); color:#fff; border-radius:8px; padding:11px 16px; }
         .pages { margin-top:24px; }
@@ -33,25 +38,23 @@
     </style>
 </head>
 <body>
-<header class="nav">
-    <a href="<?php echo e(route('beasiswa.index')); ?>" class="logo">🎓 Scholar<b>GO</b></a>
-    <a href="<?php echo e(route('beasiswa.index')); ?>">← Kembali ke katalog</a>
-</header>
+<?php echo $__env->make('partials.student-header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <main>
-    <h1>🔖 Beasiswa Tersimpan</h1>
+    <h1>Beasiswa Tersimpan</h1>
     <p class="sub">Kumpulan beasiswa yang kamu bookmark untuk dilihat kembali.</p>
     <?php if(session('status')): ?> <div class="notice" role="status"><?php echo e(session('status')); ?></div> <?php endif; ?>
     <div class="grid">
         <?php $__empty_1 = true; $__currentLoopData = $beasiswas; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $beasiswa): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-            <article class="card">
+            <article class="card" data-favorite-card>
                 <div class="org"><?php echo e($beasiswa->penyelenggara); ?></div>
                 <h2><?php echo e($beasiswa->nama); ?></h2>
                 <div class="meta"><?php echo e($beasiswa->jenjang); ?> · <?php echo e($beasiswa->lokasi ?: 'Lokasi fleksibel'); ?></div>
                 <div class="actions">
                     <a class="detail" href="<?php echo e(route('student.scholarships.show', $beasiswa->id)); ?>">Lihat Detail</a>
-                    <form method="POST" action="<?php echo e(route('student.bookmarks.destroy', $beasiswa)); ?>">
-                        <?php echo csrf_field(); ?> <?php echo method_field('DELETE'); ?>
-                        <button class="remove" type="submit">Hapus bookmark</button>
+                    <form method="POST" class="hold-delete" action="<?php echo e(route('student.bookmarks.destroy', $beasiswa)); ?>">
+                        <?php echo csrf_field(); ?>
+                        <?php echo method_field('DELETE'); ?>
+                        <button class="remove" type="submit"><span>Tahan untuk hapus</span></button>
                     </form>
                 </div>
             </article>
@@ -65,6 +68,47 @@
     </div>
     <div class="pages"><?php echo e($beasiswas->links()); ?></div>
 </main>
+<script>
+    document.querySelectorAll('.hold-delete').forEach(form => {
+        const button = form.querySelector('button');
+        let timer = null;
+        let completed = false;
+        function cancel() {
+            clearTimeout(timer);
+            timer = null;
+            button.classList.remove('holding');
+        }
+        function start() {
+            if (timer || completed) return;
+            button.classList.add('holding');
+            timer = setTimeout(() => {
+                completed = true;
+                form.requestSubmit();
+            }, 600);
+        }
+        button.addEventListener('pointerdown', event => {
+            if (event.button !== 0) return;
+            button.setPointerCapture(event.pointerId);
+            start();
+        });
+        button.addEventListener('pointermove', event => {
+            const rect = button.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) cancel();
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(type => button.addEventListener(type, cancel));
+        button.addEventListener('keydown', event => {
+            if (![' ', 'Enter'].includes(event.key)) return;
+            event.preventDefault();
+            if (!event.repeat) start();
+        });
+        button.addEventListener('keyup', event => {
+            if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); cancel(); }
+        });
+        form.addEventListener('submit', event => {
+            if (!completed) event.preventDefault();
+        });
+    });
+</script>
 </body>
 </html>
 <?php /**PATH C:\laragon\www\EDUGO_SCHOLARGO\resources\views/beasiswa/favorites.blade.php ENDPATH**/ ?>

@@ -467,6 +467,9 @@
     @stack('styles')
 </head>
 <body>
+    @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+        @include('partials.student-header')
+    @else
     <!-- Navbar -->
     <nav class="sg-navbar">
         <div class="container">
@@ -498,6 +501,7 @@
             </div>
         </div>
     </nav>
+    @endif
 
     <!-- Flash Messages -->
     <div class="container mt-3">

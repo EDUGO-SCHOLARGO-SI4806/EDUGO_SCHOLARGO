@@ -30,7 +30,7 @@
     </style>
 </head>
 <body>
-<header>@include('partials.brand')</header>
+@include('partials.student-header')
 <main>
     <a class="back" href="{{ route('student.applications.create', $scholarship) }}">← Kembali ke formulir</a>
     <h1>Tinjau Pendaftaran</h1>

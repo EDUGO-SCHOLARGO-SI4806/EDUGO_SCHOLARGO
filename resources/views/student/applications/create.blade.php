@@ -33,7 +33,7 @@
     </style>
 </head>
 <body>
-<header>@include('partials.brand')</header>
+@include('partials.student-header')
 <main>
     <a class="back" href="{{ route('student.scholarships.show', $scholarship) }}">← Kembali ke detail beasiswa</a>
     @if(session('application_error'))

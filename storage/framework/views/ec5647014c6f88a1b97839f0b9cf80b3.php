@@ -467,6 +467,9 @@
     <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
 <body>
+    <?php if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT): ?>
+        <?php echo $__env->make('partials.student-header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    <?php else: ?>
     <!-- Navbar -->
     <nav class="sg-navbar">
         <div class="container">
@@ -499,6 +502,7 @@
             </div>
         </div>
     </nav>
+    <?php endif; ?>
 
     <!-- Flash Messages -->
     <div class="container mt-3">

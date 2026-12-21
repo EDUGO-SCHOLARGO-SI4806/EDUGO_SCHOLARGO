@@ -29,10 +29,7 @@
     </style>
 </head>
 <body>
-<header>
-    @include('partials.brand')
-    <a href="{{ route('beasiswa.index') }}" class="back">← Katalog beasiswa</a>
-</header>
+@include('partials.student-header')
 <main>
     <h1>Draf Pendaftaran</h1>
     <p class="subtitle">Formulir yang belum dikirim tersimpan di sini. Kamu bisa melanjutkannya kapan saja.</p>
