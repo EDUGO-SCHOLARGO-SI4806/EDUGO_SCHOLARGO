@@ -96,6 +96,9 @@
     <nav class="menu">
         <a href="{{ route('beasiswa.index') }}" class="on">Beranda</a>
         @auth
+            @if (auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                <a href="{{ route('student.dashboard') }}">Dashboard</a>
+            @endif
             <a href="{{ route('profile.show') }}">Profil</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
                 @csrf

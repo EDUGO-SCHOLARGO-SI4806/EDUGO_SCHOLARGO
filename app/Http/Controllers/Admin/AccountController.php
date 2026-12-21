@@ -7,22 +7,16 @@ use App\Http\Controllers\Controller;
 use App\Models\OrganizerDocument;
 use App\Models\OrganizerProfile;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\Response;
 
 class AccountController extends Controller
 {
-    /** Disk privat tempat Salsabila menyimpan dokumen legalitas (storage/app/private). */
-    private const DOCUMENT_DISK = 'local';
-
     /**
-     * PBI-04 dan PBI-05: daftar akun, dengan pencarian dan filter.
+     * PBI-04 + PBI-05: daftar akun dengan cari dan filter.
      */
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -32,15 +26,15 @@ class AccountController extends Controller
 
         $accounts = User::query()
             ->with('organizerProfile')
-            ->when($filters['q'] ?? null, function ($query, $term) {
-                $like = '%'.addcslashes($term, '%_\\').'%';
-
-                $query->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
+            ->when($filters['q'] ?? null, function ($query, $q) {
+                $like = '%'.addcslashes($q, '%_\\').'%';
+                $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like));
             })
             ->when($filters['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
-            ->when($filters['status'] ?? null, function ($query, $status) {
-                $query->whereHas('organizerProfile', fn ($profile) => $profile->where('verification_status', $status));
-            })
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->whereHas(
+                'organizerProfile',
+                fn ($p) => $p->where('verification_status', $status)
+            ))
             ->orderByDesc('created_at')
             ->orderBy('id')
             ->paginate(10)
@@ -55,9 +49,9 @@ class AccountController extends Controller
     }
 
     /**
-     * PBI-04 dan PBI-06: detail akun (penyelenggara juga menampilkan dokumen legalitas).
+     * PBI-04: detail akun (+ dokumen untuk PBI-06).
      */
-    public function show(User $user): View
+    public function show(User $user)
     {
         $user->load('organizerProfile.documents', 'organizerProfile.reviewer');
 
@@ -69,48 +63,45 @@ class AccountController extends Controller
     }
 
     /**
-     * PBI-06: lihat satu dokumen legalitas (disimpan privat, jadi dialirkan lewat controller).
+     * PBI-06: lihat dokumen (disimpan di penyimpanan privat).
      */
-    public function document(OrganizerDocument $document): Response
+    public function document(OrganizerDocument $document)
     {
-        $disk = Storage::disk(self::DOCUMENT_DISK);
+        abort_unless(Storage::disk('local')->exists($document->path), 404);
 
-        abort_unless($disk->exists($document->path), 404, 'File dokumen tidak ditemukan.');
-
-        return $disk->response($document->path, $document->original_name);
+        return Storage::disk('local')->response($document->path, $document->original_name);
     }
 
     /**
-     * PBI-06: setujui akun penyelenggara.
+     * PBI-06: setujui satu akun.
      */
-    public function approve(Request $request, User $user): RedirectResponse
+    public function approve(Request $request, User $user)
     {
-        $profile = $this->pendingProfile($user);
+        $profile = $this->organizerProfile($user);
 
-        if (! $profile) {
-            return back()->with('error', 'Hanya pengajuan berstatus menunggu yang dapat diproses.');
+        if (! $profile->isPending()) {
+            return back()->with('error', 'Akun ini sudah diproses sebelumnya.');
         }
 
-        if ($profile->documents()->count() < count(OrganizerDocumentType::cases())) {
-            return back()->with('error', 'Akun belum bisa disetujui karena dokumen legalitas belum lengkap.');
+        if (! $this->hasCompleteDocuments($profile)) {
+            return back()->with('error', 'Dokumen belum lengkap, akun belum bisa disetujui.');
         }
 
         $profile->approve($request->user());
 
-        return redirect()
-            ->route('admin.accounts.show', $user)
-            ->with('status', "Akun {$user->name} berhasil disetujui.");
+        return redirect()->route('admin.accounts.show', $user)
+            ->with('status', 'Akun penyelenggara berhasil disetujui.');
     }
 
     /**
-     * PBI-06: tolak akun penyelenggara (catatan wajib diisi).
+     * PBI-06: tolak akun, catatan wajib.
      */
-    public function reject(Request $request, User $user): RedirectResponse
+    public function reject(Request $request, User $user)
     {
-        $profile = $this->pendingProfile($user);
+        $profile = $this->organizerProfile($user);
 
-        if (! $profile) {
-            return back()->with('error', 'Hanya pengajuan berstatus menunggu yang dapat diproses.');
+        if (! $profile->isPending()) {
+            return back()->with('error', 'Akun ini sudah diproses sebelumnya.');
         }
 
         $data = $request->validate([
@@ -123,19 +114,85 @@ class AccountController extends Controller
 
         $profile->reject($request->user(), $data['note']);
 
-        return redirect()
-            ->route('admin.accounts.show', $user)
-            ->with('status', "Akun {$user->name} ditolak.");
+        return redirect()->route('admin.accounts.show', $user)
+            ->with('status', 'Akun penyelenggara ditolak dengan catatan.');
     }
 
     /**
-     * Profil penyelenggara yang statusnya masih menunggu (null kalau sudah diputuskan).
-     * 404 kalau akunnya bukan penyelenggara atau belum pernah mengirim dokumen.
+     * BARU: cabut persetujuan akun yang sudah Disetujui. Status menjadi Ditolak + alasan.
      */
-    private function pendingProfile(User $user): ?OrganizerProfile
+    public function revoke(Request $request, User $user)
     {
+        $profile = $this->organizerProfile($user);
+
+        if (! $profile->isApproved()) {
+            return back()->with('error', 'Hanya akun yang sudah disetujui yang bisa dicabut.');
+        }
+
+        $data = $request->validate([
+            'note' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'note.required' => 'Alasan pencabutan wajib diisi.',
+            'note.min' => 'Alasan pencabutan minimal 5 karakter.',
+            'note.max' => 'Alasan pencabutan maksimal 500 karakter.',
+        ]);
+
+        $profile->reject($request->user(), 'Persetujuan dicabut: '.$data['note']);
+
+        return redirect()->route('admin.accounts.show', $user)
+            ->with('status', 'Persetujuan akun penyelenggara berhasil dicabut.');
+    }
+
+    /**
+     * BARU: setujui banyak akun sekaligus (dipakai setelah filter di PBI-05).
+     * Akun yang bukan Menunggu atau dokumennya belum lengkap dilewati.
+     */
+    public function bulkApprove(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:users,id'],
+        ], [
+            'ids.required' => 'Pilih minimal satu akun untuk disetujui.',
+            'ids.min' => 'Pilih minimal satu akun untuk disetujui.',
+        ]);
+
+        $approved = 0;
+        $skipped = 0;
+
+        $users = User::with('organizerProfile.documents')->whereIn('id', $data['ids'])->get();
+
+        foreach ($users as $user) {
+            $profile = $user->organizerProfile;
+
+            if ($user->isOrganizer() && $profile && $profile->isPending() && $this->hasCompleteDocuments($profile)) {
+                $profile->approve($request->user());
+                $approved++;
+            } else {
+                $skipped++;
+            }
+        }
+
+        $message = "{$approved} akun penyelenggara berhasil disetujui.";
+
+        if ($skipped > 0) {
+            $message .= " {$skipped} akun dilewati (bukan status Menunggu atau dokumen belum lengkap).";
+        }
+
+        return back()->with($approved > 0 ? 'status' : 'error', $message);
+    }
+
+    private function organizerProfile(User $user): OrganizerProfile
+    {
+        $user->load('organizerProfile.documents');
+
         abort_unless($user->isOrganizer() && $user->organizerProfile, 404);
 
-        return $user->organizerProfile->isPending() ? $user->organizerProfile : null;
+        return $user->organizerProfile;
+    }
+
+    private function hasCompleteDocuments(OrganizerProfile $profile): bool
+    {
+        return $profile->documents->count() >= count(OrganizerDocumentType::cases());
     }
 }

@@ -105,6 +105,28 @@
                         </p>
                     @endif
 
+                    {{-- Cabut persetujuan (tampil saat status Disetujui) --}}
+                    @if ($profile->isApproved())
+                        <div class="rounded-2xl border border-gray-200 bg-white p-6">
+                            <h2 class="text-lg font-bold text-gray-900">Cabut Persetujuan</h2>
+                            <p class="mt-2 text-sm text-gray-600">Gunakan jika persetujuan perlu dibatalkan, misalnya ada dokumen yang bermasalah. Status akan menjadi Ditolak dan alasannya tampil bagi penyelenggara.</p>
+
+                            <form method="POST" action="{{ route('admin.accounts.revoke', $account) }}"
+                                  onsubmit="return confirm('Yakin mencabut persetujuan akun ini?')"
+                                  class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
+                                @csrf
+                                <label for="revoke-note" class="text-sm font-medium text-red-800">Alasan pencabutan (wajib)</label>
+                                <textarea id="revoke-note" name="note" rows="3" placeholder="Jelaskan alasan pencabutan..."
+                                          class="mt-2 w-full rounded-xl border border-red-300 bg-white px-3 py-2 text-sm focus:outline-none">{{ old('note') }}</textarea>
+                                @error('note')
+                                    <p class="mt-1 text-xs text-red-700">{{ $message }}</p>
+                                @enderror
+                                <button type="submit" class="mt-3 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Cabut Persetujuan</button>
+                            </form>
+                        </div>
+                    @endif
+
+                    {{-- Keputusan verifikasi (tampil saat status Menunggu) --}}
                     @if ($profile->isPending())
                         <div class="rounded-2xl border border-gray-200 bg-white p-6">
                             <h2 class="text-lg font-bold text-gray-900">Keputusan Verifikasi</h2>
