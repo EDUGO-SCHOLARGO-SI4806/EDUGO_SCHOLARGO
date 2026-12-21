@@ -489,6 +489,9 @@
                         <div role="status" class="w-full text-center py-3 bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm rounded-xl">
                             Pendaftaran Sudah Dikirim ✓
                         </div>
+                        <a href="{{ route('student.applications.receipt', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition">
+                            Unduh Bukti Pendaftaran (PDF)
+                        </a>
                     @elseif($hasDraftApplication)
                         <a href="{{ route('student.applications.create', $scholarship) }}" class="w-full block text-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl transition">
                             Lanjutkan Draf Pendaftaran →

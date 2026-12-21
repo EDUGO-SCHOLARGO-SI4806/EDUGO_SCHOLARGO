@@ -8,13 +8,34 @@ use App\Models\ScholarshipApplication;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\EligibilityService;
+use App\Services\ApplicationReceiptPdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Illuminate\Http\Response;
 
 class ScholarshipApplicationController extends Controller
 {
+    public function receipt(Request $request, Scholarship $scholarship, ApplicationReceiptPdf $pdf): Response
+    {
+        $user = $this->student($request);
+        $application = ScholarshipApplication::with('scholarship')
+            ->where('user_id', $user->id)
+            ->where('scholarship_id', $scholarship->id)
+            ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
+            ->whereNotNull('submitted_at')
+            ->firstOrFail();
+
+        $filename = 'bukti-pendaftaran-SG-' . str_pad((string) $application->id, 6, '0', STR_PAD_LEFT) . '.pdf';
+
+        return response($pdf->generate($application), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
     public function create(Request $request, Scholarship $scholarship, EligibilityService $eligibility): View|RedirectResponse
     {
         $user = $this->student($request);
