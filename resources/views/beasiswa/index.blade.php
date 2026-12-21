@@ -88,7 +88,7 @@
 @endphp
 
 <header class="nav">
-    <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
+    @include('partials.brand')
 
     <div class="search">
         <input form="filter-form" type="search" name="q" value="{{ $keyword }}"

@@ -268,12 +268,13 @@ class ScholarshipApplicationController extends Controller
 
     private function validateApplication(Request $request): array
     {
+        $this->useProfileFields($request);
         $rules = [
-            'nim' => ['required', 'string', 'max:20'],
+            'nim' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'kampus' => ['required', 'string', 'max:255'],
             'program_studi' => ['required', 'string', 'max:255'],
             'jenjang' => ['required', 'in:D3,D4,S1,S2,S3'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
             'alamat' => ['required', 'string', 'max:500'],
             'motivation' => ['required', 'string', 'min:20', 'max:2000'],
@@ -281,6 +282,8 @@ class ScholarshipApplicationController extends Controller
 
         return $request->validate($rules, [
             'required' => ':attribute wajib diisi.',
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
             'jenjang.in' => 'Pilih jenjang studi yang tersedia.',
             'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
             'motivation.min' => 'Alasan mendaftar minimal 20 karakter.',
@@ -293,18 +296,35 @@ class ScholarshipApplicationController extends Controller
 
     private function validateDraft(Request $request): array
     {
+        $this->useProfileFields($request);
         return $request->validate([
-            'nim' => ['nullable', 'string', 'max:20'],
+            'nim' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'kampus' => ['nullable', 'string', 'max:255'],
             'program_studi' => ['nullable', 'string', 'max:255'],
             'jenjang' => ['nullable', 'in:D3,D4,S1,S2,S3'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'tanggal_lahir' => ['nullable', 'date', 'before:today'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'motivation' => ['nullable', 'string', 'max:2000'],
         ], [
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
             'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
             'jenjang.in' => 'Pilih jenjang studi yang tersedia.',
+        ]);
+    }
+
+    private function useProfileFields(Request $request): void
+    {
+        $profile = $request->user()->studentProfile;
+        $request->merge([
+            'nim' => $profile?->nim,
+            'kampus' => $profile?->kampus,
+            'program_studi' => $profile?->program_studi,
+            'jenjang' => $profile?->jenjang,
+            'phone' => $profile?->phone,
+            'tanggal_lahir' => $profile?->tanggal_lahir?->format('Y-m-d'),
+            'alamat' => $profile?->alamat,
         ]);
     }
 
@@ -313,15 +333,15 @@ class ScholarshipApplicationController extends Controller
         return [
             'name' => $user->name,
             'email' => $user->email,
-            'nim' => $data['nim'] ?? null,
-            'kampus' => $data['kampus'] ?? null,
-            'program_studi' => $data['program_studi'] ?? null,
-            'jenjang' => $data['jenjang'] ?? null,
-            'phone' => $data['phone'] ?? null,
+            'nim' => $profile?->nim,
+            'kampus' => $profile?->kampus,
+            'program_studi' => $profile?->program_studi,
+            'jenjang' => $profile?->jenjang,
+            'phone' => $profile?->phone,
             'ipk' => $profile?->ipk,
             'semester' => $profile?->semester,
-            'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
-            'alamat' => $data['alamat'] ?? null,
+            'tanggal_lahir' => $profile?->tanggal_lahir?->format('Y-m-d'),
+            'alamat' => $profile?->alamat,
             'motivation' => $data['motivation'] ?? null,
         ];
     }

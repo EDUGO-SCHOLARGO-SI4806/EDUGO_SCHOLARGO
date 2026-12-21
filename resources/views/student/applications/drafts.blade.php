@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Draf Pendaftaran - ScholarGO</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
         * { box-sizing:border-box; }
-        body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--navy); }
+        body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
         a { color:inherit; text-decoration:none; }
-        header { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 32px; display:flex; align-items:center; justify-content:space-between; }
+        header { background:#fff; border-bottom:1px solid #e5e7eb; min-height:64px; padding:12px 32px; display:flex; align-items:center; justify-content:space-between; }
         .logo { font-size:20px; font-weight:700; }.logo b { color:var(--green-btn); font-weight:500; }
         .back { color:var(--green); font-size:13px; font-weight:600; }
         main { max-width:1000px; margin:32px auto; padding:0 20px 48px; }
@@ -30,7 +30,7 @@
 </head>
 <body>
 <header>
-    <a href="{{ route('beasiswa.index') }}" class="logo">🎓 Scholar<b>GO</b></a>
+    @include('partials.brand')
     <a href="{{ route('beasiswa.index') }}" class="back">← Katalog beasiswa</a>
 </header>
 <main>
