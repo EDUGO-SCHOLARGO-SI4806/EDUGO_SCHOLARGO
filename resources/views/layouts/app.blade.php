@@ -467,6 +467,9 @@
     @stack('styles')
 </head>
 <body>
+    @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+        @include('partials.student-header')
+    @else
     <!-- Navbar -->
     <nav class="sg-navbar">
         <div class="container">
@@ -483,6 +486,9 @@
                     <a href="{{ route('profile.show') }}" class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
                         <i class="bi bi-person"></i> Profil
                     </a>
+                    <a href="{{ route('pendaftaran.dokumen.list') }}" class="nav-link {{ request()->routeIs('pendaftaran.dokumen.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-arrow-up"></i> Dokumen Saya
+                    </a>
                     <a href="#" class="nav-link">
                         <i class="bi bi-bell"></i> Notifikasi
                     </a>
@@ -498,6 +504,7 @@
             </div>
         </div>
     </nav>
+    @endif
 
     <!-- Flash Messages -->
     <div class="container mt-3">
