@@ -83,14 +83,9 @@ enum ApplicationStatus: string
 
     /**
      * Memetakan nilai status dari database ke enum kanonik.
-     * Nilai legacy 'revision' diperlakukan sebagai Submitted agar pendaftar tetap bisa diproses.
      */
     public static function fromDatabase(?string $value): self
     {
-        if ($value === 'revision') {
-            return self::Submitted;
-        }
-
         return self::tryFrom((string) $value) ?? self::Draft;
     }
 }

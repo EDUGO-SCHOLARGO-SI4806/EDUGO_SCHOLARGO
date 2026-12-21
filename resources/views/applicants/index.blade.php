@@ -39,7 +39,7 @@
     </div>
 
     <!-- Ringkasan Status Pendaftar -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Total Pendaftar</p>
             <p class="text-2xl font-extrabold text-gray-900 mt-1">{{ $statusCounts['total'] }}</p>
@@ -51,10 +51,6 @@
         <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">Diverifikasi</p>
             <p class="text-2xl font-extrabold text-indigo-700 mt-1">{{ $statusCounts['verified'] }}</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-500">Perlu Revisi</p>
-            <p class="text-2xl font-extrabold text-amber-700 mt-1">{{ $statusCounts['revision'] }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Lolos</p>

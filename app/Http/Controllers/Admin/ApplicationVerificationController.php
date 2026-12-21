@@ -96,13 +96,9 @@ class ApplicationVerificationController extends Controller
             return;
         }
 
-        $hasInvalid = $docs->contains(fn (ApplicationDocument $d): bool => $d->is_valid === false || $d->verification_status === ApplicationDocument::VERIFICATION_INVALID);
         $allValid = $docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID);
 
-        if ($hasInvalid) {
-            $application->status = ScholarshipApplication::STATUS_REVISION;
-            $application->verified_at = null;
-        } elseif ($allValid) {
+        if ($allValid) {
             $application->status = ScholarshipApplication::STATUS_VERIFIED;
             $application->verified_at = now();
         } else {

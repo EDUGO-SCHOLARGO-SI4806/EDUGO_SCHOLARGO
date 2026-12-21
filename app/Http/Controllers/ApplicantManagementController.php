@@ -40,7 +40,6 @@ class ApplicantManagementController extends Controller
             'total'     => (int) $rawCounts->sum(),
             'submitted' => (int) ($rawCounts[ScholarshipApplication::STATUS_SUBMITTED] ?? 0),
             'verified'  => (int) ($rawCounts[ScholarshipApplication::STATUS_VERIFIED] ?? 0),
-            'revision'  => (int) ($rawCounts[ScholarshipApplication::STATUS_REVISION] ?? 0),
             'passed'    => (int) ($rawCounts[ScholarshipApplication::STATUS_PASSED] ?? 0),
             'failed'    => (int) ($rawCounts[ScholarshipApplication::STATUS_FAILED] ?? 0),
         ];

@@ -147,10 +147,6 @@
                     </p>
                 @endif
             </div>
-        @elseif ($syncedStatus === \App\Models\ScholarshipApplication::STATUS_REVISION)
-            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                <strong class="font-semibold">Perlu Revisi:</strong> Ada dokumen yang ditandai tidak valid oleh penyelenggara. Periksa catatan revisi di bawah ini.
-            </div>
         @elseif ($syncedStatus === \App\Enums\ApplicationStatus::Verified->value)
             <div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 space-y-1">
                 <p>

@@ -224,7 +224,7 @@
                                           maxlength="500"
                                           x-model="noteInput"
                                           @input="clientError = ''"
-                                          placeholder="Tuliskan alasan atau arahan revisi..."
+                                          placeholder="Tuliskan alasan dokumen tidak valid..."
                                           class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:outline-none transition"></textarea>
 
                                 <p x-show="clientError"

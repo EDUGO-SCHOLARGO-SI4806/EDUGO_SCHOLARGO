@@ -260,8 +260,8 @@
                 'answer'   => 'Masuk ke halaman detail pendaftaran melalui menu Pendaftaranku dan baca kotak Catatan revisi penyelenggara pada dokumen yang ditandai Tidak Valid. Segera perbaiki berkas sesuai arahan revisi sebelum batas waktu pendaftaran berakhir.',
             ],
             [
-                'question' => 'Apa perbedaan status Menunggu Verifikasi, Perlu Revisi, dan Terverifikasi?',
-                'answer'   => 'Menunggu Verifikasi berarti berkasmu sedang dalam antrean pemeriksaan penyelenggara. Perlu Revisi menandakan ada dokumen yang tidak valid dan perlu diperbaiki. Terverifikasi berarti seluruh dokumen persyaratanmu telah dinyatakan valid.',
+                'question' => 'Apa perbedaan status Menunggu Verifikasi dan Diverifikasi?',
+                'answer'   => 'Menunggu Verifikasi berarti berkasmu sedang dalam pemeriksaan penyelenggara. Diverifikasi berarti seluruh dokumen persyaratanmu telah dinyatakan valid.',
             ],
             [
                 'question' => 'Apakah saya bisa memantau batas waktu pendaftaran setiap beasiswa?',
