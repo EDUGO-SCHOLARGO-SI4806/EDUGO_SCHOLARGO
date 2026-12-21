@@ -12,6 +12,7 @@ class Scholarship extends Model
     protected $table = 'scholarships';
 
     protected $fillable = [
+        'user_id',
         'name',
         'organizer',
         'description',
@@ -26,6 +27,16 @@ class Scholarship extends Model
         'start_date' => 'date',
         'end_date'   => 'date',
     ];
+
+    public function scopeOwnedBy($query, int $userId)
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
     // Accessor: organizer_name adalah alias organizer (kompatibel dengan view Fira)
     public function getOrganizerNameAttribute(): ?string
@@ -52,5 +63,13 @@ class Scholarship extends Model
     public function registrationPeriod()
     {
         return $this->hasOne(RegistrationPeriod::class, 'scholarship_id');
+    }
+
+    /**
+     * Relasi daftar pendaftar beasiswa (PBI-28 / FR-10)
+     */
+    public function applications()
+    {
+        return $this->hasMany(ScholarshipApplication::class, 'scholarship_id');
     }
 }
