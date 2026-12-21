@@ -9,7 +9,7 @@ use App\Http\Requests\UpdateStatusRequest;
 use App\Http\Requests\VerifyDocumentRequest;
 use App\Models\ApplicationDocument;
 use App\Models\ScholarshipApplication;
-use App\Notifications\RevisionRequested;
+use App\Notifications\DocumentVerificationFailed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,9 +37,9 @@ class ApplicationVerificationController extends Controller
 
         $this->syncApplicationStatus($doc);
 
-        // PBI-38: dokumen tidak valid -> kirim notifikasi revisi ke mahasiswa
+        // PBI-38: dokumen tidak valid -> kirim notifikasi tidak lolos pemberkasan ke mahasiswa
         if (! $isValid) {
-            $doc->application?->user?->notify(new RevisionRequested($doc));
+            $doc->application?->user?->notify(new DocumentVerificationFailed($doc));
         }
 
         $statusText = $isValid ? 'Valid' : 'Tidak Valid';
@@ -102,13 +102,9 @@ class ApplicationVerificationController extends Controller
             return;
         }
 
-        $hasInvalid = $docs->contains(fn (ApplicationDocument $d): bool => $d->is_valid === false || $d->verification_status === ApplicationDocument::VERIFICATION_INVALID);
         $allValid = $docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID);
 
-        if ($hasInvalid) {
-            $application->status = ScholarshipApplication::STATUS_REVISION;
-            $application->verified_at = null;
-        } elseif ($allValid) {
+        if ($allValid) {
             $application->status = ScholarshipApplication::STATUS_VERIFIED;
             $application->verified_at = now();
         } else {
