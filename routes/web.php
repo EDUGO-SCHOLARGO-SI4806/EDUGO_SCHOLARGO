@@ -9,12 +9,14 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileDocumentController;
 use App\Http\Controllers\Admin\ScholarshipController;
+use App\Http\Controllers\ApplicantManagementController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
 use App\Http\Controllers\Student\ScholarshipApplicationController;
 use App\Http\Controllers\Student\BookmarkController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Student\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -124,6 +126,12 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
     Route::get('/requirements/{id}/period', [ScholarshipRequirementController::class, 'period'])->name('requirements.period');
     Route::put('/requirements/{id}/period', [ScholarshipRequirementController::class, 'updatePeriod'])->name('requirements.period.update');
     Route::patch('/requirements/{id}/period/toggle', [ScholarshipRequirementController::class, 'togglePeriod'])->name('requirements.period.toggle');
+
+    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28, PBI-29)
+    Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
+    Route::get('/applicants/{id}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
+    Route::get('/applicants/{id}/documents/{docId}/preview', [ApplicantManagementController::class, 'previewDocument'])->name('applicants.documents.preview');
+    Route::get('/applicants/{id}/documents/{docId}/download', [ApplicantManagementController::class, 'downloadDocument'])->name('applicants.documents.download');
 });
 
 // Student
@@ -153,3 +161,9 @@ Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('b
 
 require __DIR__.'/admin.php';
 require __DIR__.'/fr09-dokumen.php';
+// PBI-40: Dashboard ringkasan aktivitas beasiswa (Mahasiswa)
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('student.dashboard');
+
+require __DIR__.'/admin.php';

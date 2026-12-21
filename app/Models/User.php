@@ -155,5 +155,11 @@ class User extends Authenticatable
     public function scholarshipApplications(): HasMany
     {
         return $this->hasMany(ScholarshipApplication::class);
+    /**
+     * Relasi ke ScholarshipApplication (1-to-many)
+     */
+    public function scholarshipApplications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class, 'user_id');
     }
 }
