@@ -11,6 +11,13 @@
         body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
         a { color:inherit; text-decoration:none; }
         header { background:#fff; border-bottom:1px solid #e5e7eb; min-height:64px; padding:12px 32px; display:flex; align-items:center; }
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--navy); }
+        a { color:inherit; text-decoration:none; }
+        header { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 32px; }
         .logo { font-size:20px; font-weight:700; }.logo b { color:var(--green-btn); font-weight:500; }
         main { max-width:900px; margin:32px auto; padding:0 20px 48px; }
         .back { color:var(--green); font-size:13px; font-weight:600; }
@@ -26,6 +33,9 @@
         .actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
         .btn { border:0; border-radius:9px; padding:12px 18px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
         .primary { background:var(--green-btn); color:#fff; }.secondary { background:#fff; border:1px solid #cbd5e1; color:#334155; }
+        .docs { list-style:none; margin:0; padding:0; font-size:13px; }.docs li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #f1f5f9; }.docs li:first-child { border-top:0; }
+        .docs .file { color:var(--muted); overflow-wrap:anywhere; text-align:right; }.docs .empty { color:#b45309; }
+        .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }.card-head h2 { margin:0; }.link { color:var(--green); font-size:12px; font-weight:600; }
         @media(max-width:600px) { header{padding:15px 18px} main{margin-top:24px;padding:0 14px 36px}.card{padding:18px}dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:8px}.steps{gap:6px}.step{padding:10px 6px;text-align:center;font-size:10px}.actions{align-items:stretch;flex-direction:column-reverse}.btn{width:100%} }
     </style>
 </head>
@@ -36,6 +46,12 @@
     <h1>Tinjau Pendaftaran</h1>
     <p class="subtitle">Pastikan data di bawah ini benar sebelum mengirim.</p>
     <div class="steps"><div class="step">1 · Isi formulir</div><div class="step active">2 · Tinjau data</div><div class="step">3 · Kirim</div></div>
+<header><a href="{{ route('beasiswa.index') }}" class="logo">🎓 Scholar<b>GO</b></a></header>
+<main>
+    <a class="back" href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}">← Kembali ke lampiran prestasi</a>
+    <h1>Tinjau Pendaftaran</h1>
+    <p class="subtitle">Pastikan data di bawah ini benar sebelum mengirim.</p>
+    <div class="steps"><div class="step">1 · Isi formulir</div><div class="step">2 · Dokumen wajib</div><div class="step">3 · Lampiran prestasi</div><div class="step active">4 · Tinjau &amp; kirim</div></div>
 
     <section class="card">
         <h2>Beasiswa yang dipilih</h2>
@@ -58,6 +74,47 @@
             <dt>Alamat</dt><dd>{{ $applicant['alamat'] }}</dd>
             <dt>Alasan mendaftar</dt><dd class="motivation">{{ $applicant['motivation'] }}</dd>
         </dl>
+    </section>
+
+    {{-- Langkah 2-3 (FR-09 Salsabila): ikut dikirim bersama formulir --}}
+    @php
+        $pendaftaran->loadMissing(['beasiswa.dokumenPersyaratan', 'dokumen', 'lampiranPrestasi']);
+        $dokumenPerJenis = $pendaftaran->dokumen->keyBy('dokumen_persyaratan_id');
+    @endphp
+    <section class="card" dusk="tinjau-dokumen-wajib">
+        <div class="card-head">
+            <h2>Dokumen wajib</h2>
+            <a class="link" href="{{ route('pendaftaran.dokumen.index', $pendaftaran) }}">Ubah</a>
+        </div>
+        <ul class="docs">
+            @foreach ($pendaftaran->beasiswa->dokumenPersyaratan as $persyaratan)
+                @php $dokumen = $dokumenPerJenis->get($persyaratan->id); @endphp
+                <li>
+                    <span>{{ $persyaratan->nama_dokumen }}@unless($persyaratan->wajib) <span style="color:var(--muted)">(opsional)</span>@endunless</span>
+                    @if ($dokumen)
+                        <span class="file">✓ {{ $dokumen->nama_file_asli }}</span>
+                    @else
+                        <span class="file empty">Belum diunggah</span>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
+    <section class="card" dusk="tinjau-lampiran">
+        <div class="card-head">
+            <h2>Lampiran prestasi</h2>
+            <a class="link" href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}">Ubah</a>
+        </div>
+        @if ($pendaftaran->lampiranPrestasi->isEmpty())
+            <p style="margin:0;color:var(--muted);font-size:13px">Tidak ada lampiran (langkah ini dilewati).</p>
+        @else
+            <ul class="docs">
+                @foreach ($pendaftaran->lampiranPrestasi as $item)
+                    <li><span>{{ $item->judul }}</span><span class="file">✓ {{ $item->nama_file_asli }}</span></li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 
     @error('application')<div role="alert" style="margin-bottom:12px;color:#b91c1c;font-size:12px">{{ $message }}</div>@enderror

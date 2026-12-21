@@ -11,6 +11,13 @@
         body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
         a { color:inherit; text-decoration:none; }
         header { background:#fff; border-bottom:1px solid #e5e7eb; min-height:64px; padding:12px 32px; display:flex; align-items:center; }
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--navy); }
+        a { color:inherit; text-decoration:none; }
+        header { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 32px; }
         .logo { font-size:20px; font-weight:700; }.logo b { color:var(--green-btn); font-weight:500; }
         main { max-width:900px; margin:32px auto; padding:0 20px 48px; }
         .back { color:var(--green); font-size:13px; font-weight:600; }
@@ -34,6 +41,7 @@
 </head>
 <body>
 @include('partials.student-header')
+<header><a href="{{ route('beasiswa.index') }}" class="logo">🎓 Scholar<b>GO</b></a></header>
 <main>
     <a class="back" href="{{ route('student.scholarships.show', $scholarship) }}">← Kembali ke detail beasiswa</a>
     @if(session('application_error'))
@@ -42,6 +50,7 @@
     <h1>Formulir Pendaftaran</h1>
     <p class="subtitle">Lengkapi dan tinjau data sebelum mengirim pendaftaran.</p>
     <div class="steps"><div class="step active">1 · Isi formulir</div><div class="step">2 · Tinjau data</div><div class="step">3 · Kirim</div></div>
+    <div class="steps"><div class="step active">1 · Isi formulir</div><div class="step">2 · Dokumen wajib</div><div class="step">3 · Lampiran prestasi</div><div class="step">4 · Tinjau &amp; kirim</div></div>
 
     <form method="POST" action="{{ route('student.applications.review', $scholarship) }}">
         @csrf
@@ -62,6 +71,9 @@
             <div class="grid">
                 <div class="field"><label>Nama lengkap</label><input class="readonly" readonly value="{{ auth()->user()->name }}"></div>
                 <div class="field"><label>Email</label><input class="readonly" readonly value="{{ auth()->user()->email }}"></div>
+            <div class="grid">
+                <div class="field"><label>Nama lengkap</label><input class="readonly" value="{{ auth()->user()->name }}" readonly></div>
+                <div class="field"><label>Email</label><input class="readonly" value="{{ auth()->user()->email }}" readonly></div>
                 @foreach ([
                     'nim' => ['NIM', 'text', 'contoh: 123456789'],
                     'kampus' => ['Nama kampus', 'text', 'Nama perguruan tinggi'],
@@ -79,6 +91,22 @@
                 @endforeach
                 <div class="field"><label>IPK saat ini</label><input class="readonly" value="{{ $profile->ipk ?? '' }}" readonly><div class="hint">Diambil dari profil dan digunakan untuk memeriksa syarat.</div></div>
                 <div class="field"><label>Semester saat ini</label><input class="readonly" value="{{ $profile->semester ?? '' }}" readonly><div class="hint">Diambil dari profil dan digunakan untuk memeriksa syarat.</div></div>
+                        <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" value="{{ old($field, $values[$field] ?? '') }}" placeholder="{{ $placeholder }}" maxlength="{{ in_array($field, ['nim', 'phone'], true) ? 20 : ($field === 'alamat' ? 500 : 255) }}" required>
+                        @error($field)<div class="error">{{ $message }}</div>@enderror
+                    </div>
+                @endforeach
+                <div class="field">
+                    <label for="jenjang">Jenjang studi <span style="color:#dc2626">*</span></label>
+                    <select id="jenjang" name="jenjang" required>
+                        <option value="">Pilih jenjang</option>
+                        @foreach (['D3', 'D4', 'S1', 'S2', 'S3'] as $level)
+                            <option value="{{ $level }}" @selected(old('jenjang', $values['jenjang'] ?? '') === $level)>{{ $level }}</option>
+                        @endforeach
+                    </select>
+                    @error('jenjang')<div class="error">{{ $message }}</div>@enderror
+                </div>
+                <div class="field"><label>IPK saat ini</label><input class="readonly" value="{{ $profile->ipk ?? 'Belum diisi' }}" readonly><div class="hint">Diambil dari profil dan digunakan untuk memeriksa syarat.</div></div>
+                <div class="field"><label>Semester saat ini</label><input class="readonly" value="{{ $profile->semester ?? 'Belum diisi' }}" readonly><div class="hint">Diambil dari profil dan digunakan untuk memeriksa syarat.</div></div>
                 <div class="field full">
                     <label for="motivation">Alasan mendaftar beasiswa ini <span style="color:#dc2626">*</span></label>
                     <textarea id="motivation" name="motivation" minlength="20" maxlength="2000" placeholder="Ceritakan alasan dan tujuanmu mendaftar (20–2.000 karakter)." required>{{ old('motivation', $values['motivation'] ?? '') }}</textarea>
@@ -92,6 +120,7 @@
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
                 <button class="btn secondary" type="submit" formaction="{{ route('student.applications.drafts.store', $scholarship) }}" formnovalidate>Simpan sebagai draf</button>
                 <button class="btn primary" type="submit">Tinjau Pendaftaran →</button>
+                <button class="btn primary" type="submit" dusk="lanjut-dokumen">Lanjut: Dokumen Wajib →</button>
             </div>
         </div>
     </form>

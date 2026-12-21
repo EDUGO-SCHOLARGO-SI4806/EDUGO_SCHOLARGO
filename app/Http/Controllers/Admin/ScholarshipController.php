@@ -12,26 +12,29 @@ class ScholarshipController extends Controller
 {
     public function index()
     {
-        $scholarships = Beasiswa::latest()->paginate(10);
-        $trashedCount = Beasiswa::onlyTrashed()->count();
+        $scholarships = Beasiswa::ownedBy(auth()->id())->latest()->paginate(10);
+        $trashedCount = Beasiswa::ownedBy(auth()->id())->onlyTrashed()->count();
 
         return view('admin.scholarships.index', compact('scholarships', 'trashedCount'));
     }
 
     public function show(Beasiswa $scholarship)
     {
+        $this->authorizeOwner($scholarship);
+
         return view('admin.scholarships.show', compact('scholarship'));
     }
 
     public function create()
     {
-        $recentScholarships = Beasiswa::latest()->take(5)->get();
+        $recentScholarships = Beasiswa::ownedBy(auth()->id())->latest()->take(5)->get();
         return view('admin.scholarships.create', compact('recentScholarships'));
     }
 
     public function store(StoreScholarshipRequest $request)
     {
         $data = $request->validated();
+        $data['user_id'] = auth()->id();
 
         if ($request->hasFile('poster')) {
             $data['poster'] = $request->file('poster')->store('posters', 'public');
@@ -46,12 +49,16 @@ class ScholarshipController extends Controller
 
     public function edit(Beasiswa $scholarship)
     {
-        $recentScholarships = Beasiswa::latest()->take(5)->get();
+        $this->authorizeOwner($scholarship);
+
+        $recentScholarships = Beasiswa::ownedBy(auth()->id())->latest()->take(5)->get();
         return view('admin.scholarships.edit', compact('scholarship', 'recentScholarships'));
     }
 
     public function update(UpdateScholarshipRequest $request, Beasiswa $scholarship)
     {
+        $this->authorizeOwner($scholarship);
+
         $data = $request->validated();
 
         // Hapus poster lama jika user centang "Hapus Poster" atau upload poster baru
@@ -76,6 +83,8 @@ class ScholarshipController extends Controller
 
     public function destroy(Beasiswa $scholarship)
     {
+        $this->authorizeOwner($scholarship);
+
         $scholarship->delete(); // Soft delete — data tetap ada di DB, deleted_at terisi
 
         return redirect()
@@ -88,7 +97,7 @@ class ScholarshipController extends Controller
      */
     public function trashed()
     {
-        $scholarships = Beasiswa::onlyTrashed()->latest('deleted_at')->paginate(10);
+        $scholarships = Beasiswa::ownedBy(auth()->id())->onlyTrashed()->latest('deleted_at')->paginate(10);
 
         return view('admin.scholarships.trashed', compact('scholarships'));
     }
@@ -99,6 +108,7 @@ class ScholarshipController extends Controller
     public function restore($id)
     {
         $scholarship = Beasiswa::onlyTrashed()->findOrFail($id);
+        $this->authorizeOwner($scholarship);
         $scholarship->restore();
 
         return redirect()
@@ -112,6 +122,7 @@ class ScholarshipController extends Controller
     public function forceDelete($id)
     {
         $scholarship = Beasiswa::onlyTrashed()->findOrFail($id);
+        $this->authorizeOwner($scholarship);
 
         // Hapus file fisik poster dari storage jika ada
         if ($scholarship->poster) {
@@ -124,5 +135,10 @@ class ScholarshipController extends Controller
         return redirect()
             ->route('admin.scholarships.trashed')
             ->with('success', 'Beasiswa "' . $nama . '" telah dihapus permanen dari sistem.');
+    }
+
+    protected function authorizeOwner(Beasiswa $scholarship): void
+    {
+        abort_if((int) $scholarship->user_id !== (int) auth()->id(), 403, 'Anda tidak memiliki akses ke beasiswa ini.');
     }
 }
