@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Program beasiswa prestasi untuk mahasiswa D4/S1 seluruh perguruan tinggi mitra di Indonesia.',
             ]
         );
-        ScholarshipRequirement::firstOrCreate(
+        ScholarshipRequirement::updateOrCreate(
             ['scholarship_id' => $s1->id],
             [
                 'min_gpa' => 3.20,
@@ -78,7 +78,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Beasiswa bagi mahasiswa berprestasi tingkat nasional maupun internasional.',
             ]
         );
-        ScholarshipRequirement::firstOrCreate(
+        ScholarshipRequirement::updateOrCreate(
             ['scholarship_id' => $s2->id],
             [
                 'min_gpa' => 3.00,
@@ -93,7 +93,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Dukungan finansial dan pengembangan kepemimpinan melalui komunitas GenBI.',
             ]
         );
-        ScholarshipRequirement::firstOrCreate(
+        ScholarshipRequirement::updateOrCreate(
             ['scholarship_id' => $s3->id],
             [
                 'min_gpa' => 3.25,
@@ -140,29 +140,31 @@ class DatabaseSeeder extends Seeder
         }
 
         // 4. Seed sample registration periods per scholarship (PBI-15)
+        $seedOpenDate = today()->subDays(7)->toDateString();
+        $seedCloseDate = today()->addDays(60)->toDateString();
         $periodData = [
             $s1->id => [
-                'open_date'   => '2026-10-01',
-                'close_date'  => '2026-12-15',
+                'open_date'   => $seedOpenDate,
+                'close_date'  => $seedCloseDate,
                 'is_active'   => true,
                 'description' => 'Periode pendaftaran gelombang utama Beasiswa Djarum Plus 2026.',
             ],
             $s2->id => [
-                'open_date'   => '2026-09-15',
-                'close_date'  => '2026-11-30',
+                'open_date'   => $seedOpenDate,
+                'close_date'  => $seedCloseDate,
                 'is_active'   => true,
                 'description' => 'Periode pendaftaran Beasiswa Unggulan Kemendikbud tahun ajaran 2026/2027.',
             ],
             $s3->id => [
-                'open_date'   => '2026-11-01',
-                'close_date'  => '2027-01-31',
+                'open_date'   => $seedOpenDate,
+                'close_date'  => $seedCloseDate,
                 'is_active'   => true,
                 'description' => 'Periode pendaftaran GenBI - Beasiswa Bank Indonesia semester genap 2026.',
             ],
         ];
 
         foreach ($periodData as $scholarshipId => $period) {
-            RegistrationPeriod::firstOrCreate(
+            RegistrationPeriod::updateOrCreate(
                 ['scholarship_id' => $scholarshipId],
                 $period
             );

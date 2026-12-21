@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -60,6 +61,11 @@ class User extends Authenticatable
     public function isOrganizer(): bool
     {
         return $this->role === self::ROLE_ORGANIZER;
+    }
+
+    public function isMahasiswa(): bool
+    {
+        return $this->role === self::ROLE_STUDENT;
     }
 
     public function isAdmin(): bool
@@ -141,6 +147,14 @@ class User extends Authenticatable
         return $this->hasMany(ProfileDocument::class);
     }
 
+    public function favoriteBeasiswas(): BelongsToMany
+    {
+        return $this->belongsToMany(Beasiswa::class, 'beasiswa_favorites')->withTimestamps();
+    }
+
+    public function scholarshipApplications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class);
     /**
      * Relasi ke ScholarshipApplication (1-to-many)
      */
