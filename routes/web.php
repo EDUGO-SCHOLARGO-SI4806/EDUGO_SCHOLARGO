@@ -138,6 +138,8 @@ Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('b
 Route::middleware('auth')->group(function () {
     Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
     Route::get('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
+    // PBI 36: batalkan pendaftaran (hanya yang belum diverifikasi)
+    Route::patch('/pendaftaran/{pendaftaran}/batal', [PendaftaranController::class, 'batalkan'])->name('pendaftaran.batal');
 });
 
 require __DIR__.'/admin.php';

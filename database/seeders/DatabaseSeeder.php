@@ -17,17 +17,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun pengguna lengkap (Admin, Mahasiswa, Penyelenggara)
+        //Akun pengguna lengkap (Admin, Mahasiswa, Penyelenggara)
         $this->call(AccountSeeder::class);
 
-        // 2. Data katalog beasiswa awal
+        //Data katalog beasiswa awal
         $this->call(BeasiswaSeeder::class);
 
-        // 2a. PBI #35: Jadwal tahapan seleksi tiap beasiswa (butuh data beasiswa)
+        //PBI 35: Jadwal tahapan seleksi tiap beasiswa (butuh data beasiswa)
         $this->call(TahapanSeleksiSeeder::class);
 
-        // 2b. PBI #34: Contoh pendaftaran mahasiswa (butuh akun & beasiswa)
+        //PBI 34: Contoh pendaftaran mahasiswa (butuh akun & beasiswa)
         $this->call(PendaftaranSeeder::class);
+
+        //PBI 36: Hasil tiap tahapan seleksi (butuh pendaftaran & tahapan)
+        $this->call(HasilTahapanSeeder::class);
 
         // Mahasiswa dengan profil lengkap
         $lengkap = User::updateOrCreate(

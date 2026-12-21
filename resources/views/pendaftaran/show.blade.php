@@ -34,7 +34,7 @@
         .head .tgl { margin:0; font-size:12px; color:var(--muted); }
         .head .status { margin-left:auto; text-align:right; }
         .head .status small { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
-        .badge { display:inline-block; font-size:12px; font-weight:500; padding:5px 12px; border-radius:999px; }
+        .badge { display:inline-block; font-size:12px; font-weight:500; padding:5px 12px; border-radius:999px; white-space:nowrap; }
         .badge.menunggu { background:#fff4dc; color:#92600a; }
         .badge.seleksi  { background:#e8effc; color:#1e4fa3; }
         .badge.lain     { background:#eef0f4; color:#44506b; }
@@ -52,10 +52,25 @@
         .jadwal { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
         .jadwal li { display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--line); }
         .jadwal li:last-child { border-bottom:0; padding-bottom:0; }
-        .no { width:32px; height:32px; flex:none; background:#f1f4f8; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--muted); }
-        .jadwal h3 { margin:0 0 6px; font-size:16px; }
+        .no { width:32px; height:32px; flex:none; background:#f1f4f8; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--muted); position:relative; z-index:1; }
+        .jadwal h3, .progres h3 { margin:0 0 6px; font-size:16px; }
+        .progres .waktu { margin:0 0 6px; font-size:13px; font-weight:500; }
         .jadwal .waktu { margin:0 0 6px; font-size:13px; font-weight:500; }
-        .jadwal .desk { margin:0; font-size:13px; color:var(--muted); }
+        .jadwal .desk, .progres .desk { margin:0; font-size:13px; color:var(--muted); }
+
+        /*progres (PBI #36)*/
+        .progres { list-style:none; margin:0; padding:8px 0 0; border-top:1px solid var(--line); }
+        .progres li { display:flex; align-items:flex-start; gap:16px; padding:12px 0; position:relative; }
+        .progres li:not(:last-child)::before { content:''; position:absolute; left:15px; top:44px; bottom:-12px; width:2px; background:var(--line); }
+        .progres li.lolos::before { background:#a7e3c9; }
+        .progres .isi { flex:1; }
+        .progres li.lolos  .no { background:#e7f6ef; color:var(--green); }
+        .progres li.proses .no { background:#e8effc; color:#1e4fa3; }
+        .progres li.gagal  .no { background:#fde8e8; color:#b42318; }
+        .badge.lolos  { background:#e7f6ef; color:var(--green); font-weight:600; }
+        .badge.proses { background:#e8effc; color:#1e4fa3; font-weight:600; }
+        .badge.datang { background:#eef0f4; color:var(--muted); font-weight:600; }
+        .badge.gagal  { background:#fde8e8; color:#b42318; font-weight:600; }
 
         /*ringkasan*/
         .info { display:grid; grid-template-columns:repeat(2,1fr); gap:16px 32px; margin:0; }
@@ -72,7 +87,31 @@
             .head { flex-wrap:wrap; } .head .status { margin-left:0; text-align:left; width:100%; }
             .tabs { gap:20px; overflow-x:auto; } .tabs a { white-space:nowrap; font-size:14px; }
             .info { grid-template-columns:1fr; }
+            .progres li { flex-wrap:wrap; } .progres .badge { margin-left:48px; }
         }
+
+        /*pembatalan (PBI 36)*/
+        .badge.batal { background:#fde8e8; color:#b42318; }
+        .alert { border-radius:8px; padding:12px 16px; font-size:14px; margin-bottom:16px; }
+        .alert.ok  { background:#e7f6ef; color:var(--green); border:1px solid #a7e3c9; }
+        .alert.err { background:#fde8e8; color:#b42318; border:1px solid #f5c2c0; }
+        .batal-box { margin-top:16px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+        .batal-box h3 { margin:0 0 4px; font-size:16px; }
+        .batal-box p { margin:0; font-size:13px; color:var(--muted); }
+        .btn-batal { background:#fff; color:#b42318; border:1px solid #f5c2c0; border-radius:8px; padding:10px 16px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+        .btn-batal:hover { background:#fde8e8; }
+        .btn-batal.solid { background:#d92d20; color:#fff; border-color:#d92d20; }
+        .btn-batal.solid:hover { background:#b42318; }
+        .btn-kembali { background:#fff; color:var(--navy); border:1px solid var(--line); border-radius:8px; padding:10px 16px; font:inherit; font-size:14px; font-weight:500; cursor:pointer; }
+        dialog.konfirmasi { border:0; border-radius:12px; padding:24px; width:min(460px, calc(100% - 32px)); color:var(--navy); }
+        dialog.konfirmasi::backdrop { background:rgba(15,39,68,.45); }
+        dialog.konfirmasi h3 { margin:0 0 8px; font-size:18px; }
+        dialog.konfirmasi p { margin:0 0 16px; font-size:14px; color:var(--muted); }
+        dialog.konfirmasi label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; }
+        dialog.konfirmasi textarea { width:100%; min-height:90px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; font-size:14px; resize:vertical; }
+        dialog.konfirmasi .aksi { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+        .catatan-batal { margin-top:16px; background:#fff7f7; border:1px solid #f5c2c0; border-radius:12px; padding:16px 24px; font-size:14px; }
+        .catatan-batal small { display:block; color:var(--muted); font-size:12px; margin-bottom:4px; }
     </style>
 </head>
 <body>
@@ -106,6 +145,17 @@
         Kembali ke Pendaftaranku
     </a>
 
+    {{-- PBI 36: pesan hasil pembatalan --}}
+    @if (session('success'))
+        <div class="alert ok" role="status">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert err" role="alert">{{ session('error') }}</div>
+    @endif
+    @error('alasan_pembatalan')
+        <div class="alert err" role="alert">{{ $message }}</div>
+    @enderror
+
     <section class="head">
         <span class="ic">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f2744" stroke-width="1.6">
@@ -133,9 +183,9 @@
 
     <section class="panel">
         @if ($tab === 'jadwal')
-            {{-- PBI #35 --}}
-            <h2>Jadwal Seleksi</h2>
-            <p class="sub">Seluruh waktu dalam WIB.</p>
+            {{-- PBI 35 + progres hasil tiap tahapan, digabung dalam satu tab --}}
+            <h2>Jadwal &amp; Progres Seleksi</h2>
+            <p class="sub">Jadwal tiap tahapan beserta hasil seleksimu. Seluruh waktu dalam WIB.</p>
 
             @if ($b->tahapanSeleksi->isEmpty())
                 <div class="empty">
@@ -143,29 +193,30 @@
                     <p>Penyelenggara belum mengumumkan jadwal tahapan seleksi. Silakan cek kembali nanti.</p>
                 </div>
             @else
-                <ol class="jadwal">
+                @php $hasil = $pendaftaran->hasilTahapan->keyBy('tahapan_seleksi_id'); @endphp
+                <ol class="progres">
                     @foreach ($b->tahapanSeleksi as $t)
-                        <li>
+                        @php
+                            $h = $hasil->get($t->id);
+                            [$label, $kelas] = \App\Models\HasilTahapan::tampilan($h?->status);
+                        @endphp
+                        <li class="{{ $kelas }}">
                             <span class="no">{{ $t->nomor }}</span>
-                            <div>
+                            <div class="isi">
                                 <h3>{{ $t->nama }}</h3>
                                 <p class="waktu">{{ $t->jadwal_label }}</p>
-                                @if ($t->deskripsi)
+                                @if ($h?->catatan)
+                                    <p class="desk">{{ $h->catatan }}</p>
+                                @elseif ($t->deskripsi)
                                     <p class="desk">{{ $t->deskripsi }}</p>
                                 @endif
                             </div>
+                            <span class="badge {{ $kelas }}">{{ $label }}</span>
                         </li>
                     @endforeach
                 </ol>
             @endif
 
-        @elseif ($tab === 'progres')
-            {{-- PBI #36 (sprint berikutnya) --}}
-            <h2>Progres Seleksi</h2>
-            <div class="empty" style="margin-top:16px;">
-                <h4>Progres seleksi belum tersedia</h4>
-                <p>Hasil setiap tahapan akan tampil di sini setelah diumumkan.</p>
-            </div>
 
         @else
             <h2>Ringkasan Pendaftaran</h2>
@@ -180,6 +231,44 @@
             </dl>
         @endif
     </section>
+
+    {{-- PBI 36: pembatalan pendaftaran --}}
+    @if ($pendaftaran->sudahDibatalkan())
+        <div class="catatan-batal">
+            <small>Dibatalkan pada {{ $pendaftaran->dibatalkan_pada?->locale('id')->translatedFormat('j F Y, H:i') ?? '-' }}</small>
+            <div>Alasan: {{ $pendaftaran->alasan_pembatalan ?: 'Tidak ada alasan yang diisi.' }}</div>
+        </div>
+    @elseif ($pendaftaran->bisaDibatalkan())
+        <div class="batal-box">
+            <div>
+                <h3>Batalkan Pendaftaran</h3>
+                <p>Pendaftaran ini belum diverifikasi, jadi masih bisa kamu batalkan.</p>
+            </div>
+            <button type="button" class="btn-batal" id="btn-buka-batal"
+                    onclick="document.getElementById('dialog-batal').showModal()">Batalkan Pendaftaran</button>
+        </div>
+
+        <dialog class="konfirmasi" id="dialog-batal" aria-labelledby="judul-batal">
+            <form method="POST" action="{{ route('pendaftaran.batal', $pendaftaran) }}">
+                @csrf
+                @method('PATCH')
+                <h3 id="judul-batal">Batalkan pendaftaran ini?</h3>
+                <p>Pendaftaran ke <b>{{ $b->nama }}</b> akan dibatalkan dan tidak diproses lagi oleh penyelenggara. Kamu masih bisa mendaftar ulang selama periode pendaftaran masih dibuka.</p>
+                <label for="alasan_pembatalan">Alasan pembatalan (opsional)</label>
+                <textarea id="alasan_pembatalan" name="alasan_pembatalan" maxlength="500"
+                          placeholder="Contoh: Saya sudah diterima di beasiswa lain">{{ old('alasan_pembatalan') }}</textarea>
+                <div class="aksi">
+                    <button type="button" class="btn-kembali"
+                            onclick="document.getElementById('dialog-batal').close()">Kembali</button>
+                    <button type="submit" class="btn-batal solid" id="btn-konfirmasi-batal">Ya, Batalkan</button>
+                </div>
+            </form>
+        </dialog>
+    @else
+        <div class="batal-box">
+            <p>Pendaftaran yang sudah diverifikasi tidak dapat dibatalkan.</p>
+        </div>
+    @endif
 </main>
 </body>
 </html>

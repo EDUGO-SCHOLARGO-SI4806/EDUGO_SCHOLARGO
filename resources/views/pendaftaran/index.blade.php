@@ -35,12 +35,32 @@
         .badge { font-size:12px; font-weight:500; padding:5px 12px; border-radius:999px; }
         .badge.menunggu { background:#fff4dc; color:#92600a; }
         .badge.seleksi  { background:#e8effc; color:#1e4fa3; }
+        .badge.batal    { background:#fde8e8; color:#b42318; } /* PBI 36 */
         .badge.lain     { background:#eef0f4; color:#44506b; }
         .btn { background:var(--btn); color:#fff; font-weight:600; font-size:14px; padding:12px 16px; border-radius:8px; }
         .empty { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:48px; text-align:center; color:var(--muted); }
         .empty h4 { margin:0 0 6px; font-size:16px; color:var(--navy); }
         .empty a { display:inline-block; margin-top:12px; background:var(--btn); color:#fff; font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; }
         .foot { margin-top:20px; font-size:12px; color:var(--muted); }
+
+        /*pembatalan dari kartu (PBI 36)*/
+        .aksi-kartu { display:flex; flex-direction:column; gap:8px; min-width:128px; }
+        .aksi-kartu .btn { text-align:center; }
+        .btn-batal { background:#fff; color:#b42318; border:1px solid #f5c2c0; border-radius:8px; padding:9px 16px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+        .btn-batal:hover { background:#fde8e8; }
+        .btn-batal.solid { background:#d92d20; color:#fff; border-color:#d92d20; }
+        .btn-batal.solid:hover { background:#b42318; }
+        .btn-kembali { background:#fff; color:var(--navy); border:1px solid #e5e7eb; border-radius:8px; padding:9px 16px; font:inherit; font-size:14px; font-weight:500; cursor:pointer; }
+        .alert { border-radius:8px; padding:12px 16px; font-size:14px; margin-bottom:16px; }
+        .alert.ok  { background:#e7f6ef; color:var(--green); border:1px solid #a7e3c9; }
+        .alert.err { background:#fde8e8; color:#b42318; border:1px solid #f5c2c0; }
+        dialog.konfirmasi { border:0; border-radius:12px; padding:24px; width:min(460px, calc(100% - 32px)); color:var(--navy); }
+        dialog.konfirmasi::backdrop { background:rgba(15,39,68,.45); }
+        dialog.konfirmasi h3 { margin:0 0 8px; font-size:18px; }
+        dialog.konfirmasi p { margin:0 0 16px; font-size:14px; color:var(--muted); }
+        dialog.konfirmasi label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; }
+        dialog.konfirmasi textarea { width:100%; min-height:90px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 12px; font:inherit; font-size:14px; resize:vertical; box-sizing:border-box; }
+        dialog.konfirmasi .aksi { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
         @media (max-width:900px) { .grid { grid-template-columns:1fr; } .search { display:none; } }
     </style>
 </head>
@@ -70,6 +90,17 @@
     <h1>Daftar Pendaftaran Saya</h1>
     <p class="sub">Pantau perkembangan dan status pendaftaran beasiswamu di sini.</p>
 
+    {{-- PBI 36: pesan hasil pembatalan --}}
+    @if (session('success'))
+        <div class="alert ok" role="status">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert err" role="alert">{{ session('error') }}</div>
+    @endif
+    @error('alasan_pembatalan')
+        <div class="alert err" role="alert">{{ $message }}</div>
+    @enderror
+
     @forelse ($pendaftarans as $p)
         @if ($loop->first) <div class="grid"> @endif
 
@@ -92,7 +123,15 @@
                     <b>{{ $p->tanggal_pengajuan->locale('id')->translatedFormat('j F Y') }}</b>
                 </div>
                 <span class="badge {{ $p->status_class }}">{{ $p->status_label }}</span>
-                <a href="{{ route('pendaftaran.show', $p) }}" class="btn">Lihat Detail</a>
+                <div class="aksi-kartu">
+                    {{-- PBI 36: batalkan langsung dari kartu, hanya untuk yang belum diverifikasi --}}
+                    @if ($p->bisaDibatalkan())
+                        <button type="button" class="btn-batal js-buka-batal"
+                                data-action="{{ route('pendaftaran.batal', $p) }}"
+                                data-nama="{{ $p->beasiswa->nama }}">Batalkan</button>
+                    @endif
+                    <a href="{{ route('pendaftaran.show', $p) }}" class="btn">Lihat Detail</a>
+                </div>
             </div>
         </article>
 
@@ -108,6 +147,42 @@
     @if ($pendaftarans->count())
         <p class="foot">Menampilkan {{ $pendaftarans->count() }} pendaftaran</p>
     @endif
+
+    {{-- PBI 36: satu pop-up konfirmasi dipakai bersama oleh semua kartu --}}
+    <dialog class="konfirmasi" id="dialog-batal" aria-labelledby="judul-batal">
+        <form method="POST" id="form-batal" action="">
+            @csrf
+            @method('PATCH')
+            <h3 id="judul-batal">Batalkan pendaftaran ini?</h3>
+            <p>Pendaftaran ke <b id="nama-batal"></b> akan dibatalkan dan tidak diproses lagi oleh penyelenggara. Kamu masih bisa mendaftar ulang selama periode pendaftaran masih dibuka.</p>
+            <label for="alasan_pembatalan">Alasan pembatalan (opsional)</label>
+            <textarea id="alasan_pembatalan" name="alasan_pembatalan" maxlength="500"
+                      placeholder="Contoh: Saya sudah diterima di beasiswa lain"></textarea>
+            <div class="aksi">
+                <button type="button" class="btn-kembali" id="btn-tutup-batal">Kembali</button>
+                <button type="submit" class="btn-batal solid" id="btn-konfirmasi-batal">Ya, Batalkan</button>
+            </div>
+        </form>
+    </dialog>
 </main>
+<script>
+    (function () {
+        const dialog = document.getElementById('dialog-batal');
+        const form = document.getElementById('form-batal');
+
+        document.querySelectorAll('.js-buka-batal').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                form.action = btn.dataset.action;
+                document.getElementById('nama-batal').textContent = btn.dataset.nama;
+                document.getElementById('alasan_pembatalan').value = '';
+                dialog.showModal();
+            });
+        });
+
+        document.getElementById('btn-tutup-batal').addEventListener('click', function () {
+            dialog.close();
+        });
+    })();
+</script>
 </body>
 </html>

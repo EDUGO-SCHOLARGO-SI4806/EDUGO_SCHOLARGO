@@ -8,12 +8,12 @@ use Illuminate\Http\Request;
 
 class PendaftaranController extends Controller
 {
-    // PBI #34 - daftar pendaftaran milik mahasiswa
+    // PBI34: daftar pendaftaran pnya mahasiswa
     public function index(Request $request)
     {
         $user = $request->user();
 
-        // hanya mahasiswa yang boleh membuka halaman ini
+        // cuma mahasiswa yang boleh buka halaman ini
         abort_unless($user->role === User::ROLE_STUDENT, 403);
 
         $pendaftarans = Pendaftaran::with('beasiswa')
@@ -24,29 +24,60 @@ class PendaftaranController extends Controller
         return view('pendaftaran.index', compact('pendaftarans'));
     }
 
-    // PBI #35 - detail pendaftaran + jadwal tahapan seleksi
+    // PBI 35: detail pendaftaran sama jadwal tahapan seleksi
+    // hasil tiap tahapan (lolos/tidak lolos) digabung langsung di tab jadwal
     public function show(Request $request, Pendaftaran $pendaftaran)
     {
         $user = $request->user();
 
         abort_unless($user->role === User::ROLE_STUDENT, 403);
 
-        // pendaftaran orang lain dianggap tidak ada (404), supaya ID milik orang lain tidak bisa ditebak
+        // pendaftaran orang lain dianggap gaada (404), biar ID milik orang lain ga bisa ditebak
         abort_unless((int) $pendaftaran->user_id === (int) $user->id, 404);
 
         $tabs = [
             'ringkasan' => 'Ringkasan Pendaftaran',
-            'jadwal'    => 'Jadwal Seleksi',
-            'progres'   => 'Progres Seleksi',
+            'jadwal'    => 'Jadwal & Progres Seleksi',
         ];
 
         $tab = $request->query('tab');
+        if ($tab === 'progres') {
+            $tab = 'jadwal'; // link lama ke tab progres diarahkan ke tab gabungan
+        }
         if (! is_string($tab) || ! isset($tabs[$tab])) {
             $tab = 'ringkasan';
         }
 
-        $pendaftaran->load('beasiswa.tahapanSeleksi');
+        $pendaftaran->load(['beasiswa.tahapanSeleksi', 'hasilTahapan']);
 
         return view('pendaftaran.show', compact('pendaftaran', 'tabs', 'tab'));
+    }
+
+    // PBI 36: mahasiswa membatalkan pendaftaran yang belum diverifikasi
+    public function batalkan(Request $request, Pendaftaran $pendaftaran)
+    {
+        $user = $request->user();
+
+        abort_unless($user->role === User::ROLE_STUDENT, 403);
+
+        // sama seperti show: pendaftaran orang lain dianggap gaada
+        abort_unless((int) $pendaftaran->user_id === (int) $user->id, 404);
+
+        $data = $request->validate([
+            'alasan_pembatalan' => ['nullable', 'string', 'max:500'],
+        ], [
+            'alasan_pembatalan.max' => 'Alasan pembatalan maksimal 500 karakter.',
+        ]);
+
+        // dicek di server juga, biar ga bisa dibypass lewat request manual
+        if (! $pendaftaran->bisaDibatalkan()) {
+            return back()
+                ->with('error', 'Pendaftaran yang sudah diverifikasi tidak dapat dibatalkan.');
+        }
+
+        $pendaftaran->batalkan($data['alasan_pembatalan'] ?? null);
+
+        // balik ke halaman asal (kartu di Pendaftaranku atau halaman detail)
+        return back()->with('success', 'Pendaftaran berhasil dibatalkan.');
     }
 }
