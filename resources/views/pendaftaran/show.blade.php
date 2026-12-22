@@ -12,16 +12,6 @@
         a { text-decoration:none; color:inherit; }
 
         /*navbar (sama dengan halaman Pendaftaranku)*/
-        .nav { background:#fff; border-bottom:1px solid var(--line); padding:16px 32px; display:flex; align-items:center; gap:32px; }
-        .logo { display:flex; align-items:center; gap:8px; font-size:20px; }
-        .logo .emo { font-size:24px; line-height:1; }
-        .logo b { color:var(--btn); font-weight:400; }
-        .search { flex:0 1 296px; margin:0 auto 0 80px; }
-        .search input { width:100%; border:0; background:#f1f4f8; border-radius:8px; padding:11px 14px; font:inherit; font-size:14px; outline:none; }
-        .menu { display:flex; align-items:center; gap:30px; }
-        .menu a { font-size:14px; font-weight:500; }
-        .menu a.on { color:var(--btn); }
-        .avatar { width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; }
 
         .wrap { max-width:1216px; margin:0 auto; padding:32px; }
         .back { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:500; color:var(--green); margin-bottom:20px; }
@@ -81,10 +71,8 @@
         .empty h4 { margin:0 0 6px; font-size:16px; color:var(--navy); }
         .empty p { margin:0; }
 
-        @media (max-width:900px) { .search { display:none; } }
         @media (max-width:600px) {
-            .menu { display:none; } .wrap { padding:20px; }
-            .head { flex-wrap:wrap; } .head .status { margin-left:0; text-align:left; width:100%; }
+                .head { flex-wrap:wrap; } .head .status { margin-left:0; text-align:left; width:100%; }
             .tabs { gap:20px; overflow-x:auto; } .tabs a { white-space:nowrap; font-size:14px; }
             .info { grid-template-columns:1fr; }
             .progres li { flex-wrap:wrap; } .progres .badge { margin-left:48px; }
@@ -116,28 +104,10 @@
 </head>
 <body>
 @php
-    $nama = auth()->user()->name;
     $b = $pendaftaran->beasiswa;
 @endphp
 
-<header class="nav">
-    <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
-
-    <form class="search" method="GET" action="{{ route('beasiswa.index') }}">
-        <input type="search" name="q" placeholder="Cari Beasiswa" autocomplete="off">
-    </form>
-
-    <nav class="menu">
-        <a href="{{ route('beasiswa.index') }}">Beranda</a>
-        <a href="{{ route('pendaftaran.index') }}" class="on">Pendaftaranku</a>
-        <a href="{{ route('profile.show') }}">Profil</a>
-        <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
-            @csrf
-            <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
-        </form>
-        <a href="{{ route('profile.show') }}" class="avatar" title="{{ $nama }}">{{ strtoupper(substr($nama, 0, 1)) }}</a>
-    </nav>
-</header>
+@include('partials.student-header')
 
 <main class="wrap">
     <a href="{{ route('pendaftaran.index') }}" class="back">

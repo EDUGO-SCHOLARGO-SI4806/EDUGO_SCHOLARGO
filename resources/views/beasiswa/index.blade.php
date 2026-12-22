@@ -11,20 +11,6 @@
         body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
         a { text-decoration:none; color:inherit; }
 
-        /*navbar*/
-        .nav { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 32px;
-               display:flex; align-items:center; gap:32px; }
-        .logo { display:flex; align-items:center; gap:8px; font-size:20px; color:var(--navy); }
-        .logo .emo { font-size:24px; line-height:1; }
-        .logo b { color:var(--green-btn); font-weight:400; }
-        .search { flex:0 1 296px; margin:0 auto 0 80px; }
-        .search input { width:100%; border:0; background:#f1f4f8; border-radius:8px; padding:11px 14px; font:inherit; font-size:14px; outline:none; }
-        .menu { display:flex; align-items:center; gap:30px; }
-        .menu a { font-size:14px; font-weight:500; color:var(--navy); }
-        .menu a.on { color:var(--green-btn); }
-        .avatar { width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff;
-                  display:flex; align-items:center; justify-content:center; font-size:14px; }
-
         .wrap { max-width:1216px; margin:0 auto; padding:24px 32px 48px; }
 
         /*heroo*/
@@ -58,8 +44,6 @@
         .sisa { font-size:11px; font-weight:600; color:#b45309; }
         .meta { font-size:11px; color:var(--muted); }
         .btn-detail { background:var(--green-btn); color:#fff; font-weight:600; font-size:14px; padding:12px 16px; border-radius:8px; }
-        .btn-bookmark { background:#fff; color:var(--green); border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
-        .btn-bookmark:hover { background:#ecfdf5; }
         .card .row + .row { margin-top:14px; }
 
         .empty { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:48px; text-align:center; color:var(--muted); grid-column:1/-1; }
@@ -92,9 +76,9 @@
         .faq-panel { display:none; padding:0 20px 18px; font-size:13px; line-height:1.65; color:#4b5563; }
         .faq-item.open .faq-panel { display:block; }
 
-        @media (min-width: 1600px) { body { zoom: 1.2; } }
-        @media (max-width: 900px) { .grid { grid-template-columns:repeat(2,1fr); } .search { display:none; } .faq-section { grid-template-columns:1fr; gap:20px; } }
-        @media (max-width: 600px) { .grid { grid-template-columns:1fr; } .menu { display:none; } .sel { width:100%; } }
+        @media (min-width: 1600px) { body { zoom: 1.2; } .sg-student-header { zoom: calc(1 / 1.2); } }
+        @media (max-width: 900px) { .grid { grid-template-columns:repeat(2,1fr); } .faq-section { grid-template-columns:1fr; gap:20px; } }
+        @media (max-width: 600px) { .grid { grid-template-columns:1fr; } .sel { width:100%; } }
     </style>
 </head>
 <body>
@@ -102,44 +86,7 @@
     $nama = auth()->user()?->name ?? 'Mahasiswa';
 @endphp
 
-@include('partials.student-header')
-<header class="nav">
-    <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
-
-    <div class="search">
-        <input form="filter-form" type="search" name="q" value="{{ $keyword }}"
-               maxlength="100" placeholder="Cari Beasiswa" autocomplete="off">
-    </div>
-
-    <nav class="menu">
-        <a href="{{ route('beasiswa.index') }}" class="{{ request()->routeIs('beasiswa.*') ? 'on' : '' }}">Beranda</a>
-        @auth
-            <a href="{{ route('student.applications.index') }}" class="{{ request()->routeIs('student.applications.*') ? 'on' : '' }}">Pendaftaranku</a>
-            <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'on' : '' }}" title="Notifikasi" style="display:inline-flex; align-items:center; gap:6px;">
-                Notifikasi
-                @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
-                @if($unread)
-                    <span style="background:#ef4444; color:#fff; font-size:11px; font-weight:700; padding:1px 6px; border-radius:999px; line-height:1.4;">{{ $unread }}</span>
-                @endif
-            </a>
-            <a href="{{ route('pendaftaran.index') }}">Pendaftaranku</a>
-            @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
-                <a href="{{ route('student.bookmarks.index') }}">🔖 Tersimpan</a>
-                <a href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
-                <a href="{{ route('student.dashboard') }}">Dashboard</a>
-            @endif
-            <a href="{{ route('profile.show') }}">Profil</a>
-            <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
-                @csrf
-                <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
-            </form>
-            <a href="{{ route('profile.show') }}" class="avatar" title="{{ $nama }}">{{ strtoupper(substr($nama, 0, 1)) }}</a>
-        @else
-            <a href="{{ route('login') }}">Masuk</a>
-            <a href="{{ route('register') }}">Daftar</a>
-        @endauth
-    </nav>
-</header>
+@include('partials.student-header', ['searchForm' => 'filter-form', 'searchValue' => $keyword])
 
 <main class="wrap">
     @if (session('status'))
@@ -234,17 +181,6 @@
                     @auth
                         @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
                             @include('partials.liquid-heart', ['beasiswa' => $b, 'saved' => in_array($b->id, $bookmarkedIds, true)])
-                            @if(in_array($b->id, $bookmarkedIds, true))
-                                <form method="POST" action="{{ route('student.bookmarks.destroy', $b) }}" style="margin-left:auto">
-                                    @csrf @method('DELETE')
-                                    <button class="btn-bookmark" type="submit" aria-label="Hapus {{ $b->nama }} dari bookmark">🔖 Tersimpan</button>
-                                </form>
-                            @else
-                                <form method="POST" action="{{ route('student.bookmarks.store', $b) }}" style="margin-left:auto">
-                                    @csrf
-                                    <button class="btn-bookmark" type="submit" aria-label="Simpan {{ $b->nama }} ke bookmark">♧ Simpan</button>
-                                </form>
-                            @endif
                         @endif
                     @endauth
                 </div>

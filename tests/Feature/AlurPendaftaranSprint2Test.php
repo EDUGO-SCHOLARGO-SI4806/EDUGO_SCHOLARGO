@@ -201,4 +201,38 @@ class AlurPendaftaranSprint2Test extends TestCase
         $this->actingAs($this->budi)->get(route('profile.show'))->assertOk()
             ->assertSee('Belum dilengkapi: Alamat, Kartu Tanda Mahasiswa (KTM), Transkrip Nilai, Foto Profil');
     }
+
+    public function test_semua_halaman_mahasiswa_memakai_satu_navbar_yang_sama(): void
+    {
+        $this->actingAs($this->budi);
+        $this->cekNavbar(route('student.applications.create', $this->beasiswa));
+
+        $unggahan = $this->isiFormulir($this->budi, $this->beasiswa);
+        $this->cekNavbar(route('pendaftaran.dokumen.index', $unggahan));
+        $this->unggahSemuaDokumenWajib($this->budi, $unggahan);
+        $this->cekNavbar(route('pendaftaran.lampiran.index', $unggahan));
+        $this->cekNavbar(route('student.applications.confirm', $this->beasiswa));
+        $this->kirimPendaftaran($this->budi, $this->beasiswa);
+
+        $app = ScholarshipApplication::where('user_id', $this->budi->id)->firstOrFail();
+        foreach ([
+            route('beasiswa.index'), route('student.scholarships.show', $this->beasiswa),
+            route('student.applications.index'), route('student.applications.show', $app),
+            route('pendaftaran.index'), route('pendaftaran.show', Pendaftaran::firstOrFail()),
+            route('pendaftaran.dokumen.list'), route('pendaftaran.dokumen-terkirim.index', $unggahan),
+            route('student.bookmarks.index'), route('student.applications.drafts.index'),
+            route('student.dashboard'), route('notifications.index'),
+            route('profile.show'), route('profile.edit'), route('profile.documents'),
+        ] as $url) {
+            $this->cekNavbar($url);
+        }
+    }
+
+    private function cekNavbar(string $url): void
+    {
+        $html = $this->get($url)->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, '<header'), $url);
+        $this->assertSame(1, substr_count($html, 'class="sg-student-header"'), $url);
+        $this->assertSame(8, substr_count($html, 'class="pill-link"'), $url);
+    }
 }

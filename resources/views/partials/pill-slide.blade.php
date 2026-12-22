@@ -14,7 +14,9 @@
         indicator.setAttribute('aria-hidden', 'true');
         nav.prepend(indicator);
         const current = nav.querySelector('[aria-current]');
-        function move(link) {
+        // Animasi hanya saat disorot; saat halaman dibuka penanda langsung di tempatnya.
+        function move(link, animate = false) {
+            indicator.style.transition = animate ? '' : 'none';
             if (!link) { indicator.style.opacity = '0'; return; }
             indicator.style.opacity = '1';
             indicator.style.width = link.offsetWidth + 'px';
@@ -22,12 +24,17 @@
             indicator.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
         }
         links.forEach(link => {
-            link.addEventListener('pointerenter', () => move(link));
-            link.addEventListener('focus', () => move(link));
+            link.addEventListener('pointerenter', () => move(link, true));
+            link.addEventListener('focus', () => move(link, true));
         });
-        nav.addEventListener('pointerleave', () => move(current));
-        nav.addEventListener('focusout', event => { if (!nav.contains(event.relatedTarget)) move(current); });
-        window.addEventListener('resize', () => move(current));
+        nav.addEventListener('pointerleave', () => move(current, true));
+        nav.addEventListener('focusout', event => { if (!nav.contains(event.relatedTarget)) move(current, true); });
+        // Lebar menu bisa berubah setelah font selesai dimuat, jadi posisinya dihitung ulang.
+        new ResizeObserver(() => move(current)).observe(nav);
+        document.fonts?.ready.then(() => move(current));
         move(current);
+        // Di layar sempit menu bisa digeser; pastikan menu yang aktif tetap terlihat.
+        const scroller = nav.closest('.student-header-links');
+        if (scroller && current) scroller.scrollLeft = current.offsetLeft - (scroller.clientWidth - current.offsetWidth) / 2;
     });
 </script>

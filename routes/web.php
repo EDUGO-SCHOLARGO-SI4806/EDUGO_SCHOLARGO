@@ -177,7 +177,7 @@ Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('b
 // PBI #34 & #35: Pendaftaranku (mahasiswa, wajib login)
 Route::middleware('auth')->group(function () {
     Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
-    Route::get('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
+    Route::get('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'show'])->name('pendaftaran.show')->whereNumber('pendaftaran');
     // PBI 36: batalkan pendaftaran (hanya yang belum diverifikasi)
     Route::patch('/pendaftaran/{pendaftaran}/batal', [PendaftaranController::class, 'batalkan'])->name('pendaftaran.batal');
 });

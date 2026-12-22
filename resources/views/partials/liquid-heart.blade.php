@@ -37,9 +37,13 @@
         const message = form.querySelector('.liquid-message');
         button.disabled = true;
         message.textContent = '';
+        const body = new FormData(form);
+        const wasSaved = button.getAttribute('aria-pressed');
+        // Isi ikon langsung saat dipencet, tidak menunggu balasan server.
+        button.setAttribute('aria-pressed', wasSaved === 'true' ? 'false' : 'true');
         try {
             const response = await fetch(form.action, {
-                method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }
+                method: 'POST', body, headers: { Accept: 'application/json' }
             });
             if (!response.ok) throw new Error('Gagal');
             const result = await response.json();
@@ -53,6 +57,7 @@
                 if (!document.querySelector('[data-favorite-card]')) window.location.reload();
             }
         } catch (error) {
+            button.setAttribute('aria-pressed', wasSaved);
             message.textContent = 'Gagal memperbarui favorit. Coba lagi.';
         } finally {
             button.disabled = false;

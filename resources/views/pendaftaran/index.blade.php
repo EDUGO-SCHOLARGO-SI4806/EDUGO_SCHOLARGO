@@ -10,16 +10,6 @@
         * { box-sizing:border-box; }
         body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
         a { text-decoration:none; color:inherit; }
-        .nav { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 32px; display:flex; align-items:center; gap:32px; }
-        .logo { display:flex; align-items:center; gap:8px; font-size:20px; }
-        .logo .emo { font-size:24px; line-height:1; }
-        .logo b { color:var(--btn); font-weight:400; }
-        .search { flex:0 1 296px; margin:0 auto 0 80px; }
-        .search input { width:100%; border:0; background:#f1f4f8; border-radius:8px; padding:11px 14px; font:inherit; font-size:14px; outline:none; }
-        .menu { display:flex; align-items:center; gap:30px; }
-        .menu a { font-size:14px; font-weight:500; }
-        .menu a.on { color:var(--btn); }
-        .avatar { width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; }
         .wrap { max-width:1216px; margin:0 auto; padding:32px; }
         h1 { margin:0 0 6px; font-size:28px; }
         .sub { margin:0 0 24px; font-size:14px; color:var(--muted); }
@@ -61,30 +51,11 @@
         dialog.konfirmasi label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; }
         dialog.konfirmasi textarea { width:100%; min-height:90px; border:1px solid #e5e7eb; border-radius:8px; padding:10px 12px; font:inherit; font-size:14px; resize:vertical; box-sizing:border-box; }
         dialog.konfirmasi .aksi { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
-        @media (max-width:900px) { .grid { grid-template-columns:1fr; } .search { display:none; } }
+        @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
     </style>
 </head>
 <body>
-@php $nama = auth()->user()->name; @endphp
-
-<header class="nav">
-    <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
-
-    <form class="search" method="GET" action="{{ route('beasiswa.index') }}">
-        <input type="search" name="q" placeholder="Cari Beasiswa" autocomplete="off">
-    </form>
-
-    <nav class="menu">
-        <a href="{{ route('beasiswa.index') }}">Beranda</a>
-        <a href="{{ route('pendaftaran.index') }}" class="on">Pendaftaranku</a>
-        <a href="{{ route('profile.show') }}">Profil</a>
-        <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
-            @csrf
-            <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
-        </form>
-        <a href="{{ route('profile.show') }}" class="avatar" title="{{ $nama }}">{{ strtoupper(substr($nama, 0, 1)) }}</a>
-    </nav>
-</header>
+@include('partials.student-header')
 
 <main class="wrap">
     <h1>Daftar Pendaftaran Saya</h1>

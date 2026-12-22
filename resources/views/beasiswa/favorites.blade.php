@@ -41,18 +41,11 @@
 @include('partials.student-header')
 <main>
     <h1>Beasiswa Tersimpan</h1>
-<header class="nav">
-    <a href="{{ route('beasiswa.index') }}" class="logo">🎓 Scholar<b>GO</b></a>
-    <a href="{{ route('beasiswa.index') }}">← Kembali ke katalog</a>
-</header>
-<main>
-    <h1>🔖 Beasiswa Tersimpan</h1>
     <p class="sub">Kumpulan beasiswa yang kamu bookmark untuk dilihat kembali.</p>
     @if (session('status')) <div class="notice" role="status">{{ session('status') }}</div> @endif
     <div class="grid">
         @forelse ($beasiswas as $beasiswa)
             <article class="card" data-favorite-card>
-            <article class="card">
                 <div class="org">{{ $beasiswa->penyelenggara }}</div>
                 <h2>{{ $beasiswa->nama }}</h2>
                 <div class="meta">{{ $beasiswa->jenjang }} · {{ $beasiswa->lokasi ?: 'Lokasi fleksibel' }}</div>
@@ -62,9 +55,6 @@
                         @csrf
                         @method('DELETE')
                         <button class="remove" type="submit"><span>Tahan untuk hapus</span></button>
-                    <form method="POST" action="{{ route('student.bookmarks.destroy', $beasiswa) }}">
-                        @csrf @method('DELETE')
-                        <button class="remove" type="submit">Hapus bookmark</button>
                     </form>
                 </div>
             </article>

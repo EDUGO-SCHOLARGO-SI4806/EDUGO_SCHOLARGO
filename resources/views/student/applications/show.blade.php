@@ -34,14 +34,6 @@
 </head>
 <body class="bg-[#f7f9fc] text-navy-900 min-h-screen font-sans antialiased">
 @php
-    $authUser = auth()->user();
-    $userName = $authUser?->name ?? 'Mahasiswa';
-    $initials = collect(preg_split('/\s+/', trim($userName)) ?: ['M'])
-        ->filter()
-        ->take(2)
-        ->map(fn (string $w): string => mb_strtoupper(mb_substr($w, 0, 1)))
-        ->implode('') ?: 'M';
-
     $syncedStatus = $application->syncedStatus();
     $submittedDate = $application->submitted_at ?? $application->created_at;
     $formattedDate = $submittedDate
@@ -49,48 +41,7 @@
         : '-';
 @endphp
 
-<!-- Navbar Mahasiswa -->
-<header class="bg-white border-b border-gray-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-6">
-        <a href="{{ route('beasiswa.index') }}" class="flex items-center gap-2.5 shrink-0">
-            <span class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                </svg>
-            </span>
-            <span class="text-xl font-bold tracking-tight text-navy-900">Scholar<span class="text-brand-600 font-semibold">GO</span></span>
-        </a>
-
-        <nav class="flex items-center gap-6 sm:gap-8 text-sm font-medium">
-            <a href="{{ route('beasiswa.index') }}"
-               class="{{ request()->routeIs('beasiswa.*') ? 'text-brand-600 font-semibold' : 'text-navy-900 hover:text-brand-600' }} transition">
-                Beranda
-            </a>
-            <a href="{{ route('student.applications.index') }}"
-               class="{{ request()->routeIs('student.applications.*') ? 'text-brand-600 font-semibold' : 'text-navy-900 hover:text-brand-600' }} transition">
-                Pendaftaranku
-            </a>
-            <a href="#notifikasi"
-               class="text-navy-900 hover:text-brand-600 transition">
-                Notifikasi
-            </a>
-            @auth
-                <form method="POST" action="{{ route('logout') }}" class="inline m-0">
-                    @csrf
-                    <button type="submit" class="text-rose-500 hover:text-rose-600 font-medium cursor-pointer bg-transparent border-0 p-0 transition">
-                        Keluar
-                    </button>
-                </form>
-            @endauth
-            <a href="{{ route('profile.show') }}"
-               title="{{ $userName }}"
-               class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs shadow-sm hover:bg-brand-700 transition shrink-0">
-                {{ $initials }}
-            </a>
-        </nav>
-    </div>
-</header>
+@include('partials.student-header')
 
 <main class="max-w-5xl mx-auto px-6 py-8 space-y-6">
     <div>
