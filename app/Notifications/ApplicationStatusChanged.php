@@ -27,7 +27,7 @@ class ApplicationStatusChanged extends Notification
             ApplicationStatus::Verified => "Pendaftaran {$nama} telah diverifikasi.",
             ApplicationStatus::Passed   => "Selamat! Anda dinyatakan LOLOS seleksi {$nama}.",
             ApplicationStatus::Failed   => "Mohon maaf, Anda dinyatakan tidak lolos seleksi {$nama}.",
-            default                     => "Status pendaftaran {$nama} berubah menjadi {$status->label()}.",
+            default                     => "Status pendaftaran {$nama} berubah menjadi {$status->studentLabel()}.",
         };
 
         if ($catatan !== '') {
@@ -37,7 +37,7 @@ class ApplicationStatusChanged extends Notification
         return [
             'application_id' => $app->id,
             'status'         => $status->value,
-            'status_label'   => $status->label(),
+            'status_label'   => $status->studentLabel(),
             'message'        => $pesan,
         ];
     }

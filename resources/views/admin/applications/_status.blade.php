@@ -66,8 +66,8 @@
             </svg>
         </div>
         <div>
-            <p class="text-xs font-semibold text-brand-700">Langkah 2</p>
-            <h2 class="text-lg font-bold text-gray-900">Status Seleksi</h2>
+            <p class="text-xs font-semibold text-brand-700">Langkah 3</p>
+            <h2 class="text-lg font-bold text-gray-900">Status Seleksi Akhir</h2>
             <p class="text-sm text-gray-500 mt-0.5">
                 Tetapkan status pendaftaran, bukan status tiap dokumen. Hasilnya tampil di Pendaftaranku.
             </p>

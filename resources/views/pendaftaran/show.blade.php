@@ -55,10 +55,8 @@
         .progres li.lolos::before { background:#a7e3c9; }
         .progres .isi { flex:1; }
         .progres li.lolos  .no { background:#e7f6ef; color:var(--green); }
-        .progres li.proses .no { background:#e8effc; color:#1e4fa3; }
         .progres li.gagal  .no { background:#fde8e8; color:#b42318; }
         .badge.lolos  { background:#e7f6ef; color:var(--green); font-weight:600; }
-        .badge.proses { background:#e8effc; color:#1e4fa3; font-weight:600; }
         .badge.datang { background:#eef0f4; color:var(--muted); font-weight:600; }
         .badge.gagal  { background:#fde8e8; color:#b42318; font-weight:600; }
 

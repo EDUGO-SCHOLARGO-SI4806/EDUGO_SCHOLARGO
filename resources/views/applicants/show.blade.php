@@ -125,8 +125,9 @@
         <!-- Card Header -->
         <div class="px-6 py-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-bold text-gray-900">Dokumen Persyaratan</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Periksa setiap berkas, lalu tandai keabsahan dokumennya.</p>
+                <p class="text-xs font-semibold text-brand-700">Langkah 1</p>
+                <h2 class="text-lg font-bold text-gray-900">Seleksi Berkas</h2>
+                <p class="text-sm text-gray-500 mt-0.5">Periksa setiap dokumen persyaratan, lalu tandai keabsahannya.</p>
             </div>
             <div class="text-xs font-medium text-gray-500">
                 <span class="font-semibold text-emerald-700" x-text="validCount"></span>
@@ -273,7 +274,10 @@
         @endif
     </div>
 
-    <!-- Langkah 2: Status Seleksi (PBI-33) -->
+    <!-- Langkah 2: Tahapan Seleksi (PBI-35) -->
+    @include('admin.jadwal-seleksi._hasil')
+
+    <!-- Langkah 3: Status Seleksi Akhir (PBI-33) -->
     @include('admin.applications._status', ['application' => $application])
 
     <!-- Modal Pratinjau Berkas -->

@@ -14,11 +14,10 @@ class StatusPendaftaranTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($budi) {
             $browser->loginAs($budi)
-                ->visit('/pendaftaran')
-                ->assertPathIs('/pendaftaran')
+                ->visit('/pendaftaranku')
                 ->assertSee('Daftar Pendaftaran Saya')
-                ->assertPresent('.card')
                 ->assertSee('Beasiswa Pendidikan Merdeka')
+                ->assertSee('Menunggu Verifikasi')
                 ->assertSee('Dalam Seleksi');
         });
     }
@@ -30,10 +29,9 @@ class StatusPendaftaranTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($dimas) {
             $browser->loginAs($dimas)
-                ->visit('/pendaftaran')
-                ->assertPathIs('/pendaftaran')
-                ->assertSee('Belum ada pendaftaran')
-                ->assertMissing('.card');
+                ->visit('/pendaftaranku')
+                ->assertSee('Belum ada pendaftaran beasiswa')
+                ->assertDontSee('Lihat Detail');
         });
     }
 }

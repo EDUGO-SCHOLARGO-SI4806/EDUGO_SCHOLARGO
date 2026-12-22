@@ -104,10 +104,17 @@
             <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                     <span class="text-sm font-bold text-emerald-800">Persyaratan &amp; Kuota</span>
-                    <a href="{{ route('requirements.edit', $scholarship->id) }}"
-                       class="text-xs font-semibold text-emerald-700 hover:underline">
-                        Atur Persyaratan &rarr;
-                    </a>
+                    <div class="flex items-center gap-4">
+                        <a href="{{ route('requirements.edit', $scholarship->id) }}"
+                           class="text-xs font-semibold text-emerald-700 hover:underline">
+                            Atur Persyaratan &rarr;
+                        </a>
+                        {{-- PBI 35: jadwal tahapan seleksi --}}
+                        <a href="{{ route('admin.jadwal-seleksi.index', $scholarship) }}"
+                           class="text-xs font-semibold text-emerald-700 hover:underline">
+                            Atur Jadwal Seleksi &rarr;
+                        </a>
+                    </div>
                 </div>
                 <div class="text-xs text-gray-700 flex flex-wrap gap-x-6 gap-y-1">
                     <div>Min. IPK: <strong class="text-gray-900">{{ $scholarship->requirement?->min_gpa ? number_format($scholarship->requirement->min_gpa, 2) : 'Belum diatur' }}</strong></div>

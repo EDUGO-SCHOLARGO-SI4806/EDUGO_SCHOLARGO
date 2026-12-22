@@ -10,6 +10,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileDocumentController;
 use App\Http\Controllers\Admin\ApplicationVerificationController;
 use App\Http\Controllers\Admin\ScholarshipController;
+use App\Http\Controllers\Admin\JadwalSeleksiController;
 use App\Http\Controllers\ApplicantManagementController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
@@ -119,6 +120,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsOrganize
 
     Route::resource('scholarships', ScholarshipController::class)
         ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
+
+    // PBI 35 (penyelenggara): jadwal tahapan seleksi dan hasil tiap tahapan per pendaftar
+    Route::get('jadwal-seleksi/{beasiswa}', [JadwalSeleksiController::class, 'index'])->name('jadwal-seleksi.index');
+    Route::post('jadwal-seleksi/{beasiswa}', [JadwalSeleksiController::class, 'store'])->name('jadwal-seleksi.store');
+    Route::put('jadwal-seleksi/{beasiswa}/{tahapan}', [JadwalSeleksiController::class, 'update'])->name('jadwal-seleksi.update');
+    Route::delete('jadwal-seleksi/{beasiswa}/{tahapan}', [JadwalSeleksiController::class, 'destroy'])->name('jadwal-seleksi.destroy');
+    Route::put('applicants/{application}/hasil-tahapan', [JadwalSeleksiController::class, 'simpanHasil'])->name('hasil-tahapan.simpan');
 });
 
 // Kelola Persyaratan Beasiswa

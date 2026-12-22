@@ -101,7 +101,7 @@
         @elseif ($syncedStatus === \App\Enums\ApplicationStatus::Verified->value)
             <div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 space-y-1">
                 <p>
-                    <strong class="font-semibold">Diverifikasi:</strong> Seluruh dokumen persyaratanmu telah diperiksa dan dinyatakan valid oleh penyelenggara.
+                    <strong class="font-semibold">Dalam Seleksi:</strong> Seluruh dokumen persyaratanmu telah dinyatakan valid oleh penyelenggara. Pantau hasil tiap tahapan di Jadwal &amp; Progres Seleksi.
                 </p>
                 @if ($application->status_note)
                     <p class="text-xs text-blue-800">

@@ -24,6 +24,12 @@ enum ApplicationStatus: string
         };
     }
 
+    // Label untuk mahasiswa (Pendaftaranku, notifikasi): Diverifikasi tampil sebagai "Dalam Seleksi".
+    public function studentLabel(): string
+    {
+        return $this === self::Verified ? 'Dalam Seleksi' : $this->label();
+    }
+
     public function badgeClass(): string
     {
         return match ($this) {

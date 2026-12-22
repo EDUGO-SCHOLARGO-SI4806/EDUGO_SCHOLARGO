@@ -13,12 +13,11 @@ class HasilTahapanSeeder extends Seeder
         // [urutan tahapan][status] => catatan untuk mahasiswa
         $catatan = [
             1 => [
-                'lolos'           => 'Selamat! Berkas pendaftaranmu telah memenuhi persyaratan seleksi.',
-                'sedang_diproses' => 'Berkas pendaftaranmu sedang diperiksa oleh tim seleksi.',
+                'lolos'       => 'Selamat! Berkas pendaftaranmu telah memenuhi persyaratan seleksi.',
+                'akan_datang' => 'Berkas pendaftaranmu sedang diperiksa oleh tim seleksi.',
             ],
             2 => [
-                'sedang_diproses' => 'Jawaban tes online kamu sedang ditinjau oleh tim seleksi.',
-                'akan_datang'     => 'Tes online belum dimulai. Pantau pembaruan status di halaman ini.',
+                'akan_datang' => 'Tes online belum dimulai. Pantau pembaruan status di halaman ini.',
             ],
             3 => ['akan_datang' => 'Tahapan tes psikologi belum dimulai. Pantau pembaruan status di halaman ini.'],
             4 => ['akan_datang' => 'Hasil wawancara belum tersedia. Informasi akan diperbarui setelah proses penilaian.'],
@@ -30,18 +29,12 @@ class HasilTahapanSeeder extends Seeder
                 continue;
             }
 
-            // dalam_seleksi: tahap 1 sudah lolos, tahap 2 sedang diproses
-            // menunggu_verifikasi: tahap 1 sedang diproses
+            // dalam_seleksi: tahap 1 sudah lolos, sisanya akan datang
+            // menunggu_verifikasi: semua tahapan akan datang
             $jumlahLolos = $p->status === 'dalam_seleksi' ? 1 : 0;
 
             foreach ($p->beasiswa->tahapanSeleksi as $t) {
-                if ($t->urutan <= $jumlahLolos) {
-                    $status = 'lolos';
-                } elseif ($t->urutan == $jumlahLolos + 1) {
-                    $status = 'sedang_diproses';
-                } else {
-                    $status = 'akan_datang';
-                }
+                $status = $t->urutan <= $jumlahLolos ? 'lolos' : 'akan_datang';
 
                 HasilTahapan::updateOrCreate(
                     ['pendaftaran_id' => $p->id, 'tahapan_seleksi_id' => $t->id],

@@ -16,10 +16,9 @@ class HasilTahapan extends Model
 
     // status => [label badge, class warna]
     public const STATUS = [
+        'akan_datang'     => ['Akan Datang', 'datang'],
         'lolos'           => ['Lolos', 'lolos'],
         'tidak_lolos'     => ['Tidak Lolos', 'gagal'],
-        'sedang_diproses' => ['Sedang Diproses', 'proses'],
-        'akan_datang'     => ['Akan Datang', 'datang'],
     ];
 
     // Dipakai di view, termasuk untuk tahapan yang belum punya baris hasil (null)

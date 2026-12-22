@@ -167,7 +167,7 @@ class ScholarshipApplication extends Model
         $synced = $this->syncedStatus();
         $enum = ApplicationStatus::tryFrom($synced);
 
-        return $enum?->label() ?? ApplicationStatus::Draft->label();
+        return $enum?->studentLabel() ?? ApplicationStatus::Draft->label();
     }
 
     public function studentStatusBadgeStyle(): string

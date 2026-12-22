@@ -4,6 +4,7 @@ namespace Tests\Browser;
 
 use App\Models\Beasiswa;
 use App\Models\Pendaftaran;
+use App\Models\ScholarshipApplication;
 use App\Models\User;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -44,14 +45,26 @@ class BatalPendaftaranTest extends DuskTestCase
 
     public function test_batalPendaftaranNegative(): void
     {
-        $pendaftaran = $this->pendaftaranBudi('Beasiswa Pendidikan Merdeka'); // status Dalam Seleksi
+        $budi = User::where('email', 'budi@mahasiswa.test')->first();
+        $beasiswa = Beasiswa::where('nama', 'Beasiswa Pendidikan Merdeka')->first();
 
-        $this->browse(function (Browser $browser) use ($pendaftaran) {
-            $browser->loginAs($pendaftaran->user)
-                ->visit('/pendaftaran/' . $pendaftaran->id)
+        // pendaftaran yang sudah diverifikasi penyelenggara
+        $application = ScholarshipApplication::updateOrCreate(
+            ['user_id' => $budi->id, 'scholarship_id' => $beasiswa->id],
+            ['status' => 'verified', 'submitted_at' => now()]
+        );
+
+        $this->browse(function (Browser $browser) use ($budi) {
+            $browser->loginAs($budi)
+                ->visit('/pendaftaranku')
+                ->assertSee('Beasiswa Pendidikan Merdeka')
                 ->assertSee('Dalam Seleksi')
-                ->assertSee('Pendaftaran yang sudah diverifikasi tidak dapat dibatalkan.')
-                ->assertMissing('#btn-buka-batal');
+                // tombol Batalkan tidak ada untuk kartu ini, hanya Lihat Detail
+                ->assertScript("[...document.querySelectorAll('.js-buka-batal')].some(b => b.dataset.nama === 'Beasiswa Pendidikan Merdeka')", false)
+                ->screenshot('PBI36_Negative_TidakAdaTombolBatal');
         });
+
+        // hapus lagi data test supaya bisa dijalankan ulang
+        $application->delete();
     }
 }
