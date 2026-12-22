@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Scholarship extends Model
 {
@@ -12,6 +13,7 @@ class Scholarship extends Model
     protected $table = 'scholarships';
 
     protected $fillable = [
+        'user_id',
         'name',
         'organizer',
         'description',
@@ -26,6 +28,16 @@ class Scholarship extends Model
         'start_date' => 'date',
         'end_date'   => 'date',
     ];
+
+    public function scopeOwnedBy($query, int $userId)
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
     // Accessor: organizer_name adalah alias organizer (kompatibel dengan view Fira)
     public function getOrganizerNameAttribute(): ?string
@@ -54,6 +66,9 @@ class Scholarship extends Model
         return $this->hasOne(RegistrationPeriod::class, 'scholarship_id');
     }
 
+    public function applications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class);
     /**
      * Relasi daftar pendaftar beasiswa (PBI-28 / FR-10)
      */

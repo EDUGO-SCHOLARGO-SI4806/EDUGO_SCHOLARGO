@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Enums\ApplicationStatus;
 use App\Models\ScholarshipApplication;
+use App\Notifications\ApplicationStatusChanged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -43,7 +44,8 @@ class UpdateApplicationStatusAction
             // TODO: catat riwayat (PBI-35 Anindya)
         });
 
-        // TODO: kirim notifikasi (PBI-37 Rafi)
+        // PBI-37: kirim notifikasi perubahan status & hasil seleksi ke mahasiswa
+        $application->user?->notify(new ApplicationStatusChanged($application));
 
         return $application;
     }

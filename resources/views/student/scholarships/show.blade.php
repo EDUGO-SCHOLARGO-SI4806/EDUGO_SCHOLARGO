@@ -53,6 +53,7 @@
         $namaUser = auth()->user()?->name ?? 'Mahasiswa';
     @endphp
 
+    @include('partials.student-header')
     <!-- Top Navigation (Mockup Gambar 26) -->
     <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -80,6 +81,9 @@
             <!-- Nav Links -->
             <nav class="flex items-center gap-6 text-xs font-semibold text-gray-600">
                 <a href="{{ route('beasiswa.index') }}" class="text-brand-600 hover:text-brand-700">Beranda</a>
+                @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+                    <a href="{{ route('student.applications.drafts.index') }}" class="hover:text-gray-900">Draf Saya</a>
+                @endif
                 <a href="{{ route('profile.show') }}" class="hover:text-gray-900">Profil</a>
                 <a href="#" class="hover:text-gray-900">Notifikasi</a>
                 @auth
@@ -95,6 +99,12 @@
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        @if(session('application_status'))
+            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('application_status') }}</div>
+        @endif
+        @if(session('application_error'))
+            <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">{{ session('application_error') }}</div>
+        @endif
 
         <!-- Breadcrumb & Back Button -->
         <div class="flex items-center justify-between gap-3">
@@ -126,6 +136,21 @@
                 </div>
 
                 <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mt-1.5">{{ $scholarship->name }}</h1>
+
+                @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        @include('partials.liquid-heart', ['beasiswa' => $scholarship, 'saved' => $isBookmarked])
+                        <a href="{{ route('student.bookmarks.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
+                    </div>
+                    <form method="POST" action="{{ route($isBookmarked ? 'student.bookmarks.destroy' : 'student.bookmarks.store', $scholarship->id) }}" class="mt-4">
+                        @csrf
+                        @if($isBookmarked) @method('DELETE') @endif
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border {{ $isBookmarked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }} text-xs font-bold transition">
+                            <span aria-hidden="true">🔖</span>{{ $isBookmarked ? 'Tersimpan · Hapus bookmark' : 'Simpan ke bookmark' }}
+                        </button>
+                        <a href="{{ route('student.bookmarks.index') }}" class="ml-2 text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
+                    </form>
+                @endif
 
                 <div class="flex flex-wrap items-center gap-3 mt-3 text-xs">
                     <span class="px-3 py-1 bg-brand-50 text-brand-700 font-bold rounded-full border border-brand-200">
@@ -465,18 +490,44 @@
 
                 <!-- CTA Button -->
                 <div class="pt-4 border-t border-gray-100 space-y-2">
-                    @if($isRegistrationOpen && $scholarship->source_url)
-                        <a href="{{ $scholarship->source_url }}" target="_blank" rel="noopener noreferrer" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/30 transition">
-                            Daftar Sekarang &rarr;
+                    @if($hasSubmittedApplication)
+                        <div role="status" class="w-full text-center py-3 bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm rounded-xl">
+                            Pendaftaran Sudah Dikirim ✓
+                        </div>
+                        <a href="{{ route('student.applications.receipt', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition">
+                            Unduh Bukti Pendaftaran (PDF)
                         </a>
-                    @elseif($isRegistrationOpen)
-                        <button type="button" onclick="alert('Pendaftaran beasiswa telah dibuka! Silakan lengkapi berkas dan profil Anda.');" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/30 transition">
-                            Ajukan Pendaftaran &rarr;
-                        </button>
-                    @else
+                    @elseif($hasDraftApplication)
+                        <a href="{{ route('student.applications.create', $scholarship) }}" class="w-full block text-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl transition">
+                            Lanjutkan Draf Pendaftaran →
+                        </a>
+                        @if(Route::has('pendaftaran.dokumen.dari-beasiswa'))
+                            <a href="{{ route('pendaftaran.dokumen.dari-beasiswa', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/30 transition">
+                                Lihat Dokumen Pendaftaran &rarr;
+                            </a>
+                        @endif
+                    @elseif($hasDraftApplication)
+                        <a href="{{ route('student.applications.create', $scholarship) }}" class="w-full block text-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl transition">
+                            Lanjutkan Draf Pendaftaran →
+                        </a>
+                    @elseif(!$isRegistrationOpen)
                         <button disabled class="w-full py-3 bg-gray-300 text-gray-500 font-bold text-sm rounded-xl cursor-not-allowed">
                             Pendaftaran Ditutup
                         </button>
+                    @elseif(!auth()->check())
+                        <a href="{{ route('login') }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition">
+                            Login untuk Mendaftar
+                        </a>
+                    @elseif($canApply)
+                        <a href="{{ route('student.applications.create', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/30 transition">
+                            Mulai Pendaftaran &rarr;
+                        </a>
+                    @elseif(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                        <div class="text-center py-3 px-4 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold rounded-xl">
+                            Lengkapi profil dan pastikan IPK serta semester memenuhi syarat sebelum mendaftar.
+                        </div>
+                    @else
+                        <div class="text-center py-3 px-4 bg-gray-100 text-gray-500 text-xs font-semibold rounded-xl">Pendaftaran hanya tersedia untuk mahasiswa.</div>
                     @endif
                     <a href="{{ route('profile.show') }}" class="w-full block text-center py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold text-xs rounded-xl border border-gray-200 transition">
                         Kelola Profil Saya

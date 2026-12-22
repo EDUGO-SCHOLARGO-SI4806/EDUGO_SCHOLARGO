@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Detail Pendaftar - ' . ($application->user?->name ?? 'Pendaftar'))
-@section('breadcrumb', 'Detail Pendaftar')
+@section('breadcrumb', 'Data Pendaftar / Detail')
 
 @section('content')
 @php
@@ -49,6 +49,7 @@
             'validation_note' => $doc->validation_note ?? $doc->verification_note ?? '',
             'verify_url'      => route('admin.documents.verify', $doc->id),
             'preview_url'     => route('admin.documents.preview', $doc->id),
+            'download_url'    => route('applicants.documents.download', [$application->id, $doc->id]),
         ];
     })->values();
 
@@ -78,6 +79,11 @@
             <div>
                 <h1 class="text-2xl font-bold text-gray-900 leading-tight">{{ $displayName }}</h1>
                 <p class="text-sm text-gray-500 mt-0.5">{{ $subtitleText }}</p>
+                <div class="mt-1.5 flex flex-wrap gap-3 text-xs text-gray-600">
+                    <span>NIM: <strong class="text-gray-800">{{ $profile?->nim ?? '-' }}</strong></span>
+                    <span>IPK: <strong class="text-emerald-700">{{ $profile?->ipk ?? '-' }}</strong></span>
+                    <span>Semester: <strong class="text-gray-800">{{ $profile?->semester ?? '-' }}</strong></span>
+                </div>
             </div>
         </div>
 
@@ -195,15 +201,24 @@
                                 </p>
                             </div>
 
-                            <button type="button"
-                                    @click="openPreview()"
-                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition shadow-xs">
-                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                                <span>Lihat Berkas</span>
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button type="button"
+                                        @click="openPreview()"
+                                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition shadow-xs">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <span>Lihat Berkas</span>
+                                </button>
+                                <a :href="activeDoc?.download_url"
+                                   class="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 px-3.5 py-2 text-xs font-semibold text-white transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    <span>Unduh Berkas</span>
+                                </a>
+                            </div>
                         </div>
 
                         <!-- Verification Form -->

@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateStatusRequest;
 use App\Http\Requests\VerifyDocumentRequest;
 use App\Models\ApplicationDocument;
 use App\Models\ScholarshipApplication;
+use App\Notifications\DocumentVerificationFailed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,6 +36,12 @@ class ApplicationVerificationController extends Controller
         $doc->save();
 
         $this->syncApplicationStatus($doc);
+
+        // PBI-38: dokumen tidak valid -> kirim notifikasi tidak lolos pemberkasan ke mahasiswa
+        if (! $isValid) {
+            $doc->application?->user?->notify(new DocumentVerificationFailed($doc));
+        }
+
 
         $statusText = $isValid ? 'Valid' : 'Tidak Valid';
 

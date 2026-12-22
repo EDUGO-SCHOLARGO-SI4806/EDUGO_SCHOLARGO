@@ -33,6 +33,7 @@ class ScholarshipApplication extends Model
         'scholarship_id',
         'user_id',
         'registration_code',
+        'applicant_data',
         'status',
         'motivation',
         'reviewer_note',
@@ -45,6 +46,7 @@ class ScholarshipApplication extends Model
     protected function casts(): array
     {
         return [
+            'applicant_data'    => 'array',
             'submitted_at'      => 'datetime',
             'verified_at'       => 'datetime',
             'status_changed_at' => 'datetime',
@@ -57,6 +59,11 @@ class ScholarshipApplication extends Model
     }
 
     public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }

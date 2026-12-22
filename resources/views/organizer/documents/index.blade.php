@@ -30,7 +30,7 @@
                 <h2 class="mt-1 text-xl font-bold text-gray-900">{{ $profile->institution_name }}</h2>
                 <p class="text-sm text-gray-500">Perwakilan: {{ $profile->representative_name }}</p>
                 @if ($profile->submitted_at)
-                    <p class="text-xs text-gray-400 mt-1">Diajukan pada {{ $profile->submitted_at->format('d/m/Y H:i') }}</p>
+                    <p class="text-xs text-gray-400 mt-1">Diajukan pada {{ $profile->submitted_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>
                 @endif
             </div>
             <span dusk="status-badge" class="inline-flex items-center rounded-full px-4 py-1.5 text-sm font-semibold ring-1 {{ $badgeClass }}">
@@ -48,7 +48,17 @@
             <p class="mt-1">{{ $profile->verification_note ?: 'Tidak ada catatan dari Admin.' }}</p>
             </div>
         @endif
-        
+
+        {{-- PBI-02: tanda terima pengajuan --}}
+        @if ($profile->submitted_at)
+            <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
+                <a dusk="lihat-tanda-terima" href="{{ route('organizer.documents.receipt') }}"
+                   class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100 transition">
+                    Lihat Tanda Terima
+                </a>
+                <span class="text-xs text-gray-500">Bukti bahwa pengajuan verifikasi Anda sudah masuk. Bisa dicetak atau disimpan sebagai PDF.</span>
+            </div>
+        @endif
     </div>
 
     {{-- Daftar dokumen --}}
@@ -75,7 +85,7 @@
                             @if ($document)
                                 <td class="px-6 py-4 text-gray-600">{{ $document->original_name }}</td>
                                 <td class="px-6 py-4 text-gray-600">{{ $document->sizeForHumans() }}</td>
-                                <td class="px-6 py-4 text-gray-600">{{ $document->updated_at->format('d/m/Y H:i') }}</td>
+                                <td class="px-6 py-4 text-gray-600">{{ $document->updated_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</td>
                                 <td class="px-6 py-4">
                                     <a dusk="download-{{ $type->value }}" href="{{ route('organizer.documents.download', $document) }}"
                                        class="font-semibold text-brand-600 hover:text-brand-700">Unduh</a>
