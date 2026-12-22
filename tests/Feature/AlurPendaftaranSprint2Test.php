@@ -245,6 +245,27 @@ class AlurPendaftaranSprint2Test extends TestCase
         $this->get($jadwal)->assertOk()->assertSee('Kembali ke Pendaftaranku');
     }
 
+    public function test_batalkan_langsung_dari_kartu_pendaftaranku(): void
+    {
+        $app = $this->daftar();
+        $pendaftaran = Pendaftaran::firstOrFail();
+        $daftar = route('student.applications.index');
+        $tombol = 'data-action="'.route('pendaftaran.batal', $pendaftaran).'"';
+
+        $this->actingAs($this->budi)->get($daftar)->assertSee($tombol, false);
+
+        // Sudah diverifikasi: tombolnya hilang.
+        $app->update(['status' => 'verified']);
+        $this->get($daftar)->assertDontSee($tombol, false);
+
+        $app->update(['status' => 'submitted']);
+        $this->from($daftar)->followingRedirects()
+            ->patch(route('pendaftaran.batal', $pendaftaran))
+            ->assertSee('Pendaftaran berhasil dibatalkan.')
+            ->assertDontSee($tombol, false);
+        $this->assertSame('dibatalkan', $pendaftaran->fresh()->status);
+    }
+
     private function cekNavbar(string $url): void
     {
         $html = $this->get($url)->assertOk()->getContent();

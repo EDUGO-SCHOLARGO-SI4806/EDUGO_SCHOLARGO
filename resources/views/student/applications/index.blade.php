@@ -47,6 +47,17 @@
         <p class="text-sm text-gray-500 mt-1">Pantau perkembangan dan status pendaftaran beasiswamu di sini.</p>
     </div>
 
+    {{-- PBI 36: pesan hasil pembatalan --}}
+    @if (session('success'))
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ session('error') }}</div>
+    @endif
+    @error('alasan_pembatalan')
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
+    @enderror
+
     @if ($applications->isEmpty())
         <div class="bg-white rounded-2xl border border-dashed border-gray-300 p-12 text-center space-y-3">
             <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
@@ -106,10 +117,19 @@
                             {{ $application->studentStatusLabel() }}
                         </span>
 
-                        <a href="{{ route('student.applications.show', $application) }}"
-                           class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-brand-600 text-white text-xs sm:text-sm font-semibold hover:bg-brand-700 transition">
-                            Lihat Detail
-                        </a>
+                        <div class="flex items-center gap-2">
+                            {{-- PBI 36: hanya untuk yang belum diverifikasi --}}
+                            @if ($batal = $bisaDibatalkan->get($application->scholarship_id))
+                                <button type="button"
+                                        class="js-buka-batal inline-flex items-center justify-center px-4 py-2 rounded-lg border border-rose-200 bg-white text-rose-700 text-xs sm:text-sm font-semibold hover:bg-rose-50 transition"
+                                        data-action="{{ route('pendaftaran.batal', $batal) }}"
+                                        data-nama="{{ $application->scholarship?->name ?? 'Program Beasiswa' }}">Batalkan</button>
+                            @endif
+                            <a href="{{ route('student.applications.show', $application) }}"
+                               class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-brand-600 text-white text-xs sm:text-sm font-semibold hover:bg-brand-700 transition">
+                                Lihat Detail
+                            </a>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -126,6 +146,43 @@
             <a href="{{ route('pendaftaran.index') }}" class="font-semibold text-brand-700 hover:underline">Lihat riwayat</a>
         </p>
     @endif
+
+    {{-- PBI 36: satu pop-up konfirmasi dipakai bersama oleh semua kartu --}}
+    <dialog id="dialog-batal" aria-labelledby="judul-batal"
+            class="m-auto w-[min(460px,calc(100%-32px))] rounded-2xl p-6 text-navy-900 backdrop:bg-navy-900/50">
+        <form method="POST" id="form-batal" action="">
+            @csrf
+            @method('PATCH')
+            <h3 id="judul-batal" class="text-lg font-bold">Batalkan pendaftaran ini?</h3>
+            <p class="text-sm text-gray-500 mt-2">Pendaftaran ke <b id="nama-batal"></b> akan dibatalkan dan tidak diproses lagi oleh penyelenggara. Kamu masih bisa mendaftar ulang selama periode pendaftaran masih dibuka.</p>
+            <label for="alasan_pembatalan" class="block text-sm font-medium mt-4 mb-1.5">Alasan pembatalan (opsional)</label>
+            <textarea id="alasan_pembatalan" name="alasan_pembatalan" maxlength="500" rows="3"
+                      class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                      placeholder="Contoh: Saya sudah diterima di beasiswa lain"></textarea>
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" id="btn-tutup-batal" class="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium hover:bg-gray-50">Kembali</button>
+                <button type="submit" id="btn-konfirmasi-batal" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Batalkan</button>
+            </div>
+        </form>
+    </dialog>
 </main>
+<script>
+    (function () {
+        const dialog = document.getElementById('dialog-batal');
+
+        document.querySelectorAll('.js-buka-batal').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.getElementById('form-batal').action = btn.dataset.action;
+                document.getElementById('nama-batal').textContent = btn.dataset.nama;
+                document.getElementById('alasan_pembatalan').value = '';
+                dialog.showModal();
+            });
+        });
+
+        document.getElementById('btn-tutup-batal').addEventListener('click', function () {
+            dialog.close();
+        });
+    })();
+</script>
 </body>
 </html>

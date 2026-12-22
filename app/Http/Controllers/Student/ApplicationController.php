@@ -37,7 +37,13 @@ class ApplicationController extends Controller
                 ->submittedOnly()->select('scholarship_id'))
             ->count();
 
-        return view('student.applications.index', compact('applications', 'keyword', 'riwayatLain'));
+        // PBI-36: pendaftaran yang belum diverifikasi bisa dibatalkan langsung dari kartunya.
+        $bisaDibatalkan = Pendaftaran::where('user_id', Auth::id())
+            ->antreanVerifikasi()
+            ->get()
+            ->keyBy('beasiswa_id');
+
+        return view('student.applications.index', compact('applications', 'keyword', 'riwayatLain', 'bisaDibatalkan'));
     }
 
     /**
