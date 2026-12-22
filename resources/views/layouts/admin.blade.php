@@ -57,8 +57,9 @@
     @endphp
 
     <!-- Sidebar Mitra / Admin -->
-    <aside class="w-64 bg-navy-900 text-gray-300 flex flex-col justify-between hidden md:flex shrink-0">
-        <div>
+    {{-- Setinggi layar dan menempel, supaya tombol Keluar di bawah selalu terlihat --}}
+    <aside class="w-64 h-screen sticky top-0 bg-navy-900 text-gray-300 flex-col justify-between hidden md:flex shrink-0">
+        <div class="flex-1 min-h-0 overflow-y-auto">
             <!-- Logo Header -->
             <div class="px-6 py-6 border-b border-navy-800 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
@@ -143,21 +144,22 @@
         </div>
 
         <!-- User Profile Footer -->
-        <div class="p-4 border-t border-navy-800 flex items-center justify-between">
+        <div class="p-4 border-t border-navy-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-brand-700 text-white flex items-center justify-center font-bold text-xs uppercase">
                     {{ \Illuminate\Support\Str::of($authUser?->name ?? 'User')->substr(0, 2)->upper() }}
                 </div>
                 <div class="text-xs">
-                    <p class="font-semibold text-white truncate max-w-[120px]">{{ $authUser?->name ?? 'Pengguna' }}</p>
+                    <p class="font-semibold text-white truncate max-w-[100px]">{{ $authUser?->name ?? 'Pengguna' }}</p>
                     <p class="text-gray-400 text-[10px]">{{ $isOrganizer ? 'Penyelenggara Mitra' : ($authUser?->roleLabel() ?? 'Administrator') }}</p>
                 </div>
             </div>
             @auth
             <form action="{{ route('logout') }}" method="POST" class="inline">
                 @csrf
-                <button type="submit" class="text-gray-400 hover:text-rose-400 transition p-1.5 rounded-lg hover:bg-navy-800" title="Keluar / Logout">
+                <button type="submit" class="flex items-center gap-1.5 text-xs font-semibold text-gray-300 hover:text-rose-400 transition p-1.5 rounded-lg hover:bg-navy-800" title="Keluar / Logout">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a2 2 0 01-2-2V7a2 2 0 012-2h4a3 3 0 013 3v1" /></svg>
+                    Keluar
                 </button>
             </form>
             @endauth
@@ -183,6 +185,13 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
                     <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
                 </button>
+                @auth
+                {{-- Sidebar disembunyikan di layar kecil, jadi tombol Keluar ditaruh di sini --}}
+                <form action="{{ route('logout') }}" method="POST" class="md:hidden">
+                    @csrf
+                    <button type="submit" class="text-sm font-semibold text-rose-600 hover:text-rose-700 p-1.5">Keluar</button>
+                </form>
+                @endauth
             </div>
         </header>
 
