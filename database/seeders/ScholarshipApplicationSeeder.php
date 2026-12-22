@@ -51,7 +51,7 @@ class ScholarshipApplicationSeeder extends Seeder
                 'semester'      => 4,
                 'program_studi' => 'Teknik Industri',
                 'kampus'        => 'Telkom University',
-                'status'        => ScholarshipApplication::STATUS_REVISION,
+                'status'        => ScholarshipApplication::STATUS_SUBMITTED,
             ],
             [
                 'name'          => 'Bagas Mahendra',

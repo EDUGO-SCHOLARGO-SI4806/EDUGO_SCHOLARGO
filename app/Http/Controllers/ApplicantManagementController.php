@@ -54,7 +54,6 @@ class ApplicantManagementController extends Controller
             'total'     => (int) $rawCounts->sum(),
             'submitted' => (int) ($rawCounts[ScholarshipApplication::STATUS_SUBMITTED] ?? 0),
             'verified'  => (int) ($rawCounts[ScholarshipApplication::STATUS_VERIFIED] ?? 0),
-            'revision'  => (int) ($rawCounts[ScholarshipApplication::STATUS_REVISION] ?? 0),
             'passed'    => (int) ($rawCounts[ScholarshipApplication::STATUS_PASSED] ?? 0),
             'failed'    => (int) ($rawCounts[ScholarshipApplication::STATUS_FAILED] ?? 0),
         ];
@@ -94,17 +93,24 @@ class ApplicantManagementController extends Controller
     }
 
     /**
-     * Menampilkan detail profil akademik pendaftar dan pratinjau dokumen (PBI-29 / FR-10).
+     * Menampilkan detail profil akademik pendaftar, pratinjau & verifikasi dokumen (PBI-29 / PBI-31 / FR-10).
      */
-    public function show($id)
+    public function show(Request $request, ScholarshipApplication $application)
     {
-        $application = ScholarshipApplication::submittedOnly()
-            ->with(['scholarship', 'user.studentProfile', 'documents.requiredDocument'])
-            ->findOrFail($id);
-
+        abort_if($application->status === ScholarshipApplication::STATUS_DRAFT, 404);
         abort_if((int) $application->scholarship?->user_id !== (int) auth()->id(), 403, 'Anda tidak berhak melihat detail pendaftar beasiswa milik penyelenggara lain.');
 
-        return view('applicants.show', compact('application'));
+        $application->load(['scholarship', 'user.studentProfile', 'documents' => function ($query) {
+            $query->with('requiredDocument')->orderBy('id');
+        }]);
+
+        $requestedDocId = $request->old('document_id') ?? $request->query('doc');
+        $selectedDocument = $requestedDocId
+            ? $application->documents->firstWhere('id', (int) $requestedDocId)
+            : null;
+        $selectedDocument ??= $application->documents->first();
+
+        return view('applicants.show', compact('application', 'selectedDocument'));
     }
 
     /**

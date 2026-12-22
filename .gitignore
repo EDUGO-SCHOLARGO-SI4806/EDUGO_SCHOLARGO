@@ -27,3 +27,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Manual testing & evidence (local only, not tracked in Git)
+/Testing/
+
+# Compiled Blade views
+/storage/framework/views/*.php

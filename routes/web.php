@@ -8,15 +8,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileDocumentController;
+use App\Http\Controllers\Admin\ApplicationVerificationController;
 use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\ApplicantManagementController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\ScholarshipRequirementController;
+use App\Http\Controllers\Student\ApplicationController as StudentApplicationController;
 use App\Http\Controllers\Student\ScholarshipDetailController;
+use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\Student\BookmarkController;
 use App\Http\Controllers\Student\ScholarshipApplicationController;
-use App\Http\Controllers\Student\ScholarshipApplicationController;
-use App\Http\Controllers\Student\BookmarkController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Student\DashboardController;
 
@@ -100,6 +101,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/documents', [ProfileDocumentController::class, 'store'])->name('profile.documents.store');
     Route::get('/profile/documents/{document}/download', [ProfileDocumentController::class, 'download'])->name('profile.documents.download');
     Route::delete('/profile/documents/{document}', [ProfileDocumentController::class, 'destroy'])->name('profile.documents.destroy');
+
+    // Pendaftaranku (Daftar Pendaftaran Saya - Mahasiswa)
+    Route::get('/pendaftaranku', [StudentApplicationController::class, 'index'])->name('student.applications.index');
+    Route::get('/pendaftaranku/{application}', [StudentApplicationController::class, 'show'])->name('student.applications.show');
+    // PBI-37: Notifikasi mahasiswa
+    Route::get('/notifikasi', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::post('/notifikasi/{id}', [\App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');
 });
 // Rute Penyelenggara Beasiswa (Katalog Beasiswa & Persyaratan)
 Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsOrganizer::class])->group(function () {
@@ -129,11 +138,14 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
     Route::put('/requirements/{id}/period', [ScholarshipRequirementController::class, 'updatePeriod'])->name('requirements.period.update');
     Route::patch('/requirements/{id}/period/toggle', [ScholarshipRequirementController::class, 'togglePeriod'])->name('requirements.period.toggle');
 
-    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28, PBI-29)
+    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28, PBI-29, PBI-30, PBI-31, PBI-33)
     Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
-    Route::get('/applicants/{id}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
+    Route::get('/applicants/{application}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
     Route::get('/applicants/{id}/documents/{docId}/preview', [ApplicantManagementController::class, 'previewDocument'])->name('applicants.documents.preview');
     Route::get('/applicants/{id}/documents/{docId}/download', [ApplicantManagementController::class, 'downloadDocument'])->name('applicants.documents.download');
+    Route::patch('/documents/{document}/verify', [ApplicationVerificationController::class, 'verifyDocument'])->name('admin.documents.verify');
+    Route::get('/documents/{document}/preview', [ApplicationVerificationController::class, 'previewDocument'])->name('admin.documents.preview');
+    Route::patch('/applications/{application}/status', [ApplicationVerificationController::class, 'updateStatus'])->name('admin.applications.status');
 });
 
 // Student
@@ -162,7 +174,14 @@ Route::get('/scholarships/{id}/persyaratan', [ScholarshipRequirementController::
 Route::get('/beasiswa', [BeasiswaController::class, 'index'])->name('beasiswa.index');
 Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show'])->name('beasiswa.show');
 
-require __DIR__.'/admin.php';
+// PBI #34 & #35: Pendaftaranku (mahasiswa, wajib login)
+Route::middleware('auth')->group(function () {
+    Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
+    Route::get('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
+    // PBI 36: batalkan pendaftaran (hanya yang belum diverifikasi)
+    Route::patch('/pendaftaran/{pendaftaran}/batal', [PendaftaranController::class, 'batalkan'])->name('pendaftaran.batal');
+});
+
 require __DIR__.'/fr09-dokumen.php';
 // PBI-40: Dashboard ringkasan aktivitas beasiswa (Mahasiswa)
 Route::get('/dashboard', [DashboardController::class, 'index'])
