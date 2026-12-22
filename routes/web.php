@@ -18,8 +18,6 @@ use App\Http\Controllers\Student\ScholarshipDetailController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\Student\BookmarkController;
 use App\Http\Controllers\Student\ScholarshipApplicationController;
-use App\Http\Controllers\Student\ScholarshipApplicationController;
-use App\Http\Controllers\Student\BookmarkController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Student\DashboardController;
 
@@ -107,7 +105,6 @@ Route::middleware('auth')->group(function () {
     // Pendaftaranku (Daftar Pendaftaran Saya - Mahasiswa)
     Route::get('/pendaftaranku', [StudentApplicationController::class, 'index'])->name('student.applications.index');
     Route::get('/pendaftaranku/{application}', [StudentApplicationController::class, 'show'])->name('student.applications.show');
-
     // PBI-37: Notifikasi mahasiswa
     Route::get('/notifikasi', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.readAll');
@@ -141,17 +138,14 @@ Route::prefix('admin')->middleware(['auth', EnsureUserIsOrganizer::class])->grou
     Route::put('/requirements/{id}/period', [ScholarshipRequirementController::class, 'updatePeriod'])->name('requirements.period.update');
     Route::patch('/requirements/{id}/period/toggle', [ScholarshipRequirementController::class, 'togglePeriod'])->name('requirements.period.toggle');
 
-    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28 & PBI-31 & PBI-33)
+    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28, PBI-29, PBI-30, PBI-31, PBI-33)
     Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
     Route::get('/applicants/{application}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
+    Route::get('/applicants/{id}/documents/{docId}/preview', [ApplicantManagementController::class, 'previewDocument'])->name('applicants.documents.preview');
+    Route::get('/applicants/{id}/documents/{docId}/download', [ApplicantManagementController::class, 'downloadDocument'])->name('applicants.documents.download');
     Route::patch('/documents/{document}/verify', [ApplicationVerificationController::class, 'verifyDocument'])->name('admin.documents.verify');
     Route::get('/documents/{document}/preview', [ApplicationVerificationController::class, 'previewDocument'])->name('admin.documents.preview');
     Route::patch('/applications/{application}/status', [ApplicationVerificationController::class, 'updateStatus'])->name('admin.applications.status');
-    // Kelola Data Pendaftar & Dokumen (FR-10 / PBI-28, PBI-29)
-    Route::get('/applicants', [ApplicantManagementController::class, 'index'])->name('applicants.index');
-    Route::get('/applicants/{id}', [ApplicantManagementController::class, 'show'])->name('applicants.show');
-    Route::get('/applicants/{id}/documents/{docId}/preview', [ApplicantManagementController::class, 'previewDocument'])->name('applicants.documents.preview');
-    Route::get('/applicants/{id}/documents/{docId}/download', [ApplicantManagementController::class, 'downloadDocument'])->name('applicants.documents.download');
 });
 
 // Student
@@ -188,8 +182,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pendaftaran/{pendaftaran}/batal', [PendaftaranController::class, 'batalkan'])->name('pendaftaran.batal');
 });
 
-require __DIR__.'/admin.php';
-require __DIR__.'/admin.php';
 require __DIR__.'/fr09-dokumen.php';
 // PBI-40: Dashboard ringkasan aktivitas beasiswa (Mahasiswa)
 Route::get('/dashboard', [DashboardController::class, 'index'])

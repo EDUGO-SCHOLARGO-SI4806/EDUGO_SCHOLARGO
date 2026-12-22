@@ -3,22 +3,6 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class ScholarshipApplication extends Model
-{
-    public const STATUS_DRAFT = 'draft';
-    public const STATUS_SUBMITTED = 'submitted';
-
-    protected $fillable = ['user_id', 'scholarship_id', 'applicant_data', 'status', 'submitted_at'];
-
-    protected function casts(): array
-    {
-        return ['applicant_data' => 'array', 'submitted_at' => 'datetime'];
-    }
-
-    public function student(): BelongsTo
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,21 +16,13 @@ class ScholarshipApplication extends Model
     public const STATUS_DRAFT     = ApplicationStatus::Draft->value;
     public const STATUS_SUBMITTED = ApplicationStatus::Submitted->value;
     public const STATUS_VERIFIED  = ApplicationStatus::Verified->value;
-    public const STATUS_REVISION  = 'revision';
     public const STATUS_PASSED    = ApplicationStatus::Passed->value;
     public const STATUS_FAILED    = ApplicationStatus::Failed->value;
-    public const STATUS_DRAFT     = 'draft';
-    public const STATUS_SUBMITTED = 'submitted';
-    public const STATUS_VERIFIED  = 'verified';
-    public const STATUS_REVISION  = 'revision';
-    public const STATUS_PASSED    = 'passed';
-    public const STATUS_FAILED    = 'failed';
 
     public const STATUS_LABELS = [
         self::STATUS_DRAFT     => 'Draft',
         self::STATUS_SUBMITTED => 'Menunggu Verifikasi',
         self::STATUS_VERIFIED  => 'Diverifikasi',
-        self::STATUS_REVISION  => 'Perlu Revisi',
         self::STATUS_PASSED    => 'Lolos',
         self::STATUS_FAILED    => 'Tidak Lolos',
     ];
@@ -57,6 +33,7 @@ class ScholarshipApplication extends Model
         'scholarship_id',
         'user_id',
         'registration_code',
+        'applicant_data',
         'status',
         'motivation',
         'reviewer_note',
@@ -64,18 +41,15 @@ class ScholarshipApplication extends Model
         'submitted_at',
         'verified_at',
         'status_changed_at',
-        'submitted_at',
-        'verified_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'applicant_data'    => 'array',
             'submitted_at'      => 'datetime',
             'verified_at'       => 'datetime',
             'status_changed_at' => 'datetime',
-            'submitted_at' => 'datetime',
-            'verified_at'  => 'datetime',
         ];
     }
 
@@ -89,9 +63,11 @@ class ScholarshipApplication extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function scholarship(): BelongsTo
+    public function student(): BelongsTo
     {
-        return $this->belongsTo(Scholarship::class);
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(ApplicationDocument::class, 'scholarship_application_id');
@@ -158,10 +134,6 @@ class ScholarshipApplication extends Model
             return (string) $this->status;
         }
 
-        if ($docs->contains(fn (ApplicationDocument $d): bool => $d->is_valid === false || $d->verification_status === ApplicationDocument::VERIFICATION_INVALID)) {
-            return self::STATUS_REVISION;
-        }
-
         if ($docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID)) {
             return self::STATUS_VERIFIED;
         }
@@ -173,52 +145,22 @@ class ScholarshipApplication extends Model
     {
         $synced = $this->syncedStatus();
         $enum = ApplicationStatus::tryFrom($synced);
-        if ($enum !== null) {
-            return $enum->label();
-        }
 
-        return match ($synced) {
-            self::STATUS_REVISION => 'Perlu Revisi',
-            default               => ApplicationStatus::Draft->label(),
-        };
+        return $enum?->label() ?? ApplicationStatus::Draft->label();
     }
 
     public function studentStatusBadgeStyle(): string
     {
         $synced = $this->syncedStatus();
         $enum = ApplicationStatus::tryFrom($synced);
-        if ($enum !== null) {
-            return $enum->studentBadgeClass();
-        }
 
-        return match ($synced) {
-            self::STATUS_REVISION => 'bg-rose-50 text-rose-700 border-rose-200',
-            default               => ApplicationStatus::Draft->studentBadgeClass(),
-        };
+        return $enum?->studentBadgeClass() ?? ApplicationStatus::Draft->studentBadgeClass();
     }
 
     public function statusBadgeClass(): string
     {
         $enum = ApplicationStatus::tryFrom((string) $this->status);
-        if ($enum !== null) {
-            return $enum->badgeClass();
-        }
 
-        return match ($this->status) {
-            self::STATUS_REVISION => 'bg-amber-50 text-amber-700 border-amber-200',
-            default               => ApplicationStatus::Draft->badgeClass(),
-        return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
-    }
-
-    public function statusBadgeClass(): string
-    {
-        return match ($this->status) {
-            self::STATUS_SUBMITTED => 'bg-blue-50 text-blue-700 border-blue-200',
-            self::STATUS_VERIFIED  => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-            self::STATUS_REVISION  => 'bg-amber-50 text-amber-700 border-amber-200',
-            self::STATUS_PASSED    => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            self::STATUS_FAILED    => 'bg-rose-50 text-rose-700 border-rose-200',
-            default                => 'bg-gray-100 text-gray-600 border-gray-200',
-        };
+        return $enum?->badgeClass() ?? ApplicationStatus::Draft->badgeClass();
     }
 }

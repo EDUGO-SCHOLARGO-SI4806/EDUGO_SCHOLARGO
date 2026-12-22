@@ -14,6 +14,7 @@ return new class extends Migration
     {
         if (!Schema::hasTable('scholarship_applications')) {
             Schema::create('scholarship_applications', function (Blueprint $table) {
+                $table->engine = 'InnoDB';
                 $table->id();
                 $table->foreignId('scholarship_id')->constrained('scholarships')->cascadeOnDelete();
                 $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
@@ -39,14 +40,10 @@ return new class extends Migration
 
         if (!Schema::hasTable('application_documents')) {
             Schema::create('application_documents', function (Blueprint $table) {
+                $table->engine = 'InnoDB';
                 $table->id();
-                $table->foreignId('scholarship_application_id')
-                    ->constrained('scholarship_applications')
-                    ->cascadeOnDelete();
-                $table->foreignId('required_document_id')
-                    ->nullable()
-                    ->constrained('required_documents')
-                    ->nullOnDelete();
+                $table->unsignedBigInteger('scholarship_application_id');
+                $table->unsignedBigInteger('required_document_id')->nullable();
                 $table->string('document_name', 150);
                 $table->string('file_path');
                 $table->string('original_name')->nullable();
@@ -55,6 +52,15 @@ return new class extends Migration
                 $table->enum('verification_status', ['pending', 'valid', 'invalid'])->default('pending');
                 $table->text('verification_note')->nullable();
                 $table->timestamps();
+
+                $table->foreign('scholarship_application_id')
+                    ->references('id')
+                    ->on('scholarship_applications')
+                    ->cascadeOnDelete();
+                $table->foreign('required_document_id')
+                    ->references('id')
+                    ->on('required_documents')
+                    ->nullOnDelete();
 
                 $table->index(['scholarship_application_id', 'verification_status'], 'app_docs_app_status_idx');
             });

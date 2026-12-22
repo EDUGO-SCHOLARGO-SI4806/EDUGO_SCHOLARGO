@@ -41,7 +41,7 @@
     </div>
 
     <!-- Ringkasan Status Pendaftar -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Total Pendaftar</p>
             <p class="text-2xl font-extrabold text-gray-900 mt-1">{{ $statusCounts['total'] }}</p>
@@ -53,10 +53,6 @@
         <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">Diverifikasi</p>
             <p class="text-2xl font-extrabold text-indigo-700 mt-1">{{ $statusCounts['verified'] }}</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-500">Perlu Revisi</p>
-            <p class="text-2xl font-extrabold text-amber-700 mt-1">{{ $statusCounts['revision'] }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Lolos</p>
@@ -120,11 +116,15 @@
                         @php
                             $profile = $application->user?->studentProfile;
                             $docTotal = $application->documents->count();
-                            $docValid = $application->documents->where('verification_status', 'valid')->count();
+                            $docValid = $application->documents->filter(function ($doc) {
+                                return $doc->is_valid === true || $doc->verification_status === 'valid';
+                            })->count();
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-4 px-6">
-                                <p class="font-semibold text-gray-900">{{ $application->user?->name ?? '-' }}</p>
+                                <a href="{{ route('applicants.show', $application) }}" class="font-semibold text-gray-900 hover:text-brand-700 transition">
+                                    {{ $application->user?->name ?? '-' }}
+                                </a>
                                 <p class="text-xs text-gray-400 mt-0.5">
                                     {{ $profile?->nim ?? 'NIM belum diisi' }} • {{ $profile?->program_studi ?? '-' }}
                                 </p>
@@ -152,10 +152,13 @@
                                     {{ $application->statusLabel() }}
                                 </span>
                             </td>
-                            <td class="py-4 px-6 text-right">
-                                <a href="{{ route('applicants.show', $application->id) }}"
-                                   class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition">
-                                    Lihat Detail
+                            <td class="py-4 px-6 text-right whitespace-nowrap">
+                                <a href="{{ route('applicants.show', $application) }}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 text-xs font-semibold hover:bg-brand-600 hover:text-white transition">
+                                    <span>Periksa Berkas</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
                                 </a>
                             </td>
                         </tr>

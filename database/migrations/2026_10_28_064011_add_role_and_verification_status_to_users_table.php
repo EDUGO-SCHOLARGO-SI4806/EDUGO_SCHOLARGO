@@ -16,8 +16,15 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['role', 'verification_status']);
-        });
+        $columns = array_values(array_filter(
+            ['role', 'verification_status'],
+            fn (string $column) => Schema::hasColumn('users', $column)
+        ));
+
+        if ($columns !== []) {
+            Schema::table('users', function (Blueprint $table) use ($columns) {
+                $table->dropColumn($columns);
+            });
+        }
     }
 };
