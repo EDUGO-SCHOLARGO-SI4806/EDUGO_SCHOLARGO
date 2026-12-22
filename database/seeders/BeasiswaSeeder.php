@@ -53,5 +53,8 @@ class BeasiswaSeeder extends Seeder
             );
         }
         Beasiswa::factory()->count(4)->published()->withDates()->create();
+
+        // Satu penyelenggara memegang satu beasiswa contoh.
+        $this->call(PemilikBeasiswaSeeder::class);
     }
 }
