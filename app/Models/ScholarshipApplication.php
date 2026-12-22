@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ApplicationStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -28,6 +29,12 @@ class ScholarshipApplication extends Model
 {
     use HasFactory;
 
+    public const STATUS_DRAFT     = ApplicationStatus::Draft->value;
+    public const STATUS_SUBMITTED = ApplicationStatus::Submitted->value;
+    public const STATUS_VERIFIED  = ApplicationStatus::Verified->value;
+    public const STATUS_REVISION  = 'revision';
+    public const STATUS_PASSED    = ApplicationStatus::Passed->value;
+    public const STATUS_FAILED    = ApplicationStatus::Failed->value;
     public const STATUS_DRAFT     = 'draft';
     public const STATUS_SUBMITTED = 'submitted';
     public const STATUS_VERIFIED  = 'verified';
@@ -53,6 +60,10 @@ class ScholarshipApplication extends Model
         'status',
         'motivation',
         'reviewer_note',
+        'status_note',
+        'submitted_at',
+        'verified_at',
+        'status_changed_at',
         'submitted_at',
         'verified_at',
     ];
@@ -60,6 +71,9 @@ class ScholarshipApplication extends Model
     protected function casts(): array
     {
         return [
+            'submitted_at'      => 'datetime',
+            'verified_at'       => 'datetime',
+            'status_changed_at' => 'datetime',
             'submitted_at' => 'datetime',
             'verified_at'  => 'datetime',
         ];
@@ -93,6 +107,106 @@ class ScholarshipApplication extends Model
 
     public function statusLabel(): string
     {
+        $enum = ApplicationStatus::tryFrom((string) $this->status);
+        if ($enum !== null) {
+            return $enum->label();
+        }
+
+        return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    /**
+     * Memeriksa apakah seluruh dokumen pendaftaran sudah berstatus valid (is_valid = 1).
+     */
+    public function allDocumentsValid(): bool
+    {
+        $docs = $this->relationLoaded('documents') ? $this->documents : $this->documents()->get();
+
+        return $docs->isNotEmpty()
+            && $docs->every(fn (ApplicationDocument $doc): bool => $doc->is_valid === true);
+    }
+
+    /**
+     * Memetakan status database ke enum kanonik untuk aturan transisi seleksi.
+     */
+    public function resolveApplicationStatus(): ApplicationStatus
+    {
+        return ApplicationStatus::fromDatabase($this->status);
+    }
+
+    /**
+     * Daftar opsi transisi status seleksi yang valid dari status saat ini.
+     *
+     * @return list<ApplicationStatus>
+     */
+    public function allowedNextStatuses(): array
+    {
+        return $this->resolveApplicationStatus()->allowedTransitions($this->allDocumentsValid());
+    }
+
+    /**
+     * Status pendaftaran tersinkron dengan hasil verifikasi dokumen PBI-31.
+     */
+    public function syncedStatus(): string
+    {
+        if (in_array($this->status, [self::STATUS_DRAFT, self::STATUS_PASSED, self::STATUS_FAILED], true)) {
+            return (string) $this->status;
+        }
+
+        $docs = $this->relationLoaded('documents') ? $this->documents : $this->documents()->get();
+        if ($docs->isEmpty()) {
+            return (string) $this->status;
+        }
+
+        if ($docs->contains(fn (ApplicationDocument $d): bool => $d->is_valid === false || $d->verification_status === ApplicationDocument::VERIFICATION_INVALID)) {
+            return self::STATUS_REVISION;
+        }
+
+        if ($docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID)) {
+            return self::STATUS_VERIFIED;
+        }
+
+        return self::STATUS_SUBMITTED;
+    }
+
+    public function studentStatusLabel(): string
+    {
+        $synced = $this->syncedStatus();
+        $enum = ApplicationStatus::tryFrom($synced);
+        if ($enum !== null) {
+            return $enum->label();
+        }
+
+        return match ($synced) {
+            self::STATUS_REVISION => 'Perlu Revisi',
+            default               => ApplicationStatus::Draft->label(),
+        };
+    }
+
+    public function studentStatusBadgeStyle(): string
+    {
+        $synced = $this->syncedStatus();
+        $enum = ApplicationStatus::tryFrom($synced);
+        if ($enum !== null) {
+            return $enum->studentBadgeClass();
+        }
+
+        return match ($synced) {
+            self::STATUS_REVISION => 'bg-rose-50 text-rose-700 border-rose-200',
+            default               => ApplicationStatus::Draft->studentBadgeClass(),
+        };
+    }
+
+    public function statusBadgeClass(): string
+    {
+        $enum = ApplicationStatus::tryFrom((string) $this->status);
+        if ($enum !== null) {
+            return $enum->badgeClass();
+        }
+
+        return match ($this->status) {
+            self::STATUS_REVISION => 'bg-amber-50 text-amber-700 border-amber-200',
+            default               => ApplicationStatus::Draft->badgeClass(),
         return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
     }
 
