@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Scholarship extends Model
 {
@@ -65,6 +66,9 @@ class Scholarship extends Model
         return $this->hasOne(RegistrationPeriod::class, 'scholarship_id');
     }
 
+    public function applications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class);
     /**
      * Relasi daftar pendaftar beasiswa (PBI-28 / FR-10)
      */
