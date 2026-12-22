@@ -31,11 +31,17 @@ class ApplicationController extends Controller
             ->latest('id')
             ->get();
 
-        // Pendaftaran yang tidak ada di daftar ini, misalnya yang sudah dibatalkan (PBI-36).
-        $riwayatLain = Pendaftaran::where('user_id', Auth::id())
+        // Riwayat: pendaftaran yang sudah tidak ada di daftar di atas, misalnya yang dibatalkan (PBI-36).
+        $riwayat = Pendaftaran::with('beasiswa')
+            ->where('user_id', Auth::id())
             ->whereNotIn('beasiswa_id', ScholarshipApplication::where('user_id', Auth::id())
                 ->submittedOnly()->select('scholarship_id'))
-            ->count();
+            ->when($keyword !== '', fn ($query) => $query->whereHas('beasiswa', fn ($beasiswa) => $beasiswa
+                ->where(fn ($cari) => $cari->where('nama', 'like', "%{$keyword}%")
+                    ->orWhere('penyelenggara', 'like', "%{$keyword}%"))))
+            ->latest('tanggal_pengajuan')
+            ->latest('id')
+            ->get();
 
         // PBI-36: pendaftaran yang belum diverifikasi bisa dibatalkan langsung dari kartunya.
         $bisaDibatalkan = Pendaftaran::where('user_id', Auth::id())
@@ -43,7 +49,7 @@ class ApplicationController extends Controller
             ->get()
             ->keyBy('beasiswa_id');
 
-        return view('student.applications.index', compact('applications', 'keyword', 'riwayatLain', 'bisaDibatalkan'));
+        return view('student.applications.index', compact('applications', 'keyword', 'riwayat', 'bisaDibatalkan'));
     }
 
     /**

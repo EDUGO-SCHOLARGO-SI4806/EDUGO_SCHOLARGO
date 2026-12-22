@@ -1,15 +1,16 @@
 {{--
-    Pop-up beranimasi "... berhasil dihapus". Muncul kalau controller mengirim
-    ->with('dihapus', 'nama yang dihapus'), lalu menutup sendiri. Klik untuk menutup lebih cepat.
+    Pop-up beranimasi "... berhasil dihapus" atau "... berhasil dibatalkan". Muncul kalau controller
+    mengirim ->with('dihapus', 'nama') atau ->with('dibatalkan', 'nama'), lalu menutup sendiri.
+    Klik untuk menutup lebih cepat.
 --}}
-@if (session('dihapus'))
+@if (session('dihapus') || session('dibatalkan'))
     <div class="popup-dihapus" id="popup-dihapus" role="status">
         <div class="popup-kartu">
             <svg viewBox="0 0 64 64" aria-hidden="true">
                 <circle class="popup-lingkaran" cx="32" cy="32" r="28" pathLength="100" />
                 <path class="popup-centang" d="M20 33l8.5 8.5L45 25" pathLength="100" />
             </svg>
-            <p><strong>{{ session('dihapus') }}</strong> berhasil dihapus</p>
+            <p><strong>{{ session('dibatalkan') ?? session('dihapus') }}</strong> berhasil {{ session('dibatalkan') ? 'dibatalkan' : 'dihapus' }}</p>
         </div>
     </div>
     <style>

@@ -88,6 +88,6 @@ class PendaftaranController extends Controller
         // balik ke halaman asal (kartu di Pendaftaranku atau halaman detail)
         return back()
             ->with('success', 'Pendaftaran berhasil dibatalkan.')
-            ->with('dihapus', 'Pendaftaran '.$pendaftaran->beasiswa->nama);
+            ->with('dibatalkan', 'Pendaftaran '.$pendaftaran->beasiswa->nama);
     }
 }

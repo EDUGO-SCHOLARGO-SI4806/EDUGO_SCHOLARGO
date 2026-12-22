@@ -48,7 +48,7 @@
     </div>
 
     {{-- PBI 36: pesan hasil pembatalan --}}
-    @if (session('success') && ! session('dihapus'))
+    @if (session('success') && ! session('dibatalkan'))
         <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
     @endif
     @if (session('error'))
@@ -58,7 +58,35 @@
         <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
     @enderror
 
-    @if ($applications->isEmpty())
+    @php
+        // Pendaftaran aktif dan riwayat (dibatalkan) memakai bentuk kartu yang sama.
+        $tanggal = fn ($nilai) => $nilai ? $nilai->copy()->locale('id')->translatedFormat('d F Y') : '-';
+        $kartu = $applications->toBase()->map(fn ($a) => [
+            'nama' => $a->scholarship?->name ?? 'Program Beasiswa',
+            'penyelenggara' => $a->scholarship?->organizer ?? '-',
+            'tanggal' => $tanggal($a->submitted_at ?? $a->created_at),
+            'status' => $a->studentStatusLabel(),
+            'gaya' => $a->studentStatusBadgeStyle(),
+            'batal' => $bisaDibatalkan->get($a->scholarship_id),
+            'detail' => route('student.applications.show', $a),
+        ])->concat($riwayat->toBase()->map(fn ($p) => [
+            'nama' => $p->beasiswa?->nama ?? 'Program Beasiswa',
+            'penyelenggara' => $p->beasiswa?->penyelenggara ?? '-',
+            'tanggal' => $tanggal($p->tanggal_pengajuan),
+            'status' => $p->status_label,
+            'gaya' => match ($p->status) {
+                'menunggu_verifikasi' => 'bg-amber-50 text-amber-700 border-amber-200',
+                'dalam_seleksi' => 'bg-blue-50 text-blue-700 border-blue-200',
+                'lolos' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'dibatalkan', 'tidak_lolos' => 'bg-rose-50 text-rose-700 border-rose-200',
+                default => 'bg-gray-50 text-gray-600 border-gray-200',
+            },
+            'batal' => $bisaDibatalkan->get($p->beasiswa_id),
+            'detail' => route('pendaftaran.show', $p),
+        ]));
+    @endphp
+
+    @if ($kartu->isEmpty())
         <div class="bg-white rounded-2xl border border-dashed border-gray-300 p-12 text-center space-y-3">
             <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -81,13 +109,7 @@
     @else
         <!-- Grid Kartu 2 Kolom -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            @foreach ($applications as $application)
-                @php
-                    $submittedDate = $application->submitted_at ?? $application->created_at;
-                    $formattedDate = $submittedDate
-                        ? $submittedDate->copy()->locale('id')->translatedFormat('d F Y')
-                        : '-';
-                @endphp
+            @foreach ($kartu as $k)
                 <div class="bg-white rounded-2xl border border-gray-200/90 shadow-xs p-5 flex flex-col justify-between gap-4 hover:border-brand-300 transition">
                     <div class="flex items-start gap-3.5">
                         <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
@@ -97,10 +119,10 @@
                         </div>
                         <div class="min-w-0">
                             <h2 class="text-base font-bold text-navy-900 leading-snug truncate">
-                                {{ $application->scholarship?->name ?? 'Program Beasiswa' }}
+                                {{ $k['nama'] }}
                             </h2>
                             <p class="text-xs text-gray-500 mt-0.5 truncate">
-                                {{ $application->scholarship?->organizer ?? '-' }}
+                                {{ $k['penyelenggara'] }}
                             </p>
                         </div>
                     </div>
@@ -110,22 +132,22 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <p class="text-[11px] text-gray-400">Tanggal pengajuan</p>
-                            <p class="text-xs sm:text-sm font-bold text-navy-900 mt-0.5">{{ $formattedDate }}</p>
+                            <p class="text-xs sm:text-sm font-bold text-navy-900 mt-0.5">{{ $k['tanggal'] }}</p>
                         </div>
 
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border {{ $application->studentStatusBadgeStyle() }}">
-                            {{ $application->studentStatusLabel() }}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border {{ $k['gaya'] }}">
+                            {{ $k['status'] }}
                         </span>
 
                         <div class="flex items-center gap-2">
                             {{-- PBI 36: hanya untuk yang belum diverifikasi --}}
-                            @if ($batal = $bisaDibatalkan->get($application->scholarship_id))
+                            @if ($k['batal'])
                                 <button type="button"
                                         class="js-buka-batal inline-flex items-center justify-center px-4 py-2 rounded-lg border border-rose-200 bg-white text-rose-700 text-xs sm:text-sm font-semibold hover:bg-rose-50 transition"
-                                        data-action="{{ route('pendaftaran.batal', $batal) }}"
-                                        data-nama="{{ $application->scholarship?->name ?? 'Program Beasiswa' }}">Batalkan</button>
+                                        data-action="{{ route('pendaftaran.batal', $k['batal']) }}"
+                                        data-nama="{{ $k['nama'] }}">Batalkan</button>
                             @endif
-                            <a href="{{ route('student.applications.show', $application) }}"
+                            <a href="{{ $k['detail'] }}"
                                class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-brand-600 text-white text-xs sm:text-sm font-semibold hover:bg-brand-700 transition">
                                 Lihat Detail
                             </a>
@@ -136,14 +158,7 @@
         </div>
 
         <p class="text-xs text-gray-500 pt-1">
-            Menampilkan {{ $applications->count() }} pendaftaran
-        </p>
-    @endif
-
-    @if ($riwayatLain > 0)
-        <p class="text-sm text-gray-500">
-            Ada {{ $riwayatLain }} pendaftaran lain, termasuk yang sudah dibatalkan.
-            <a href="{{ route('pendaftaran.index') }}" class="font-semibold text-brand-700 hover:underline">Lihat riwayat</a>
+            Menampilkan {{ $kartu->count() }} pendaftaran
         </p>
     @endif
 

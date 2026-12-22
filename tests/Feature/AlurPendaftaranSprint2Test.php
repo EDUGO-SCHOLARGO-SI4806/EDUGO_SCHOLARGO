@@ -235,14 +235,20 @@ class AlurPendaftaranSprint2Test extends TestCase
         $jadwal = route('pendaftaran.show', [$pendaftaran, 'tab' => 'jadwal']);
 
         $this->actingAs($this->budi);
-        $this->get(route('student.applications.index'))->assertDontSee('Lihat riwayat');
         $this->get(route('student.applications.show', $app))->assertSee($jadwal, false);
         $this->get($jadwal)->assertOk()->assertSee(route('student.applications.show', $app), false);
 
-        // Setelah dibatalkan tidak ada di daftar utama, tetapi tetap bisa dibuka lewat riwayat.
+        // Setelah dibatalkan tetap tampil di Pendaftaranku dengan status Dibatalkan, tanpa tombol Batalkan.
         $this->patch(route('pendaftaran.batal', $pendaftaran))->assertSessionHas('success');
-        $this->get(route('student.applications.index'))->assertSee('Lihat riwayat')->assertSee(route('pendaftaran.index'), false);
-        $this->get($jadwal)->assertOk()->assertSee('Kembali ke Pendaftaranku');
+        $detail = route('pendaftaran.show', $pendaftaran);
+        $this->get(route('student.applications.index'))->assertSeeInOrder([$pendaftaran->beasiswa->nama, 'Dibatalkan', $detail])
+            ->assertDontSee('data-action=', false)->assertSee('Menampilkan 1 pendaftaran');
+        $this->get(route('student.applications.index', ['q' => 'tidak-ada-yang-cocok']))->assertDontSee($detail);
+        $this->get($jadwal)->assertOk()->assertSee('Kembali ke Pendaftaranku')->assertSee(route('student.applications.index'), false);
+
+        // Mendaftar ulang: hanya tampil sekali, sebagai pendaftaran aktif.
+        $app->fresh()->update(['status' => 'submitted', 'submitted_at' => now()]);
+        $this->get(route('student.applications.index'))->assertSee('Menampilkan 1 pendaftaran')->assertDontSee($detail.'"', false);
     }
 
     public function test_batalkan_langsung_dari_kartu_pendaftaranku(): void
@@ -262,7 +268,7 @@ class AlurPendaftaranSprint2Test extends TestCase
         $this->from($daftar)->followingRedirects()
             ->patch(route('pendaftaran.batal', $pendaftaran))
             ->assertSee('id="popup-dihapus"', false)
-            ->assertSee('<strong>Pendaftaran '.e($pendaftaran->beasiswa->nama).'</strong> berhasil dihapus', false)
+            ->assertSee('<strong>Pendaftaran '.e($pendaftaran->beasiswa->nama).'</strong> berhasil dibatalkan', false)
             ->assertDontSee($tombol, false);
         // Hanya muncul sekali.
         $this->get($daftar)->assertDontSee('id="popup-dihapus"', false);
