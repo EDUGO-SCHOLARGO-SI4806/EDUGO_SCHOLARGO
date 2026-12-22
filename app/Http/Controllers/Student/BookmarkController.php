@@ -45,7 +45,7 @@ class BookmarkController extends Controller
             return response()->json(['saved' => false]);
         }
 
-        return back()->with('status', $beasiswa->nama . ' berhasil dihapus');
+        return back()->with('dihapus', $beasiswa->nama);
     }
 
     private function student(Request $request): User

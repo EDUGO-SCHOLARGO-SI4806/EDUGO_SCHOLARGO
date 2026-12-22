@@ -56,6 +56,7 @@
 </head>
 <body>
 @include('partials.student-header')
+@include('partials.popup-dihapus')
 
 <main class="wrap">
     <h1>Daftar Pendaftaran Saya</h1>

@@ -261,8 +261,11 @@ class AlurPendaftaranSprint2Test extends TestCase
         $app->update(['status' => 'submitted']);
         $this->from($daftar)->followingRedirects()
             ->patch(route('pendaftaran.batal', $pendaftaran))
-            ->assertSee('Pendaftaran berhasil dibatalkan.')
+            ->assertSee('id="popup-dihapus"', false)
+            ->assertSee('<strong>Pendaftaran '.e($pendaftaran->beasiswa->nama).'</strong> berhasil dihapus', false)
             ->assertDontSee($tombol, false);
+        // Hanya muncul sekali.
+        $this->get($daftar)->assertDontSee('id="popup-dihapus"', false);
         $this->assertSame('dibatalkan', $pendaftaran->fresh()->status);
     }
 
@@ -289,6 +292,18 @@ class AlurPendaftaranSprint2Test extends TestCase
         // Dari formulir, alasan yang sengaja dikosongkan tetap ikut tersimpan kosong.
         $this->post($simpan, ['motivation' => '']);
         $this->assertNull($isian());
+    }
+
+    public function test_hapus_tersimpan_menampilkan_popup(): void
+    {
+        $beasiswa = \App\Models\Beasiswa::findOrFail($this->beasiswa->id);
+        $this->budi->favoriteBeasiswas()->attach($beasiswa->id);
+
+        $this->actingAs($this->budi)->from(route('student.bookmarks.index'))->followingRedirects()
+            ->delete(route('student.bookmarks.destroy', $beasiswa))
+            ->assertOk()
+            ->assertSee('<strong>'.e($beasiswa->nama).'</strong> berhasil dihapus', false);
+        $this->assertSame(0, $this->budi->favoriteBeasiswas()->count());
     }
 
     private function cekNavbar(string $url): void

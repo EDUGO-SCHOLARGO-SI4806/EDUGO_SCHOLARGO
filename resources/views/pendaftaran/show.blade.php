@@ -108,6 +108,7 @@
 @endphp
 
 @include('partials.student-header')
+@include('partials.popup-dihapus')
 
 <main class="wrap">
     <a href="{{ $application ? route('student.applications.show', $application) : route('pendaftaran.index') }}" class="back">

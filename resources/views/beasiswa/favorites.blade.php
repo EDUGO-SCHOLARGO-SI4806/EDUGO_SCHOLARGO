@@ -39,6 +39,7 @@
 </head>
 <body>
 @include('partials.student-header')
+@include('partials.popup-dihapus')
 <main>
     <h1>Beasiswa Tersimpan</h1>
     <p class="sub">Kumpulan beasiswa yang kamu bookmark untuk dilihat kembali.</p>

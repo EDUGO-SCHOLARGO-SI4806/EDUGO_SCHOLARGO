@@ -86,6 +86,8 @@ class PendaftaranController extends Controller
         $sinkron->batalkan($pendaftaran, $data['alasan_pembatalan'] ?? null);
 
         // balik ke halaman asal (kartu di Pendaftaranku atau halaman detail)
-        return back()->with('success', 'Pendaftaran berhasil dibatalkan.');
+        return back()
+            ->with('success', 'Pendaftaran berhasil dibatalkan.')
+            ->with('dihapus', 'Pendaftaran '.$pendaftaran->beasiswa->nama);
     }
 }

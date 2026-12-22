@@ -48,7 +48,7 @@
     </div>
 
     {{-- PBI 36: pesan hasil pembatalan --}}
-    @if (session('success'))
+    @if (session('success') && ! session('dihapus'))
         <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
     @endif
     @if (session('error'))
@@ -166,6 +166,7 @@
         </form>
     </dialog>
 </main>
+@include('partials.popup-dihapus')
 <script>
     (function () {
         const dialog = document.getElementById('dialog-batal');
