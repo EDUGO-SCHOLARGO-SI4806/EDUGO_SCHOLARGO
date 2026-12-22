@@ -110,9 +110,9 @@
 @include('partials.student-header')
 
 <main class="wrap">
-    <a href="{{ route('pendaftaran.index') }}" class="back">
+    <a href="{{ $application ? route('student.applications.show', $application) : route('pendaftaran.index') }}" class="back">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        Kembali ke Pendaftaranku
+        {{ $application ? 'Kembali ke Detail Pendaftaran' : 'Kembali ke Pendaftaranku' }}
     </a>
 
     {{-- PBI 36: pesan hasil pembatalan --}}

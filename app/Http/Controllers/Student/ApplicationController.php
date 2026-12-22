@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pendaftaran;
 use App\Models\ScholarshipApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +31,13 @@ class ApplicationController extends Controller
             ->latest('id')
             ->get();
 
-        return view('student.applications.index', compact('applications', 'keyword'));
+        // Pendaftaran yang tidak ada di daftar ini, misalnya yang sudah dibatalkan (PBI-36).
+        $riwayatLain = Pendaftaran::where('user_id', Auth::id())
+            ->whereNotIn('beasiswa_id', ScholarshipApplication::where('user_id', Auth::id())
+                ->submittedOnly()->select('scholarship_id'))
+            ->count();
+
+        return view('student.applications.index', compact('applications', 'keyword', 'riwayatLain'));
     }
 
     /**
@@ -45,6 +52,11 @@ class ApplicationController extends Controller
             'documents' => fn ($query) => $query->orderBy('id'),
         ]);
 
-        return view('student.applications.show', compact('application'));
+        // Lanjutan detail: jadwal, progres seleksi, dan pembatalan (PBI-35, PBI-36).
+        $pendaftaran = Pendaftaran::where('user_id', $application->user_id)
+            ->where('beasiswa_id', $application->scholarship_id)
+            ->first();
+
+        return view('student.applications.show', compact('application', 'pendaftaran'));
     }
 }

@@ -118,6 +118,22 @@
         @endif
     </div>
 
+    @if ($pendaftaran)
+        <!-- Lanjutan detail: jadwal & progres seleksi (PBI-35), pembatalan (PBI-36) -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-base font-bold text-navy-900">Jadwal &amp; Progres Seleksi</h2>
+                <p class="text-xs text-gray-500 mt-0.5">
+                    Lihat jadwal tiap tahapan beserta hasil seleksimu{{ $pendaftaran->bisaDibatalkan() ? ', atau batalkan pendaftaran ini' : '' }}.
+                </p>
+            </div>
+            <a href="{{ route('pendaftaran.show', [$pendaftaran, 'tab' => 'jadwal']) }}"
+               class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition shrink-0">
+                Lihat Jadwal Seleksi
+            </a>
+        </div>
+    @endif
+
     <!-- Daftar Dokumen & Hasil Verifikasi PBI-31 -->
     <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">

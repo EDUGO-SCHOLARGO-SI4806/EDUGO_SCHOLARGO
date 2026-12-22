@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pendaftaran;
+use App\Models\ScholarshipApplication;
 use App\Models\User;
 use App\Services\SinkronPendaftaran;
 use Illuminate\Http\Request;
@@ -51,7 +52,13 @@ class PendaftaranController extends Controller
 
         $pendaftaran->load(['beasiswa.tahapanSeleksi', 'hasilTahapan']);
 
-        return view('pendaftaran.show', compact('pendaftaran', 'tabs', 'tab'));
+        // Halaman ini lanjutan dari detail di Pendaftaranku, jadi tombol kembali mengarah ke sana.
+        $application = ScholarshipApplication::where('user_id', $user->id)
+            ->where('scholarship_id', $pendaftaran->beasiswa_id)
+            ->submittedOnly()
+            ->first();
+
+        return view('pendaftaran.show', compact('pendaftaran', 'tabs', 'tab', 'application'));
     }
 
     // PBI 36: mahasiswa membatalkan pendaftaran yang belum diverifikasi

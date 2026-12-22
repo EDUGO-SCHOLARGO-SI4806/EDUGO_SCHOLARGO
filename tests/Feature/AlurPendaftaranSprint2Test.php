@@ -228,11 +228,29 @@ class AlurPendaftaranSprint2Test extends TestCase
         }
     }
 
+    public function test_jadwal_seleksi_dibuka_dari_detail_pendaftaranku(): void
+    {
+        $app = $this->daftar();
+        $pendaftaran = Pendaftaran::firstOrFail();
+        $jadwal = route('pendaftaran.show', [$pendaftaran, 'tab' => 'jadwal']);
+
+        $this->actingAs($this->budi);
+        $this->get(route('student.applications.index'))->assertDontSee('Lihat riwayat');
+        $this->get(route('student.applications.show', $app))->assertSee($jadwal, false);
+        $this->get($jadwal)->assertOk()->assertSee(route('student.applications.show', $app), false);
+
+        // Setelah dibatalkan tidak ada di daftar utama, tetapi tetap bisa dibuka lewat riwayat.
+        $this->patch(route('pendaftaran.batal', $pendaftaran))->assertSessionHas('success');
+        $this->get(route('student.applications.index'))->assertSee('Lihat riwayat')->assertSee(route('pendaftaran.index'), false);
+        $this->get($jadwal)->assertOk()->assertSee('Kembali ke Pendaftaranku');
+    }
+
     private function cekNavbar(string $url): void
     {
         $html = $this->get($url)->assertOk()->getContent();
         $this->assertSame(1, substr_count($html, '<header'), $url);
         $this->assertSame(1, substr_count($html, 'class="sg-student-header"'), $url);
-        $this->assertSame(8, substr_count($html, 'class="pill-link"'), $url);
+        $this->assertSame(7, substr_count($html, 'class="pill-link"'), $url);
+        $this->assertStringNotContainsString('>Jadwal Seleksi</a>', $html, $url);
     }
 }

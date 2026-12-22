@@ -119,6 +119,13 @@
             Menampilkan {{ $applications->count() }} pendaftaran
         </p>
     @endif
+
+    @if ($riwayatLain > 0)
+        <p class="text-sm text-gray-500">
+            Ada {{ $riwayatLain }} pendaftaran lain, termasuk yang sudah dibatalkan.
+            <a href="{{ route('pendaftaran.index') }}" class="font-semibold text-brand-700 hover:underline">Lihat riwayat</a>
+        </p>
+    @endif
 </main>
 </body>
 </html>
