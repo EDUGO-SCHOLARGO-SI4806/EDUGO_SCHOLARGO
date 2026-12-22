@@ -49,6 +49,7 @@ class PBI01_Positive_UploadDocumentsTest extends DuskTestCase
                 }
 
                 $browser->click('@submit-upload')
+                    ->waitForLocation('/organizer/documents', 15)
                     ->assertPathIs('/organizer/documents')
                     ->assertPresent('@flash-success')
                     ->assertSeeIn('@status-badge', 'Menunggu Verifikasi');

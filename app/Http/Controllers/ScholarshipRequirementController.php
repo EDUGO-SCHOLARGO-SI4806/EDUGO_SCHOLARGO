@@ -18,7 +18,9 @@ class ScholarshipRequirementController extends Controller
     {
         $this->syncAllBeasiswas();
 
-        $scholarships = Scholarship::with(['requirement', 'requiredDocuments', 'registrationPeriod'])->get();
+        $scholarships = Scholarship::ownedBy(auth()->id())
+            ->with(['requirement', 'requiredDocuments', 'registrationPeriod'])
+            ->get();
 
         return view('requirements.index', compact('scholarships'));
     }
@@ -260,7 +262,7 @@ class ScholarshipRequirementController extends Controller
      */
     public function show($id)
     {
-        $scholarship = $this->getScholarship($id);
+        $scholarship = $this->getScholarship($id, false);
         abort_if($scholarship->status !== 'published', 404);
 
         return view('requirements.show', compact('scholarship'));
@@ -269,7 +271,7 @@ class ScholarshipRequirementController extends Controller
     /**
      * Helper: Cari scholarship atau sinkronisasi langsung dari tabel beasiswas (fitur Zidan)
      */
-    protected function getScholarship($id): Scholarship
+    protected function getScholarship($id, bool $requireOwnership = true): Scholarship
     {
         $scholarship = Scholarship::with(['requirement', 'registrationPeriod', 'requiredDocuments'])->find($id);
 
@@ -278,6 +280,7 @@ class ScholarshipRequirementController extends Controller
             if ($beasiswa) {
                 $scholarship = Scholarship::create([
                     'id'          => $beasiswa->id,
+                    'user_id'     => $beasiswa->user_id,
                     'name'        => $beasiswa->nama,
                     'organizer'   => $beasiswa->penyelenggara,
                     'description' => $beasiswa->deskripsi,
@@ -293,6 +296,10 @@ class ScholarshipRequirementController extends Controller
             }
         }
 
+        if ($requireOwnership) {
+            abort_if((int) $scholarship->user_id !== (int) auth()->id(), 403, 'Anda tidak berhak mengatur persyaratan beasiswa milik penyelenggara lain.');
+        }
+
         return $scholarship;
     }
 
@@ -306,6 +313,7 @@ class ScholarshipRequirementController extends Controller
             Scholarship::updateOrCreate(
                 ['id' => $b->id],
                 [
+                    'user_id'     => $b->user_id,
                     'name'        => $b->nama,
                     'organizer'   => $b->penyelenggara,
                     'description' => $b->deskripsi,
