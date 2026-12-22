@@ -5,6 +5,6 @@
 "PBI #14",TC.DokumenWajib.001,"Memilih daftar dokumen persyaratan wajib standar",Positive,Pass,-,PBI14_TC.DokumenWajib.001.png,"6.17 s"
 "PBI #14",TC.DokumenWajib.002,"Menambahkan nama dokumen persyaratan kustom (tambahan)",Positive,Pass,-,PBI14_TC.DokumenWajib.002.png,"5.07 s"
 "PBI #14",TC.DokumenWajib.003,"Submit form tanpa mengisi nama dokumen persyaratan",Negative,Pass,-,PBI14_TC.DokumenWajib.003.png,"5.28 s"
-"PBI #15",TC.PeriodePendaftaran.001,"Menentukan rentang tanggal periode pendaftaran valid",Positive,Pass,-,PBI15_TC.PeriodePendaftaran.001.png,"7.32 s"
+"PBI #15",TC.PeriodePendaftaran.001,"Menentukan rentang tanggal periode pendaftaran valid",Positive,Fail,"Did not see expected text [Periode] within element [body].",failure-Tests_Browser_PBI15_PeriodePendaftaran001Test_test_periode_pendaftaran_valid-0.png,"2.14 s"
 "PBI #15",TC.PeriodePendaftaran.002,"Input tanggal selesai lebih awal dari tanggal mulai (Tanggal Terbalik)",Negative,Pass,-,PBI15_TC.PeriodePendaftaran.002.png,"6.34 s"
 "PBI #15",TC.PeriodePendaftaran.003,"Submit form periode dengan mengosongkan tanggal pendaftaran",Negative,Pass,-,PBI15_TC.PeriodePendaftaran.003.png,"6.64 s"

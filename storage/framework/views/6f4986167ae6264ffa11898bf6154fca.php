@@ -33,7 +33,7 @@
     </style>
 </head>
 <body>
-<header><?php echo $__env->make('partials.brand', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?></header>
+<?php echo $__env->make('partials.student-header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <main>
     <a class="back" href="<?php echo e(route('student.scholarships.show', $scholarship)); ?>">← Kembali ke detail beasiswa</a>
     <?php if(session('application_error')): ?>

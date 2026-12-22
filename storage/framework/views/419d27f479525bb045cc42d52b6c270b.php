@@ -53,41 +53,7 @@
         $namaUser = auth()->user()?->name ?? 'Mahasiswa';
     ?>
 
-    <!-- Top Navigation (Mockup Gambar 26) -->
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Brand -->
-            <?php echo $__env->make('partials.brand', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-
-            <!-- Search Bar Mock -->
-            <div class="hidden md:flex flex-1 max-w-md mx-8">
-                <form action="<?php echo e(route('beasiswa.index')); ?>" method="GET" class="relative w-full">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                    </div>
-                    <input type="text" name="q" placeholder="Cari beasiswa impianmu..." class="w-full pl-9 pr-4 py-1.5 rounded-full bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-brand-500">
-                </form>
-            </div>
-
-            <!-- Nav Links -->
-            <nav class="flex items-center gap-6 text-xs font-semibold text-gray-600">
-                <a href="<?php echo e(route('beasiswa.index')); ?>" class="text-brand-600 hover:text-brand-700">Beranda</a>
-                <?php if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT): ?>
-                    <a href="<?php echo e(route('student.applications.drafts.index')); ?>" class="hover:text-gray-900">Draf Saya</a>
-                <?php endif; ?>
-                <a href="<?php echo e(route('profile.show')); ?>" class="hover:text-gray-900">Profil</a>
-                <a href="#" class="hover:text-gray-900">Notifikasi</a>
-                <?php if(auth()->guard()->check()): ?>
-                    <a href="<?php echo e(route('profile.show')); ?>" class="w-8 h-8 rounded-full bg-brand-100 text-brand-800 border border-brand-200 flex items-center justify-center font-bold text-xs" title="<?php echo e($namaUser); ?>">
-                        <?php echo e(strtoupper(substr($namaUser, 0, 2))); ?>
-
-                    </a>
-                <?php else: ?>
-                    <a href="<?php echo e(route('login')); ?>" class="px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700">Masuk</a>
-                <?php endif; ?>
-            </nav>
-        </div>
-    </header>
+    <?php echo $__env->make('partials.student-header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -130,15 +96,10 @@
                 <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mt-1.5"><?php echo e($scholarship->name); ?></h1>
 
                 <?php if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT): ?>
-                    <form method="POST" action="<?php echo e(route($isBookmarked ? 'student.bookmarks.destroy' : 'student.bookmarks.store', $scholarship->id)); ?>" class="mt-4">
-                        <?php echo csrf_field(); ?>
-                        <?php if($isBookmarked): ?> <?php echo method_field('DELETE'); ?> <?php endif; ?>
-                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border <?php echo e($isBookmarked ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'); ?> text-xs font-bold transition">
-                            <span aria-hidden="true">🔖</span><?php echo e($isBookmarked ? 'Tersimpan · Hapus bookmark' : 'Simpan ke bookmark'); ?>
-
-                        </button>
-                        <a href="<?php echo e(route('student.bookmarks.index')); ?>" class="ml-2 text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
-                    </form>
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        <?php echo $__env->make('partials.liquid-heart', ['beasiswa' => $scholarship, 'saved' => $isBookmarked], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                        <a href="<?php echo e(route('student.bookmarks.index')); ?>" class="text-xs font-semibold text-brand-700 hover:underline">Lihat beasiswa tersimpan</a>
+                    </div>
                 <?php endif; ?>
 
                 <div class="flex flex-wrap items-center gap-3 mt-3 text-xs">
