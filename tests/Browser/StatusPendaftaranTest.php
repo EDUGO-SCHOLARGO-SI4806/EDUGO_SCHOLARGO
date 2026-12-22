@@ -24,12 +24,13 @@ class StatusPendaftaranTest extends DuskTestCase
 
     public function test_statusPendaftaranNegative(): void
     {
-        // Dimas belum pernah daftar beasiswa apa pun
+        // dimas belum pernah daftar beasiswa apa pun
         $dimas = User::where('email', 'dimas@mahasiswa.test')->first();
 
         $this->browse(function (Browser $browser) use ($dimas) {
             $browser->loginAs($dimas)
                 ->visit('/pendaftaranku')
+                ->assertSee('Daftar Pendaftaran Saya')
                 ->assertSee('Belum ada pendaftaran beasiswa')
                 ->assertDontSee('Lihat Detail');
         });

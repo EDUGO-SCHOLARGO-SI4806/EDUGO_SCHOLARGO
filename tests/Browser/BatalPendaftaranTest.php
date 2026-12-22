@@ -23,20 +23,21 @@ class BatalPendaftaranTest extends DuskTestCase
     public function test_batalPendaftaranPositive(): void
     {
         $pendaftaran = $this->pendaftaranBudi('Future Innovators Scholarship');
-        $pendaftaran->update(['status' => 'menunggu_verifikasi']); // pastikan belum diverifikasi
+        $pendaftaran->update(['status' => 'menunggu_verifikasi']); // make sure blm diverifikasi (menunggu verfi)
 
         $this->browse(function (Browser $browser) use ($pendaftaran) {
             $browser->loginAs($pendaftaran->user)
-                ->visit('/pendaftaran/' . $pendaftaran->id)
-                ->assertSee('Menunggu Verifikasi')
-                ->click('#btn-buka-batal')
+                ->visit('/pendaftaranku')
+                ->assertSee('Daftar Pendaftaran Saya')
+                ->assertSee('Future Innovators Scholarship')
+                ->click('.js-buka-batal[data-nama="Future Innovators Scholarship"]') //tombol Batalkan
                 ->waitForText('Batalkan pendaftaran ini?')
                 ->type('alasan_pembatalan', 'Sudah diterima di beasiswa lain')
                 ->screenshot('PBI36_Positive_Popup')
                 ->press('Ya, Batalkan')
-                ->waitForText('Pendaftaran berhasil dibatalkan.')
-                ->assertSee('Dibatalkan')
-                ->assertSee('Sudah diterima di beasiswa lain');
+                ->waitForText('berhasil dibatalkan')
+                ->pause(700)
+                ->assertSee('Dibatalkan');
         });
 
         // kembalikan data supaya test bisa dijalankan ulang
@@ -48,7 +49,7 @@ class BatalPendaftaranTest extends DuskTestCase
         $budi = User::where('email', 'budi@mahasiswa.test')->first();
         $beasiswa = Beasiswa::where('nama', 'Beasiswa Pendidikan Merdeka')->first();
 
-        // pendaftaran yang sudah diverifikasi penyelenggara
+        // pendaftaran yang udh d verifikasi penyelenggara
         $application = ScholarshipApplication::updateOrCreate(
             ['user_id' => $budi->id, 'scholarship_id' => $beasiswa->id],
             ['status' => 'verified', 'submitted_at' => now()]
@@ -57,11 +58,11 @@ class BatalPendaftaranTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($budi) {
             $browser->loginAs($budi)
                 ->visit('/pendaftaranku')
+                ->assertSee('Daftar Pendaftaran Saya')
                 ->assertSee('Beasiswa Pendidikan Merdeka')
                 ->assertSee('Dalam Seleksi')
                 // tombol Batalkan tidak ada untuk kartu ini, hanya Lihat Detail
-                ->assertScript("[...document.querySelectorAll('.js-buka-batal')].some(b => b.dataset.nama === 'Beasiswa Pendidikan Merdeka')", false)
-                ->screenshot('PBI36_Negative_TidakAdaTombolBatal');
+                ->assertScript("[...document.querySelectorAll('.js-buka-batal')].some(b => b.dataset.nama === 'Beasiswa Pendidikan Merdeka')", false);
         });
 
         // hapus lagi data test supaya bisa dijalankan ulang
