@@ -7,7 +7,7 @@ use App\Models\User;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
-class PBI02_Negative_ValidateDocumentsTest extends DuskTestCase
+class PBI01_Negative_ValidateDocumentsTest extends DuskTestCase
 {
     public function test_submission_is_rejected_when_document_is_missing(): void
     {
@@ -15,7 +15,7 @@ class PBI02_Negative_ValidateDocumentsTest extends DuskTestCase
             'role' => User::ROLE_ORGANIZER,
         ]);
 
-        $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('pbi02-');
+        $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('pbi01-');
         mkdir($directory);
 
         $pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF";
@@ -46,6 +46,7 @@ class PBI02_Negative_ValidateDocumentsTest extends DuskTestCase
                 }
 
                 $browser->click('@submit-upload')
+                    ->waitFor('@error-summary', 15)
                     ->assertPathIs('/organizer/documents/upload')
                     ->assertPresent('@error-summary')
                     ->assertSeeIn(

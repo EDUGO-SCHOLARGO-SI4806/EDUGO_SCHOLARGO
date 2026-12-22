@@ -9,6 +9,7 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\EligibilityService;
 use App\Services\ApplicationReceiptPdf;
+use App\Services\PendaftaranDokumenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,16 @@ class ScholarshipApplicationController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
             'Cache-Control' => 'private, no-store',
         ]);
+
+class ScholarshipApplicationController extends Controller
+{
+    /**
+     * Langkah 2-3 pendaftaran dikerjakan di FR-09 (Salsabila):
+     * 2 Dokumen wajib -> 3 Lampiran prestasi (opsional).
+     * Formulir + dokumen dikirim bersamaan di langkah 4 (submit).
+     */
+    public function __construct(private PendaftaranDokumenService $pendaftaranDokumen)
+    {
     }
 
     public function create(Request $request, Scholarship $scholarship, EligibilityService $eligibility): View|RedirectResponse
@@ -140,6 +151,11 @@ class ScholarshipApplicationController extends Controller
         $request->session()->put($this->reviewSessionKey($scholarship), $data);
 
         return redirect()->route('student.applications.confirm', $scholarship);
+        // Lanjut ke langkah 2: unggah dokumen wajib (FR-09).
+        $pendaftaran = $this->pendaftaranDokumen->siapkan($user, $scholarship);
+
+        return redirect()->route('pendaftaran.dokumen.index', $pendaftaran)
+            ->with('success', 'Formulir sudah diisi. Sekarang unggah dokumen wajib.');
     }
 
     public function confirm(Request $request, Scholarship $scholarship, EligibilityService $eligibility): View|RedirectResponse
@@ -165,6 +181,15 @@ class ScholarshipApplicationController extends Controller
         $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
 
         return view('student.applications.review', compact('scholarship', 'applicant', 'data'));
+        // Langkah 2 (dokumen wajib) harus lengkap dulu.
+        $pendaftaran = $this->pendaftaranDokumen->siapkan($user, $scholarship);
+        if ($belum = $this->pendaftaranDokumen->langkahBelumSelesai($pendaftaran)) {
+            return redirect()->route($belum['route'], $pendaftaran)->with('error', $belum['pesan']);
+        }
+
+        $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
+
+        return view('student.applications.review', compact('scholarship', 'applicant', 'data', 'pendaftaran'));
     }
 
     public function submit(Request $request, Scholarship $scholarship, EligibilityService $eligibility): RedirectResponse
@@ -193,6 +218,16 @@ class ScholarshipApplicationController extends Controller
         $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
 
         $submitted = DB::transaction(function () use ($user, $scholarship, $applicant): bool {
+
+        // Langkah 2 (dokumen wajib) harus lengkap dulu.
+        $pendaftaran = $this->pendaftaranDokumen->siapkan($user, $scholarship);
+        if ($belum = $this->pendaftaranDokumen->langkahBelumSelesai($pendaftaran)) {
+            return redirect()->route($belum['route'], $pendaftaran)->with('error', $belum['pesan']);
+        }
+
+        $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
+
+        $submitted = DB::transaction(function () use ($user, $scholarship, $applicant, $pendaftaran): bool {
             $application = ScholarshipApplication::firstOrNew([
                 'user_id' => $user->id,
                 'scholarship_id' => $scholarship->id,
@@ -207,6 +242,9 @@ class ScholarshipApplicationController extends Controller
             $application->submitted_at = now();
             $application->save();
 
+            // Dokumen ikut terkirim bersama formulir, lalu dikunci.
+            $this->pendaftaranDokumen->tandaiTerkirim($pendaftaran);
+
             return true;
         });
 
@@ -219,6 +257,7 @@ class ScholarshipApplicationController extends Controller
 
         return redirect()->route('student.scholarships.show', $scholarship)
             ->with('application_status', 'Pendaftaranmu berhasil dikirim ke sistem.');
+            ->with('application_status', 'Pendaftaran dan dokumen persyaratan berhasil dikirim.');
     }
 
     private function student(Request $request): User
@@ -275,6 +314,12 @@ class ScholarshipApplicationController extends Controller
             'program_studi' => ['required', 'string', 'max:255'],
             'jenjang' => ['required', 'in:D3,D4,S1,S2,S3'],
             'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+        $rules = [
+            'nim' => ['required', 'string', 'max:20'],
+            'kampus' => ['required', 'string', 'max:255'],
+            'program_studi' => ['required', 'string', 'max:255'],
+            'jenjang' => ['required', 'in:D3,D4,S1,S2,S3'],
+            'phone' => ['required', 'string', 'max:20'],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
             'alamat' => ['required', 'string', 'max:500'],
             'motivation' => ['required', 'string', 'min:20', 'max:2000'],
@@ -303,6 +348,12 @@ class ScholarshipApplicationController extends Controller
             'program_studi' => ['nullable', 'string', 'max:255'],
             'jenjang' => ['nullable', 'in:D3,D4,S1,S2,S3'],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+        return $request->validate([
+            'nim' => ['nullable', 'string', 'max:20'],
+            'kampus' => ['nullable', 'string', 'max:255'],
+            'program_studi' => ['nullable', 'string', 'max:255'],
+            'jenjang' => ['nullable', 'in:D3,D4,S1,S2,S3'],
+            'phone' => ['nullable', 'string', 'max:20'],
             'tanggal_lahir' => ['nullable', 'date', 'before:today'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'motivation' => ['nullable', 'string', 'max:2000'],
@@ -342,6 +393,15 @@ class ScholarshipApplicationController extends Controller
             'semester' => $profile?->semester,
             'tanggal_lahir' => $profile?->tanggal_lahir?->format('Y-m-d'),
             'alamat' => $profile?->alamat,
+            'nim' => $data['nim'] ?? null,
+            'kampus' => $data['kampus'] ?? null,
+            'program_studi' => $data['program_studi'] ?? null,
+            'jenjang' => $data['jenjang'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'ipk' => $profile?->ipk,
+            'semester' => $profile?->semester,
+            'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
+            'alamat' => $data['alamat'] ?? null,
             'motivation' => $data['motivation'] ?? null,
         ];
     }

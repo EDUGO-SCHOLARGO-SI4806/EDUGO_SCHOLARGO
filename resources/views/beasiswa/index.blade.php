@@ -88,6 +88,35 @@
 @endphp
 
 @include('partials.student-header')
+<header class="nav">
+    <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
+
+    <div class="search">
+        <input form="filter-form" type="search" name="q" value="{{ $keyword }}"
+               maxlength="100" placeholder="Cari Beasiswa" autocomplete="off">
+    </div>
+
+    <nav class="menu">
+        <a href="{{ route('beasiswa.index') }}" class="on">Beranda</a>
+        @auth
+            @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                <a href="{{ route('student.bookmarks.index') }}">🔖 Tersimpan</a>
+                <a href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
+            @if (auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                <a href="{{ route('student.dashboard') }}">Dashboard</a>
+            @endif
+            <a href="{{ route('profile.show') }}">Profil</a>
+            <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
+                @csrf
+                <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
+            </form>
+            <a href="{{ route('profile.show') }}" class="avatar" title="{{ $nama }}">{{ strtoupper(substr($nama, 0, 1)) }}</a>
+        @else
+            <a href="{{ route('login') }}">Masuk</a>
+            <a href="{{ route('register') }}">Daftar</a>
+        @endauth
+    </nav>
+</header>
 
 <main class="wrap">
     @if (session('status'))
@@ -182,6 +211,17 @@
                     @auth
                         @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
                             @include('partials.liquid-heart', ['beasiswa' => $b, 'saved' => in_array($b->id, $bookmarkedIds, true)])
+                            @if(in_array($b->id, $bookmarkedIds, true))
+                                <form method="POST" action="{{ route('student.bookmarks.destroy', $b) }}" style="margin-left:auto">
+                                    @csrf @method('DELETE')
+                                    <button class="btn-bookmark" type="submit" aria-label="Hapus {{ $b->nama }} dari bookmark">🔖 Tersimpan</button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('student.bookmarks.store', $b) }}" style="margin-left:auto">
+                                    @csrf
+                                    <button class="btn-bookmark" type="submit" aria-label="Simpan {{ $b->nama }} ke bookmark">♧ Simpan</button>
+                                </form>
+                            @endif
                         @endif
                     @endauth
                 </div>

@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 class BeasiswaSeeder extends Seeder
 {
-    public function run(): void
+        public function run(): void
     {
         $data = [
             ['Global Education Foundation', 'Beasiswa Global Leaders 2026',  'S1',      'Dalam negeri', 3.20, 4, 30],
@@ -35,6 +35,8 @@ class BeasiswaSeeder extends Seeder
                 'status'          => 'published',
                 'tanggal_buka'    => $openDate,
                 'tanggal_tutup'   => $closeDate,
+                'tanggal_buka'    => now()->subDays(7),
+                'tanggal_tutup'   => now()->addDays($hari),
             ]);
 
             ScholarshipRequirement::updateOrCreate(
@@ -52,5 +54,6 @@ class BeasiswaSeeder extends Seeder
                 ]
             );
         }
+        Beasiswa::factory()->count(4)->published()->withDates()->create();
     }
 }

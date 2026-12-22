@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Beasiswa;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -24,28 +23,20 @@ class BookmarkController extends Controller
         return view('beasiswa.favorites', compact('beasiswas', 'bookmarkedIds'));
     }
 
-    public function store(Request $request, Beasiswa $beasiswa): RedirectResponse|JsonResponse
+    public function store(Request $request, Beasiswa $beasiswa): RedirectResponse
     {
         $user = $this->student($request);
         abort_if($beasiswa->status !== 'published', 404);
         $user->favoriteBeasiswas()->syncWithoutDetaching([$beasiswa->id]);
 
-        if ($request->expectsJson()) {
-            return response()->json(['saved' => true]);
-        }
-
         return back()->with('status', 'Beasiswa ditambahkan ke bookmark.');
     }
 
-    public function destroy(Request $request, Beasiswa $beasiswa): RedirectResponse|JsonResponse
+    public function destroy(Request $request, Beasiswa $beasiswa): RedirectResponse
     {
         $this->student($request)->favoriteBeasiswas()->detach($beasiswa->id);
 
-        if ($request->expectsJson()) {
-            return response()->json(['saved' => false]);
-        }
-
-        return back()->with('status', $beasiswa->nama . ' berhasil dihapus');
+        return back()->with('status', 'Bookmark beasiswa dihapus.');
     }
 
     private function student(Request $request): User
