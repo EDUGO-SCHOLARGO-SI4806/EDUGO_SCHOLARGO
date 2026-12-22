@@ -47,6 +47,17 @@
     :is(.alur-daftar, .modal-content) .btn:disabled { background:#e5e7eb; border-color:#e5e7eb; color:#6b7280; opacity:1; cursor:not-allowed; }
     :is(.alur-daftar, .modal-content) .btn:focus-visible { outline:2px solid #059669; outline-offset:2px; }
 
+    /* Label status dan kotak info: warna lembut yang sama dengan Pendaftaranku, bukan warna bawaan Bootstrap. */
+    :is(.alur-daftar, .modal-content) .badge { padding:5px 12px !important; border:1px solid #e5e7eb; background:#f8fafc !important; color:#475569 !important; font-size:12px !important; font-weight:600; line-height:1.4; }
+    :is(.alur-daftar, .modal-content) .badge:is(.bg-info, .bg-warning) { background:#fffbeb !important; border-color:#fde68a; color:#b45309 !important; }
+    :is(.alur-daftar, .modal-content) .badge.bg-success { background:#ecfdf5 !important; border-color:#a7f3d0; color:#047857 !important; }
+    :is(.alur-daftar, .modal-content) .badge:is(.bg-danger, .bg-danger-subtle) { background:#fff1f2 !important; border-color:#fecdd3; color:#be123c !important; }
+    :is(.alur-daftar, .modal-content) .alert { border-radius:10px; font-size:14px; }
+    .alur-daftar .alert-info { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
+    .alur-daftar .progress-bar { background-color:#059669 !important; }
+    .alur-daftar .text-success { color:#047857 !important; }
+    .alur-daftar .small { font-size:13px; }
+
     /* Baris tombol di bawah tiap langkah */
     .alur-navigasi { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-top:24px; }
     .alur-navigasi form { margin:0; }

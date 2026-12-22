@@ -19,7 +19,7 @@
         $verifBadge = match($dokumen->status_verifikasi) {
             'valid' => 'bg-success',
             'tidak_valid' => 'bg-danger',
-            default => 'bg-secondary',
+            default => 'bg-warning text-dark',
         };
     @endphp
 

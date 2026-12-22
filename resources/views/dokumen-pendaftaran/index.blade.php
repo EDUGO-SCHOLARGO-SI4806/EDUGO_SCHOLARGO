@@ -133,7 +133,7 @@
                             $verifBadge = match($dokumen->status_verifikasi) {
                                 'valid' => 'bg-success',
                                 'tidak_valid' => 'bg-danger',
-                                default => 'bg-secondary',
+                                default => 'bg-warning text-dark',
                             };
                         @endphp
                         <div class="bg-light rounded-3 p-3 mt-3">
