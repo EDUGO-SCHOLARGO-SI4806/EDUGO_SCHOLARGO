@@ -266,6 +266,31 @@ class AlurPendaftaranSprint2Test extends TestCase
         $this->assertSame('dibatalkan', $pendaftaran->fresh()->status);
     }
 
+    public function test_simpan_draf_dari_langkah_dokumen_tidak_menghapus_isian(): void
+    {
+        $this->isiFormulir($this->budi, $this->beasiswa);
+        $unggahan = \App\Models\Fr09Pendaftaran::where('user_id', $this->budi->id)->firstOrFail();
+        $simpan = route('student.applications.drafts.store', $this->beasiswa);
+        $isian = fn () => ScholarshipApplication::where('user_id', $this->budi->id)->first()?->applicant_data['motivation'];
+
+        $this->actingAs($this->budi);
+        $this->get(route('pendaftaran.dokumen.index', $unggahan))->assertSee('action="'.$simpan.'"', false);
+        // Langkah 3 baru terbuka setelah dokumen wajib lengkap.
+        $unggahan->beasiswa->dokumenPersyaratan()->update(['wajib' => false]);
+        $this->get(route('pendaftaran.lampiran.index', $unggahan))->assertSee('action="'.$simpan.'"', false);
+
+        // Isian masih di sesi, lalu (simpan kedua) hanya ada di draf.
+        $this->post($simpan)->assertRedirect(route('student.applications.drafts.index'));
+        $awal = $isian();
+        $this->assertNotEmpty($awal);
+        $this->post($simpan)->assertRedirect(route('student.applications.drafts.index'));
+        $this->assertSame($awal, $isian());
+
+        // Dari formulir, alasan yang sengaja dikosongkan tetap ikut tersimpan kosong.
+        $this->post($simpan, ['motivation' => '']);
+        $this->assertNull($isian());
+    }
+
     private function cekNavbar(string $url): void
     {
         $html = $this->get($url)->assertOk()->getContent();

@@ -102,6 +102,16 @@ class ScholarshipApplicationController extends Controller
         }
 
         $data = $this->validateDraft($request);
+
+        // Langkah 2 dan 3 tidak memuat formulir, jadi pakai alasan mendaftar yang sudah diisi.
+        if (! $request->has('motivation')) {
+            $data['motivation'] = $request->session()->get($this->reviewSessionKey($scholarship))['motivation']
+                ?? ScholarshipApplication::where('user_id', $user->id)
+                    ->where('scholarship_id', $scholarship->id)
+                    ->first()?->applicant_data['motivation']
+                ?? null;
+        }
+
         $applicant = $this->applicantSnapshot($user, $user->studentProfile, $data);
 
         $saved = DB::transaction(function () use ($user, $scholarship, $applicant): bool {

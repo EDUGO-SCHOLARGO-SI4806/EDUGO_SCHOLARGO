@@ -46,9 +46,9 @@
         @endisset
         <nav class="student-header-links" aria-label="Navigasi mahasiswa">
             <div class="pill-nav">
-                <a class="pill-link" href="{{ route('beasiswa.index') }}" @if(request()->routeIs('beasiswa.*', 'student.scholarships.*', 'student.applications.*') && !request()->routeIs('student.applications.drafts.*', 'student.applications.index', 'student.applications.show')) aria-current="page" @endif>Beranda</a>
+                <a class="pill-link" href="{{ route('beasiswa.index') }}" @if(request()->routeIs('beasiswa.*', 'student.scholarships.*')) aria-current="page" @endif>Beranda</a>
                 @auth
-                    <a class="pill-link" href="{{ route('student.applications.index') }}" @if(request()->routeIs('student.applications.index', 'student.applications.show', 'pendaftaran.*')) aria-current="page" @endif>Pendaftaranku</a>
+                    <a class="pill-link" href="{{ route('student.applications.index') }}" @if(request()->routeIs('student.applications.*', 'pendaftaran.*') && !request()->routeIs('student.applications.drafts.*')) aria-current="page" @endif>Pendaftaranku</a>
                     @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
                         <a class="pill-link" href="{{ route('student.bookmarks.index') }}" @if(request()->routeIs('student.bookmarks.*')) aria-current="page" @endif>Tersimpan</a>
                         <a class="pill-link" href="{{ route('student.applications.drafts.index') }}" @if(request()->routeIs('student.applications.drafts.*')) aria-current="page" @endif>Draf Saya</a>

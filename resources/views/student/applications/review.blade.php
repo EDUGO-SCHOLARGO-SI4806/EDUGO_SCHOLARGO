@@ -4,41 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tinjau Pendaftaran - ScholarGO</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('pendaftaran.gaya')
     <style>
-        :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
-        * { box-sizing:border-box; }
-        body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
-        a { color:inherit; text-decoration:none; }
-        header { background:#fff; border-bottom:1px solid #e5e7eb; min-height:64px; padding:12px 32px; display:flex; align-items:center; }
-        .logo { font-size:20px; font-weight:700; }.logo b { color:var(--green-btn); font-weight:500; }
-        main { max-width:900px; margin:32px auto; padding:0 20px 48px; }
-        .back { color:var(--green); font-size:13px; font-weight:600; }
-        h1 { margin:20px 0 6px; font-size:26px; }.subtitle { color:var(--muted); font-size:14px; margin:0 0 22px; }
-        .steps { display:flex; gap:10px; margin:20px 0; }.step { flex:1; padding:12px; border-radius:10px; background:#fff; border:1px solid #e5e7eb; color:var(--muted); font-size:12px; font-weight:600; }.step.active { border-color:#6ee7b7; background:#ecfdf5; color:var(--green); }
-        .card { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:24px; margin-bottom:18px; }
-        h2 { font-size:16px; margin:0 0 16px; }.scholarship { color:var(--green); font-weight:600; }
-        dl { display:grid; grid-template-columns:200px 1fr; gap:12px 20px; margin:0; font-size:13px; }
+        .scholarship { color:#047857; font-weight:600; }
+        dl { display:grid; grid-template-columns:200px 1fr; gap:12px 20px; margin:0; font-size:14px; }
         dt { color:var(--muted); } dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
         .motivation { white-space:pre-wrap; line-height:1.6; font-weight:400; }
-        .confirm { display:flex; align-items:flex-start; gap:10px; color:#334155; font-size:13px; line-height:1.5; }
-        .confirm input { margin-top:3px; accent-color:var(--green-btn); }
-        .actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-        .btn { border:0; border-radius:9px; padding:12px 18px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-        .primary { background:var(--green-btn); color:#fff; }.secondary { background:#fff; border:1px solid #cbd5e1; color:#334155; }
-        .docs { list-style:none; margin:0; padding:0; font-size:13px; }.docs li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #f1f5f9; }.docs li:first-child { border-top:0; }
-        .docs .file { color:var(--muted); overflow-wrap:anywhere; text-align:right; }.docs .empty { color:#b45309; }
-        .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }.card-head h2 { margin:0; }.link { color:var(--green); font-size:12px; font-weight:600; }
-        @media(max-width:600px) { header{padding:15px 18px} main{margin-top:24px;padding:0 14px 36px}.card{padding:18px}dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:8px}.steps{gap:6px}.step{padding:10px 6px;text-align:center;font-size:10px}.actions{align-items:stretch;flex-direction:column-reverse}.btn{width:100%} }
+        .confirm { display:flex; align-items:flex-start; gap:10px; color:#334155; font-size:14px; line-height:1.5; }
+        .confirm input { margin-top:4px; accent-color:#059669; }
+        .docs { list-style:none; margin:0; padding:0; font-size:14px; } .docs li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #f1f5f9; } .docs li:first-child { border-top:0; }
+        .docs .file { color:var(--muted); overflow-wrap:anywhere; text-align:right; } .docs .empty { color:#b45309; }
+        .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; } .alur-daftar .card-head h2 { margin:0; } .link { color:#047857; font-size:13px; font-weight:600; text-decoration:none; }
+        @media(max-width:600px) { dl { grid-template-columns:1fr; gap:4px; } dd { margin-bottom:8px; } }
     </style>
 </head>
 <body>
 @include('partials.student-header')
-<main>
-    <a class="back" href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}">← Kembali ke lampiran prestasi</a>
+<main class="alur-daftar">
+    <a class="alur-kembali" href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}">← Kembali ke lampiran prestasi</a>
     <h1>Tinjau Pendaftaran</h1>
     <p class="subtitle">Pastikan data di bawah ini benar sebelum mengirim.</p>
-    <div class="steps"><div class="step">1 · Isi formulir</div><div class="step">2 · Dokumen wajib</div><div class="step">3 · Lampiran prestasi</div><div class="step active">4 · Tinjau &amp; kirim</div></div>
+    @include('pendaftaran.langkah', ['aktif' => 4, 'beasiswaDidaftar' => $scholarship])
 
     <section class="card">
         <h2>Beasiswa yang dipilih</h2>
@@ -105,15 +91,12 @@
     </section>
 
     @error('application')<div role="alert" style="margin-bottom:12px;color:#b91c1c;font-size:12px">{{ $message }}</div>@enderror
-    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-        <form method="POST" action="{{ route('student.applications.drafts.store', $scholarship) }}">
-            @csrf
-            @foreach (['nim', 'kampus', 'program_studi', 'jenjang', 'phone', 'tanggal_lahir', 'alamat', 'motivation'] as $field)
-                <input type="hidden" name="{{ $field }}" value="{{ $data[$field] }}">
-            @endforeach
-            <button class="btn secondary" type="submit">Simpan perubahan sebagai draf</button>
-        </form>
-    </div>
+    <form id="form-draf" method="POST" action="{{ route('student.applications.drafts.store', $scholarship) }}">
+        @csrf
+        @foreach (['nim', 'kampus', 'program_studi', 'jenjang', 'phone', 'tanggal_lahir', 'alamat', 'motivation'] as $field)
+            <input type="hidden" name="{{ $field }}" value="{{ $data[$field] }}">
+        @endforeach
+    </form>
     <form method="POST" action="{{ route('student.applications.submit', $scholarship) }}">
         @csrf
         <section class="card">
@@ -123,9 +106,12 @@
             </label>
             @error('confirmation')<div style="margin-top:8px;color:#b91c1c;font-size:12px">{{ $message }}</div>@enderror
         </section>
-        <div class="actions">
-            <a class="btn secondary" href="{{ route('student.applications.create', $scholarship) }}">Ubah data</a>
-            <button class="btn primary" type="submit">Kirim Pendaftaran →</button>
+        <div class="alur-navigasi">
+            <a class="btn btn-kedua" href="{{ route('student.applications.create', $scholarship) }}">Ubah data</a>
+            <div class="kanan">
+                <button class="btn btn-kedua" type="submit" form="form-draf">Simpan sebagai draf</button>
+                <button class="btn btn-utama" type="submit">Kirim Pendaftaran →</button>
+            </div>
         </div>
     </form>
 </main>

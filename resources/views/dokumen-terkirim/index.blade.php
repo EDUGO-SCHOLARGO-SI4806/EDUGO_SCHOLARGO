@@ -7,6 +7,10 @@
 
 @section('title', 'Dokumen yang Dikirim - ScholarGo')
 
+@push('styles')
+    @include('pendaftaran.gaya')
+@endpush
+
 @section('content')
     @php
         $daftarPersyaratan = $pendaftaran->beasiswa->dokumenPersyaratan;
@@ -21,15 +25,15 @@
         };
     @endphp
 
-    <div class="container py-4" style="max-width: 960px;">
+    <div class="alur-daftar lebar">
         <div class="mb-4">
             @if ($scholarshipId && Route::has('student.scholarships.show'))
-                <a href="{{ route('student.scholarships.show', $scholarshipId) }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;" dusk="kembali">
-                    <i class="bi bi-arrow-left"></i> Kembali ke detail beasiswa
+                <a href="{{ route('student.scholarships.show', $scholarshipId) }}" class="alur-kembali" dusk="kembali">
+                    ← Kembali ke detail beasiswa
                 </a>
             @else
-                <a href="{{ route('pendaftaran.dokumen.list') }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;" dusk="kembali">
-                    <i class="bi bi-arrow-left"></i> Kembali ke Dokumen Saya
+                <a href="{{ route('pendaftaran.dokumen.list') }}" class="alur-kembali" dusk="kembali">
+                    ← Kembali ke Dokumen Saya
                 </a>
             @endif
             <h1 class="h3 fw-bold mb-1" style="color: var(--sg-secondary);">Dokumen yang Dikirim</h1>
@@ -179,7 +183,7 @@
                                 <div class="input-group input-group-sm">
                                     <input type="file" class="form-control {{ $errorDiBarisIni ? 'is-invalid' : '' }}" id="ganti-file-{{ $persyaratan->id }}" name="dokumen"
                                            accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" dusk="input-ganti-{{ $persyaratan->id }}">
-                                    <button type="submit" class="btn text-white" style="background-color: var(--sg-primary);" dusk="tombol-ganti-{{ $persyaratan->id }}">
+                                    <button type="submit" class="btn btn-utama" dusk="tombol-ganti-{{ $persyaratan->id }}">
                                         <i class="bi bi-arrow-repeat me-1"></i> Ganti File
                                     </button>
                                 </div>
@@ -198,13 +202,13 @@
                         @endif
 
                         <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                            <a href="{{ route('pendaftaran.dokumen.file', ['pendaftaran' => $pendaftaran, 'dokumen' => $dokumen, 'unduh' => 1]) }}" class="btn btn-sm btn-outline-primary">
+                            <a href="{{ route('pendaftaran.dokumen.file', ['pendaftaran' => $pendaftaran, 'dokumen' => $dokumen, 'unduh' => 1]) }}" class="btn btn-sm btn-kedua">
                                 <i class="bi bi-download me-1"></i> Unduh
                             </a>
-                            <a href="{{ route('pendaftaran.dokumen.file', [$pendaftaran, $dokumen]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                            <a href="{{ route('pendaftaran.dokumen.file', [$pendaftaran, $dokumen]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-kedua">
                                 <i class="bi bi-box-arrow-up-right me-1"></i> Buka di tab baru
                             </a>
-                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                            <button type="button" class="btn btn-sm btn-kedua" data-bs-dismiss="modal">Tutup</button>
                         </div>
                     </div>
                 </div>
@@ -234,7 +238,7 @@
                         @endif
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                        <button type="button" class="btn btn-sm btn-kedua" data-bs-dismiss="modal">Tutup</button>
                     </div>
                 </div>
             </div>

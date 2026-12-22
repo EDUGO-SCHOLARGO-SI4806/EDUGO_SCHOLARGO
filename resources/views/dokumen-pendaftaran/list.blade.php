@@ -2,8 +2,12 @@
 
 @section('title', 'Dokumen Pendaftaran Saya - ScholarGo')
 
+@push('styles')
+    @include('pendaftaran.gaya')
+@endpush
+
 @section('content')
-    <div class="container py-4" style="max-width: 900px;">
+    <div class="alur-daftar">
         <div class="mb-4">
             <h1 class="h3 fw-bold mb-1" style="color: var(--sg-secondary);">Halo, {{ auth()->user()->name }}</h1>
             <p class="text-muted mb-0">Pendaftaran beasiswa kamu. Pilih <strong>Kelola Dokumen</strong> untuk mengunggah berkas persyaratan.</p>
@@ -36,8 +40,7 @@
                     <div class="d-flex flex-column align-items-end gap-2">
                         <span class="badge {{ $badgeClass }} rounded-pill px-3 py-2">{{ $pendaftaran->labelStatus() }}</span>
                         <a href="{{ route('pendaftaran.dokumen.index', $pendaftaran) }}"
-                           class="btn text-white fw-medium"
-                           style="background-color: var(--sg-primary);">
+                           class="btn btn-utama">
                             <i class="bi bi-folder2-open me-1"></i> Kelola Dokumen
                         </a>
                     </div>

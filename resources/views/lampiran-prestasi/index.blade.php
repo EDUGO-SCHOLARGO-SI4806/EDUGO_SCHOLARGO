@@ -6,6 +6,10 @@
 
 @section('title', 'Lampiran Prestasi - ScholarGo')
 
+@push('styles')
+    @include('pendaftaran.gaya')
+@endpush
+
 @section('content')
     @php
         $bisaUbah = $pendaftaran->bisaUnggahDokumen();
@@ -13,10 +17,10 @@
         $masihBisaTambah = $bisaUbah && $jumlah < $maksLampiran;
     @endphp
 
-    <div class="container py-4" style="max-width: 900px;">
+    <div class="alur-daftar">
         <div class="mb-4">
-            <a href="{{ route('pendaftaran.dokumen.index', $pendaftaran) }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;" dusk="kembali-ke-dokumen">
-                <i class="bi bi-arrow-left"></i> {{ $bisaUbah ? 'Kembali ke Dokumen Wajib' : 'Kembali ke Dokumen Pendaftaran' }}
+            <a href="{{ route('pendaftaran.dokumen.index', $pendaftaran) }}" class="alur-kembali" dusk="kembali-ke-dokumen">
+                ← {{ $bisaUbah ? 'Kembali ke Dokumen Wajib' : 'Kembali ke Dokumen Pendaftaran' }}
             </a>
             <h1 class="h3 fw-bold mb-1" style="color: var(--sg-secondary);">Lampiran Prestasi <span class="badge bg-secondary-subtle text-secondary align-middle fs-6 rounded-pill">Opsional</span></h1>
             <p class="text-muted mb-0">{{ $pendaftaran->beasiswa->nama }} &middot; {{ $pendaftaran->beasiswa->penyelenggara }}</p>
@@ -65,7 +69,7 @@
                             </div>
                         </div>
                         <div class="d-flex gap-2">
-                            <a href="{{ route('pendaftaran.lampiran.file', [$pendaftaran, $item]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" dusk="lihat-lampiran-{{ $item->id }}">
+                            <a href="{{ route('pendaftaran.lampiran.file', [$pendaftaran, $item]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-kedua" dusk="lihat-lampiran-{{ $item->id }}">
                                 <i class="bi bi-eye me-1"></i> Lihat
                             </a>
                             @if ($bisaUbah)
@@ -73,7 +77,7 @@
                                       onsubmit="return confirm('Hapus lampiran ini?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" dusk="hapus-lampiran-{{ $item->id }}">
+                                    <button type="submit" class="btn btn-sm btn-hapus" dusk="hapus-lampiran-{{ $item->id }}">
                                         <i class="bi bi-trash me-1"></i> Hapus
                                     </button>
                                 </form>
@@ -114,7 +118,7 @@
                                    class="form-control @error('lampiran') is-invalid @enderror" dusk="input-lampiran">
                             @error('lampiran')<div class="invalid-feedback" dusk="error-lampiran">{{ $message }}</div>@enderror
                         </div>
-                        <button type="submit" class="btn text-white" style="background-color: var(--sg-primary);" dusk="tombol-tambah-lampiran">
+                        <button type="submit" class="btn btn-utama" dusk="tombol-tambah-lampiran">
                             <i class="bi bi-plus-lg me-1"></i> Tambah Lampiran
                         </button>
                     </form>
@@ -128,18 +132,19 @@
 
         {{-- Navigasi langkah --}}
         @if ($beasiswaDidaftar)
-            <div class="card border-0 shadow-sm" style="border-radius: 12px;" dusk="navigasi-langkah">
-                <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <a href="{{ route('pendaftaran.dokumen.index', $pendaftaran) }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1"></i> Dokumen Wajib
-                    </a>
+            <div class="alur-navigasi" dusk="navigasi-langkah">
+                <a href="{{ route('pendaftaran.dokumen.index', $pendaftaran) }}" class="btn btn-kedua">
+                    ← Dokumen Wajib
+                </a>
+                <div class="kanan">
+                    @include('pendaftaran.tombol-draf')
                     @if ($jumlah === 0)
-                        <a href="{{ route('student.applications.confirm', $beasiswaDidaftar) }}" class="btn btn-outline-primary" dusk="lewati-lampiran">
-                            Lewati langkah ini <i class="bi bi-skip-forward ms-1"></i>
+                        <a href="{{ route('student.applications.confirm', $beasiswaDidaftar) }}" class="btn btn-utama" dusk="lewati-lampiran">
+                            Lewati langkah ini →
                         </a>
                     @else
-                        <a href="{{ route('student.applications.confirm', $beasiswaDidaftar) }}" class="btn text-white" style="background-color: var(--sg-primary);" dusk="lanjut-tinjau">
-                            Lanjut: Tinjau &amp; Kirim <i class="bi bi-arrow-right ms-1"></i>
+                        <a href="{{ route('student.applications.confirm', $beasiswaDidaftar) }}" class="btn btn-utama" dusk="lanjut-tinjau">
+                            Lanjut: Tinjau &amp; Kirim →
                         </a>
                     @endif
                 </div>

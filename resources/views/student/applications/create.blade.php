@@ -4,44 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Formulir Pendaftaran - ScholarGO</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('pendaftaran.gaya')
     <style>
-        :root { --green:#047857; --green-btn:#059669; --navy:#0f2744; --bg:#f5f7fb; --muted:#6b7280; }
-        * { box-sizing:border-box; }
-        body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
-        a { color:inherit; text-decoration:none; }
-        header { background:#fff; border-bottom:1px solid #e5e7eb; min-height:64px; padding:12px 32px; display:flex; align-items:center; }
-        .logo { font-size:20px; font-weight:700; }.logo b { color:var(--green-btn); font-weight:500; }
-        main { max-width:900px; margin:32px auto; padding:0 20px 48px; }
-        .back { color:var(--green); font-size:13px; font-weight:600; }
-        h1 { margin:20px 0 6px; font-size:26px; }.subtitle { color:var(--muted); font-size:14px; margin:0 0 22px; }
-        .steps { display:flex; gap:10px; margin:20px 0; }
-        .step { flex:1; padding:12px; border-radius:10px; background:#fff; border:1px solid #e5e7eb; color:var(--muted); font-size:12px; font-weight:600; }
-        .step.active { border-color:#6ee7b7; background:#ecfdf5; color:var(--green); }
-        .card { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:24px; margin-bottom:18px; }
-        h2 { font-size:16px; margin:0 0 16px; }.scholarship { color:var(--green); font-weight:600; }
+        .scholarship { color:#047857; font-weight:600; }
         .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-        label { display:block; font-size:12px; font-weight:600; margin-bottom:7px; }
-        input,select,textarea { display:block; width:100%; border:1px solid #cbd5e1; border-radius:9px; padding:11px 12px; color:#1f2937; font:inherit; font-size:13px; background:#fff; }
-        textarea { min-height:115px; resize:vertical; }.field.full { grid-column:1/-1; }
-        .hint { color:var(--muted); font-size:11px; margin-top:6px; }.error { color:#b91c1c; font-size:11px; margin-top:5px; }
-        .readonly { background:#f8fafc; }
-        .actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-        .btn { border:0; border-radius:9px; padding:12px 18px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-        .primary { background:var(--green-btn); color:#fff; }.secondary { background:#fff; border:1px solid #cbd5e1; color:#334155; }
-        @media(max-width:600px) { header{padding:15px 18px} main{margin-top:24px;padding:0 14px 36px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:18px}.steps{gap:6px}.step{padding:10px 6px;text-align:center;font-size:10px}.actions{align-items:stretch;flex-direction:column-reverse}.btn{width:100%} }
+        label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+        .field input, .field textarea { display:block; width:100%; padding:10px 12px; background:#fff; }
+        .field textarea { min-height:115px; resize:vertical; } .field.full { grid-column:1/-1; }
+        .field .readonly { background:#f8fafc; }
+        .hint { color:var(--muted); font-size:12px; margin-top:6px; } .error { color:#b91c1c; font-size:12px; margin-top:5px; }
+        @media(max-width:600px) { .grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } }
     </style>
 </head>
 <body>
 @include('partials.student-header')
-<main>
-    <a class="back" href="{{ route('student.scholarships.show', $scholarship) }}">← Kembali ke detail beasiswa</a>
+<main class="alur-daftar">
+    <a class="alur-kembali" href="{{ route('student.scholarships.show', $scholarship) }}">← Kembali ke detail beasiswa</a>
     @if(session('application_error'))
-        <div role="alert" style="margin-top:16px;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;color:#92400e;font-size:13px">{{ session('application_error') }}</div>
+        <div role="alert" style="margin-bottom:16px;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;color:#92400e;font-size:13px">{{ session('application_error') }}</div>
     @endif
     <h1>Formulir Pendaftaran</h1>
     <p class="subtitle">Lengkapi dan tinjau data sebelum mengirim pendaftaran.</p>
-    <div class="steps"><div class="step active">1 · Isi formulir</div><div class="step">2 · Dokumen wajib</div><div class="step">3 · Lampiran prestasi</div><div class="step">4 · Tinjau &amp; kirim</div></div>
+    @include('pendaftaran.langkah', ['aktif' => 1, 'beasiswaDidaftar' => $scholarship])
 
     <form method="POST" action="{{ route('student.applications.review', $scholarship) }}">
         @csrf
@@ -87,11 +71,11 @@
             </div>
         </section>
 
-        <div class="actions">
-            <a class="btn secondary" href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
-                <button class="btn secondary" type="submit" formaction="{{ route('student.applications.drafts.store', $scholarship) }}" formnovalidate>Simpan sebagai draf</button>
-                <button class="btn primary" type="submit" dusk="lanjut-dokumen">Lanjut: Dokumen Wajib →</button>
+        <div class="alur-navigasi">
+            <a class="btn btn-kedua" href="{{ route('student.applications.drafts.index') }}">Draf Saya</a>
+            <div class="kanan">
+                <button class="btn btn-kedua" type="submit" formaction="{{ route('student.applications.drafts.store', $scholarship) }}" formnovalidate>Simpan sebagai draf</button>
+                <button class="btn btn-utama" type="submit" dusk="lanjut-dokumen">Lanjut: Dokumen Wajib →</button>
             </div>
         </div>
     </form>

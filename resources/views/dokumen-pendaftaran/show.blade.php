@@ -3,6 +3,10 @@
 
 @section('title', 'Lihat Dokumen - ScholarGo')
 
+@push('styles')
+    @include('pendaftaran.gaya')
+@endpush
+
 @section('content')
     @php
         $bolehKelola = auth()->user()->can('kelolaDokumen', $pendaftaran);
@@ -19,13 +23,12 @@
         };
     @endphp
 
-    <div class="container py-4" style="max-width: 900px;">
+    <div class="alur-daftar">
         <div class="mb-4">
             <a href="{{ $bolehKelola ? $urlKelola : url('/') }}"
-               class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2"
-               style="color: var(--sg-primary); font-weight: 500;"
+               class="alur-kembali"
                dusk="kembali">
-                <i class="bi bi-arrow-left"></i> {{ $bolehKelola ? 'Kembali ke daftar dokumen' : 'Kembali' }}
+                ← {{ $bolehKelola ? 'Kembali ke daftar dokumen' : 'Kembali' }}
             </a>
             <h1 class="h3 fw-bold mb-1" style="color: var(--sg-secondary);">{{ $dokumen->persyaratan->nama_dokumen }}</h1>
             <p class="text-muted mb-0">{{ $pendaftaran->beasiswa->nama }} &middot; Pendaftar: {{ $pendaftaran->user->name }}</p>
@@ -73,17 +76,16 @@
 
                 <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
                     <a href="{{ $urlUnduh }}"
-                       class="btn text-white"
-                       style="background-color: var(--sg-primary);"
+                       class="btn btn-utama"
                        dusk="unduh-dokumen">
                         <i class="bi bi-download me-1"></i> Unduh
                     </a>
-                    <a href="{{ $urlFile }}" class="btn btn-outline-secondary" target="_blank" rel="noopener">
+                    <a href="{{ $urlFile }}" class="btn btn-kedua" target="_blank" rel="noopener">
                         <i class="bi bi-box-arrow-up-right me-1"></i> Buka di tab baru
                     </a>
                     @if ($bolehKelola && $dokumen->bisaDiganti())
                         <a href="{{ $urlKelola }}#{{ $pendaftaran->bisaUnggahDokumen() ? 'dokumen' : 'modal-dokumen' }}-{{ $dokumen->dokumen_persyaratan_id }}"
-                           class="btn btn-outline-primary">
+                           class="btn btn-kedua">
                             <i class="bi bi-arrow-repeat me-1"></i> Ganti File
                         </a>
                     @endif

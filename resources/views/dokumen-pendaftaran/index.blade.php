@@ -7,6 +7,10 @@
 
 @section('title', 'Upload Dokumen Persyaratan - ScholarGo')
 
+@push('styles')
+    @include('pendaftaran.gaya')
+@endpush
+
 @section('content')
     @php
         $daftarPersyaratan = $pendaftaran->beasiswa->dokumenPersyaratan;
@@ -29,15 +33,15 @@
         };
     @endphp
 
-    <div class="container py-4" style="max-width: 900px;">
+    <div class="alur-daftar">
         <div class="mb-4">
             @if ($beasiswaDidaftar)
-                <a href="{{ route('student.applications.create', $beasiswaDidaftar) }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;" dusk="kembali-ke-formulir">
-                    <i class="bi bi-arrow-left"></i> Kembali ke formulir
+                <a href="{{ route('student.applications.create', $beasiswaDidaftar) }}" class="alur-kembali" dusk="kembali-ke-formulir">
+                    ← Kembali ke formulir
                 </a>
             @else
-                <a href="{{ route('pendaftaran.dokumen.list') }}" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-2" style="color: var(--sg-primary); font-weight: 500;">
-                    <i class="bi bi-arrow-left"></i> Kembali ke Dokumen Saya
+                <a href="{{ route('pendaftaran.dokumen.list') }}" class="alur-kembali">
+                    ← Kembali ke Dokumen Saya
                 </a>
             @endif
             <h1 class="h3 fw-bold mb-1" style="color: var(--sg-secondary);">Upload Dokumen Persyaratan</h1>
@@ -157,12 +161,12 @@
 
                             <div class="d-flex flex-wrap gap-2 mt-3">
                                 <a href="{{ route('pendaftaran.dokumen.show', [$pendaftaran, $dokumen]) }}"
-                                   class="btn btn-sm btn-outline-secondary"
+                                   class="btn btn-sm btn-kedua"
                                    dusk="lihat-dokumen-{{ $persyaratan->id }}">
                                     <i class="bi bi-eye me-1"></i> Lihat Detail
                                 </a>
                                 <a href="{{ route('pendaftaran.dokumen.file', ['pendaftaran' => $pendaftaran, 'dokumen' => $dokumen, 'unduh' => 1]) }}"
-                                   class="btn btn-sm btn-outline-primary"
+                                   class="btn btn-sm btn-kedua"
                                    dusk="unduh-dokumen-{{ $persyaratan->id }}">
                                     <i class="bi bi-download me-1"></i> Unduh
                                 </a>
@@ -186,8 +190,7 @@
                                                accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
                                                dusk="input-file-{{ $persyaratan->id }}">
                                         <button type="submit"
-                                                class="btn text-white"
-                                                style="background-color: var(--sg-primary);"
+                                                class="btn btn-utama"
                                                 dusk="tombol-ganti-{{ $persyaratan->id }}">
                                             <i class="bi bi-arrow-repeat me-1"></i> Ganti File
                                         </button>
@@ -213,8 +216,7 @@
                                            accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
                                            dusk="input-file-{{ $persyaratan->id }}">
                                     <button type="submit"
-                                            class="btn text-white"
-                                            style="background-color: var(--sg-primary);"
+                                            class="btn btn-utama"
                                             dusk="tombol-unggah-{{ $persyaratan->id }}">
                                         <i class="bi bi-upload me-1"></i> Unggah
                                     </button>
@@ -244,25 +246,26 @@
 
         {{-- Navigasi langkah pendaftaran --}}
         @if ($beasiswaDidaftar)
-            <div class="card border-0 shadow-sm mt-4" style="border-radius: 12px;" dusk="navigasi-langkah">
-                <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <a href="{{ route('student.applications.create', $beasiswaDidaftar) }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1"></i> Kembali ke formulir
-                    </a>
+            <div class="alur-navigasi" dusk="navigasi-langkah">
+                <a href="{{ route('student.applications.create', $beasiswaDidaftar) }}" class="btn btn-kedua">
+                    ← Kembali ke formulir
+                </a>
+                <div class="kanan">
+                    @include('pendaftaran.tombol-draf')
                     @if ($jumlahTerunggah >= $jumlahWajib)
-                        <a href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}" class="btn text-white" style="background-color: var(--sg-primary);" dusk="lanjut-lampiran">
-                            Lanjut: Lampiran Prestasi <i class="bi bi-arrow-right ms-1"></i>
+                        <a href="{{ route('pendaftaran.lampiran.index', $pendaftaran) }}" class="btn btn-utama" dusk="lanjut-lampiran">
+                            Lanjut: Lampiran Prestasi →
                         </a>
                     @else
-                        <div class="text-end">
-                            <button type="button" class="btn btn-secondary" disabled dusk="lanjut-lampiran-nonaktif">
-                                Lanjut: Lampiran Prestasi <i class="bi bi-arrow-right ms-1"></i>
-                            </button>
-                            <div class="text-muted small mt-1">Unggah semua dokumen wajib dulu untuk lanjut.</div>
-                        </div>
+                        <button type="button" class="btn" disabled dusk="lanjut-lampiran-nonaktif">
+                            Lanjut: Lampiran Prestasi →
+                        </button>
                     @endif
                 </div>
             </div>
+            @if ($jumlahTerunggah < $jumlahWajib)
+                <div class="text-muted small text-end mt-2">Unggah semua dokumen wajib dulu untuk lanjut.</div>
+            @endif
         @endif
     </div>
 @endsection
