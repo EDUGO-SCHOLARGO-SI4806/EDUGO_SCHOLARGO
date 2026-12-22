@@ -22,7 +22,24 @@ class ScholarshipController extends Controller
 
     public function show(Beasiswa $scholarship)
     {
-        return view('admin.scholarships.show', compact('scholarship'));
+        $this->authorizeOwner($scholarship);
+
+        $matchingScholarship = Scholarship::where('id', $scholarship->id)->first()
+            ?? Scholarship::where('name', $scholarship->nama)->first();
+
+        $applicantCount = $matchingScholarship
+            ? ScholarshipApplication::submittedOnly()
+                ->where('scholarship_id', $matchingScholarship->id)
+                ->count()
+            : 0;
+
+        $matchingScholarshipId = $matchingScholarship?->id;
+
+        return view('admin.scholarships.show', compact(
+            'scholarship',
+            'applicantCount',
+            'matchingScholarshipId'
+        ));
     }
 
     public function create()

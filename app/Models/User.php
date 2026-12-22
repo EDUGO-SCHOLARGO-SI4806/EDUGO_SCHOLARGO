@@ -146,4 +146,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(ProfileDocument::class);
     }
+
+    public function favoriteBeasiswas(): BelongsToMany
+    {
+        return $this->belongsToMany(Beasiswa::class, 'beasiswa_favorites')->withTimestamps();
+    }
+
+    public function scholarshipApplications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class);
+    /**
+     * Relasi ke ScholarshipApplication (1-to-many)
+     */
+    public function scholarshipApplications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class, 'user_id');
+    }
 }

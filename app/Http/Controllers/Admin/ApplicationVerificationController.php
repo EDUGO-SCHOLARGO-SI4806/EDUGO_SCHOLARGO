@@ -42,6 +42,7 @@ class ApplicationVerificationController extends Controller
             $doc->application?->user?->notify(new DocumentVerificationFailed($doc));
         }
 
+
         $statusText = $isValid ? 'Valid' : 'Tidak Valid';
 
         return redirect()

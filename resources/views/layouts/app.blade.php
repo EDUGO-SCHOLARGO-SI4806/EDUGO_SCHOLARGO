@@ -492,11 +492,9 @@
                             @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
                             @if($unread)<span class="badge rounded-pill bg-danger">{{ $unread }}</span>@endif
                         @endauth
+                    </a>
                     <a href="{{ route('pendaftaran.dokumen.list') }}" class="nav-link {{ request()->routeIs('pendaftaran.dokumen.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-arrow-up"></i> Dokumen Saya
-                    </a>
-                    <a href="#" class="nav-link">
-                        <i class="bi bi-bell"></i> Notifikasi
                     </a>
                     @auth
                         <form method="POST" action="{{ route('logout') }}" class="d-inline m-0">

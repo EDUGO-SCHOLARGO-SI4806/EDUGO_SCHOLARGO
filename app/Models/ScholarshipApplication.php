@@ -3,22 +3,6 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class ScholarshipApplication extends Model
-{
-    public const STATUS_DRAFT = 'draft';
-    public const STATUS_SUBMITTED = 'submitted';
-
-    protected $fillable = ['user_id', 'scholarship_id', 'applicant_data', 'status', 'submitted_at'];
-
-    protected function casts(): array
-    {
-        return ['applicant_data' => 'array', 'submitted_at' => 'datetime'];
-    }
-
-    public function student(): BelongsTo
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,12 +18,6 @@ class ScholarshipApplication extends Model
     public const STATUS_VERIFIED  = ApplicationStatus::Verified->value;
     public const STATUS_PASSED    = ApplicationStatus::Passed->value;
     public const STATUS_FAILED    = ApplicationStatus::Failed->value;
-    public const STATUS_DRAFT     = 'draft';
-    public const STATUS_SUBMITTED = 'submitted';
-    public const STATUS_VERIFIED  = 'verified';
-    public const STATUS_REVISION  = 'revision';
-    public const STATUS_PASSED    = 'passed';
-    public const STATUS_FAILED    = 'failed';
 
     public const STATUS_LABELS = [
         self::STATUS_DRAFT     => 'Draft',
@@ -55,6 +33,7 @@ class ScholarshipApplication extends Model
         'scholarship_id',
         'user_id',
         'registration_code',
+        'applicant_data',
         'status',
         'motivation',
         'reviewer_note',
@@ -62,18 +41,15 @@ class ScholarshipApplication extends Model
         'submitted_at',
         'verified_at',
         'status_changed_at',
-        'submitted_at',
-        'verified_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'applicant_data'    => 'array',
             'submitted_at'      => 'datetime',
             'verified_at'       => 'datetime',
             'status_changed_at' => 'datetime',
-            'submitted_at' => 'datetime',
-            'verified_at'  => 'datetime',
         ];
     }
 
@@ -87,9 +63,11 @@ class ScholarshipApplication extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function scholarship(): BelongsTo
+    public function student(): BelongsTo
     {
-        return $this->belongsTo(Scholarship::class);
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(ApplicationDocument::class, 'scholarship_application_id');
@@ -183,9 +161,6 @@ class ScholarshipApplication extends Model
     {
         $enum = ApplicationStatus::tryFrom((string) $this->status);
 
-        return match ($this->status) {
-            self::STATUS_REVISION => 'bg-amber-50 text-amber-700 border-amber-200',
-            default               => ApplicationStatus::Draft->badgeClass(),
-        };
+        return $enum?->badgeClass() ?? ApplicationStatus::Draft->badgeClass();
     }
 }
