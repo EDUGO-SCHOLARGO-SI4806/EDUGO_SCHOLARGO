@@ -69,11 +69,5 @@ class Scholarship extends Model
     public function applications(): HasMany
     {
         return $this->hasMany(ScholarshipApplication::class);
-    /**
-     * Relasi daftar pendaftar beasiswa (PBI-28 / FR-10)
-     */
-    public function applications()
-    {
-        return $this->hasMany(ScholarshipApplication::class, 'scholarship_id');
     }
 }

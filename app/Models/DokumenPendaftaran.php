@@ -53,7 +53,7 @@ class DokumenPendaftaran extends Model
 
     public function pendaftaran(): BelongsTo
     {
-        return $this->belongsTo(Pendaftaran::class);
+        return $this->belongsTo(Fr09Pendaftaran::class, 'pendaftaran_id');
     }
 
     public function persyaratan(): BelongsTo
@@ -103,8 +103,8 @@ class DokumenPendaftaran extends Model
     public function bisaDiganti(): bool
     {
         return match ($this->pendaftaran->status) {
-            Pendaftaran::STATUS_DRAFT => true,
-            Pendaftaran::STATUS_DIKIRIM => $this->status_verifikasi === self::STATUS_MENUNGGU,
+            Fr09Pendaftaran::STATUS_DRAFT => true,
+            Fr09Pendaftaran::STATUS_DIKIRIM => $this->status_verifikasi === self::STATUS_MENUNGGU,
             default => false,
         };
     }

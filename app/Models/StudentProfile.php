@@ -51,6 +51,26 @@ class StudentProfile extends Model
     }
 
     /**
+     * PBI-09: daftar data dan dokumen utama yang belum dilengkapi
+     *
+     * @return list<string>
+     */
+    public function daftarBelumLengkap(): array
+    {
+        $data = [
+            'nim' => 'NIM', 'kampus' => 'Kampus', 'program_studi' => 'Program Studi', 'jenjang' => 'Jenjang',
+            'semester' => 'Semester', 'ipk' => 'IPK', 'phone' => 'No. HP',
+            'tanggal_lahir' => 'Tanggal Lahir', 'alamat' => 'Alamat',
+        ];
+        $dokumen = array_diff_key(
+            array_intersect_key(ProfileDocument::DOCUMENT_TYPES, array_flip(['ktm', 'transkrip', 'foto'])),
+            array_flip(ProfileDocument::where('user_id', $this->user_id)->pluck('document_type')->all())
+        );
+
+        return array_values(array_filter($data, fn ($field) => empty($this->$field), ARRAY_FILTER_USE_KEY) + $dokumen);
+    }
+
+    /**
      * Hitung persentase kelengkapan profil
      */
     public function completionPercentage(): int

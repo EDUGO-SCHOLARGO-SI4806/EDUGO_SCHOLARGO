@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\PendaftaranDokumenService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class ApplicationDocument extends Model
 {
@@ -45,6 +47,22 @@ class ApplicationDocument extends Model
             'is_valid'    => 'boolean',
             'verified_at' => 'datetime',
         ];
+    }
+
+    /** Disk tempat berkas tersimpan: publik, atau privat untuk unggahan FR-09. Null jika berkas tidak ada. */
+    public function diskBerkas(): ?string
+    {
+        if (! $this->file_path) {
+            return null;
+        }
+
+        foreach (['public', PendaftaranDokumenService::DISK] as $disk) {
+            if (Storage::disk($disk)->exists($this->file_path)) {
+                return $disk;
+            }
+        }
+
+        return null;
     }
 
     public function verifier(): BelongsTo

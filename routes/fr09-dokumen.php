@@ -37,7 +37,7 @@
 use App\Http\Controllers\DokumenPendaftaranController;
 use App\Http\Controllers\DokumenTerkirimController;
 use App\Http\Controllers\LampiranPrestasiController;
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')

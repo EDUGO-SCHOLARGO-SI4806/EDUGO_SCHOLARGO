@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

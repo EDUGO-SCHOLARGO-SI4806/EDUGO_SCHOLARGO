@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
+use App\Services\SinkronPendaftaran;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -53,6 +54,15 @@ class ScholarshipApplication extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function (self $application) {
+            if ($application->wasRecentlyCreated || $application->wasChanged('status')) {
+                app(SinkronPendaftaran::class)->statusBerubah($application);
+            }
+        });
+    }
+
     public function scholarship(): BelongsTo
     {
         return $this->belongsTo(Scholarship::class, 'scholarship_id');
@@ -79,6 +89,17 @@ class ScholarshipApplication extends Model
     public function scopeSubmittedOnly(Builder $query): Builder
     {
         return $query->where('status', '!=', self::STATUS_DRAFT);
+    }
+
+    /** Kelompok status untuk dashboard dan laporan (PBI-40, 41, 42). */
+    public function statusRingkas(): string
+    {
+        return match (ApplicationStatus::fromDatabase($this->status)) {
+            ApplicationStatus::Draft => 'draft',
+            ApplicationStatus::Submitted, ApplicationStatus::Verified => 'diproses',
+            ApplicationStatus::Passed => 'diterima',
+            ApplicationStatus::Failed => 'ditolak',
+        };
     }
 
     public function statusLabel(): string

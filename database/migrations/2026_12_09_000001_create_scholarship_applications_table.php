@@ -8,6 +8,21 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Tabel utama sudah dibuat oleh migrasi 2026_12_04.
+        if (Schema::hasTable('scholarship_applications')) {
+            Schema::table('scholarship_applications', function (Blueprint $table) {
+                if (! Schema::hasColumn('scholarship_applications', 'applicant_data')) {
+                    $table->json('applicant_data')->nullable();
+                }
+
+                if (! Schema::hasIndex('scholarship_applications', ['user_id', 'scholarship_id'], 'unique')) {
+                    $table->unique(['user_id', 'scholarship_id']);
+                }
+            });
+
+            return;
+        }
+
         Schema::create('scholarship_applications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -23,6 +38,19 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('scholarship_applications');
+        // Tabel dimiliki migrasi 2026_12_04 dan dihapus saat migrasi itu di-rollback.
+        if (! Schema::hasTable('scholarship_applications')) {
+            return;
+        }
+
+        Schema::table('scholarship_applications', function (Blueprint $table) {
+            if (Schema::hasIndex('scholarship_applications', ['user_id', 'scholarship_id'], 'unique')) {
+                $table->dropUnique(['user_id', 'scholarship_id']);
+            }
+
+            if (Schema::hasColumn('scholarship_applications', 'applicant_data')) {
+                $table->dropColumn('applicant_data');
+            }
+        });
     }
 };

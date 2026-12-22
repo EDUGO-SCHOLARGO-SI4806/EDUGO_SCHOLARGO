@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Fr09Beasiswa;
 use App\Models\DokumenPendaftaran;
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;

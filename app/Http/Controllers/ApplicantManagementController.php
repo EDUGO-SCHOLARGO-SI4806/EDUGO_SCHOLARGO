@@ -127,8 +127,8 @@ class ApplicantManagementController extends Controller
         $document = ApplicationDocument::where('scholarship_application_id', $application->id)
             ->findOrFail($docId);
 
-        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-            return response()->file(Storage::disk('public')->path($document->file_path));
+        if ($disk = $document->diskBerkas()) {
+            return response()->file(Storage::disk($disk)->path($document->file_path));
         }
 
         $profile = $application->user?->studentProfile;
@@ -193,8 +193,8 @@ HTML;
 
         $downloadName = $document->original_name ?: (str()->slug($document->document_name) . '.pdf');
 
-        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-            return Storage::disk('public')->download($document->file_path, $downloadName);
+        if ($disk = $document->diskBerkas()) {
+            return Storage::disk($disk)->download($document->file_path, $downloadName);
         }
 
         $content = "ScholarGO - Dokumen Pendaftar\n"

@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProfileDocument;
-use App\Models\ScholarshipRegistration;
+use App\Models\ScholarshipApplication;
 use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -57,26 +56,21 @@ class DashboardController extends Controller
      *   scholarship_id (int), nama (string), penyelenggara (string),
      *   tanggal (Carbon|null), status ('draft'|'diproses'|'diterima'|'ditolak').
      *
-     * Saat ini membaca tabel sementara scholarship_registrations.
-     * TODO PBI 22: selaraskan dengan tabel pendaftaran asli saat sudah masuk ke main.
+     * Dibaca dari tabel pendaftaran asli, scholarship_applications (PBI-22).
      */
     private function loadRegistrations(User $user): Collection
     {
-        if (! Schema::hasTable('scholarship_registrations')) {
-            return collect();
-        }
-
-        return ScholarshipRegistration::query()
+        return ScholarshipApplication::query()
             ->where('user_id', $user->id)
-            ->with(['beasiswa' => fn ($q) => $q->withTrashed()->select('id', 'nama', 'penyelenggara')])
+            ->with('scholarship:id,name,organizer')
             ->orderByDesc('created_at')
             ->get()
-            ->map(fn (ScholarshipRegistration $r) => [
-                'scholarship_id' => $r->beasiswa_id,
-                'nama'           => $r->beasiswa?->nama ?? '(beasiswa dihapus)',
-                'penyelenggara'  => $r->beasiswa?->penyelenggara ?? '-',
+            ->map(fn (ScholarshipApplication $r) => [
+                'scholarship_id' => $r->scholarship_id,
+                'nama'           => $r->scholarship?->name ?? '(beasiswa dihapus)',
+                'penyelenggara'  => $r->scholarship?->organizer ?? '-',
                 'tanggal'        => $r->submitted_at ?? $r->created_at,
-                'status'         => $r->status,
+                'status'         => $r->statusRingkas(),
             ]);
     }
 }

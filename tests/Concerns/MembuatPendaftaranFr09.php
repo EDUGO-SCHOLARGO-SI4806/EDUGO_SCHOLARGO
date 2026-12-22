@@ -2,10 +2,12 @@
 
 namespace Tests\Concerns;
 
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use App\Models\Scholarship;
+use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 
 /**
  * FR-09 (Salsabila) - data bantu untuk test alur pendaftaran 4 langkah + ganti dokumen.
@@ -14,10 +16,20 @@ trait MembuatPendaftaranFr09
 {
     protected function mahasiswa(string $nama = 'Budi Santoso'): User
     {
-        return User::factory()->create([
+        $user = User::factory()->create([
             'name' => $nama,
             'role' => User::ROLE_STUDENT,
         ]);
+
+        // Formulir pendaftaran mengambil data diri dari profil mahasiswa.
+        StudentProfile::create([
+            'user_id' => $user->id,
+            'ipk' => 3.75,
+            'semester' => 5,
+            ...Arr::except($this->dataFormulir(), 'motivation'),
+        ]);
+
+        return $user;
     }
 
     /** Beasiswa published, pendaftaran dibuka, tanpa syarat IPK/semester. */

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UploadDokumenRequest;
 use App\Models\DokumenPendaftaran;
 use App\Models\DokumenPersyaratan;
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
 use App\Models\User;
@@ -43,7 +43,7 @@ class DokumenPendaftaranController extends Controller
 
         $sudahDikirim = ScholarshipApplication::where('user_id', $user->id)
             ->where('scholarship_id', $scholarship->id)
-            ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
+            ->submittedOnly()
             ->exists();
 
         if (! $sudahDikirim) {

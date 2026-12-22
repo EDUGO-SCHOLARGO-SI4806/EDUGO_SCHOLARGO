@@ -32,7 +32,7 @@ class ScholarshipDetailController extends Controller
         $hasSubmittedApplication = $user?->role === User::ROLE_STUDENT
             && ScholarshipApplication::where('user_id', $user->id)
                 ->where('scholarship_id', $scholarship->id)
-                ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
+                ->submittedOnly()
                 ->exists();
         $hasDraftApplication = $user?->role === User::ROLE_STUDENT
             && ScholarshipApplication::where('user_id', $user->id)

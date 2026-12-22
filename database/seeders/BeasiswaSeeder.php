@@ -35,8 +35,6 @@ class BeasiswaSeeder extends Seeder
                 'status'          => 'published',
                 'tanggal_buka'    => $openDate,
                 'tanggal_tutup'   => $closeDate,
-                'tanggal_buka'    => now()->subDays(7),
-                'tanggal_tutup'   => now()->addDays($hari),
             ]);
 
             ScholarshipRequirement::updateOrCreate(

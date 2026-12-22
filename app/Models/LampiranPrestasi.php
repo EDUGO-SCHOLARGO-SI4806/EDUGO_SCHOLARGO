@@ -31,7 +31,7 @@ class LampiranPrestasi extends Model
 
     public function pendaftaran(): BelongsTo
     {
-        return $this->belongsTo(Pendaftaran::class);
+        return $this->belongsTo(Fr09Pendaftaran::class, 'pendaftaran_id');
     }
 
     public function isPdf(): bool

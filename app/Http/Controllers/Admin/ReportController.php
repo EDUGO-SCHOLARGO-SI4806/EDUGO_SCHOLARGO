@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Beasiswa;
-use App\Models\ScholarshipRegistration;
+use App\Models\ScholarshipApplication;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class ReportController extends Controller
@@ -162,8 +161,7 @@ class ReportController extends Controller
      *   scholarship_id (int), beasiswa (string), mahasiswa (string), email (string),
      *   status ('draft'|'diproses'|'diterima'|'ditolak'), tanggal (Carbon|null).
      *
-     * Saat ini membaca tabel sementara scholarship_registrations.
-     * TODO PBI 22: selaraskan dengan tabel pendaftaran asli saat sudah masuk ke main.
+     * Dibaca dari tabel pendaftaran asli, scholarship_applications (PBI-22).
      */
     private function loadRegistrations(): Collection
     {
@@ -172,22 +170,18 @@ class ReportController extends Controller
             return $this->demoRegistrations();
         }
 
-        if (! Schema::hasTable('scholarship_registrations')) {
-            return collect();
-        }
-
-        return ScholarshipRegistration::query()
+        return ScholarshipApplication::query()
             ->with([
                 'user:id,name,email',
-                'beasiswa' => fn ($q) => $q->withTrashed()->select('id', 'nama'),
+                'scholarship:id,name',
             ])
             ->get()
-            ->map(fn (ScholarshipRegistration $r) => [
-                'scholarship_id' => $r->beasiswa_id,
-                'beasiswa'       => $r->beasiswa?->nama ?? '(beasiswa dihapus)',
+            ->map(fn (ScholarshipApplication $r) => [
+                'scholarship_id' => $r->scholarship_id,
+                'beasiswa'       => $r->scholarship?->name ?? '(beasiswa dihapus)',
                 'mahasiswa'      => $r->user?->name ?? '-',
                 'email'          => $r->user?->email ?? '-',
-                'status'         => $r->status,
+                'status'         => $r->statusRingkas(),
                 'tanggal'        => $r->submitted_at ?? $r->created_at,
             ]);
     }

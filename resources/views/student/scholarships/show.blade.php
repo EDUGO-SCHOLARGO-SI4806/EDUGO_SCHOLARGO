@@ -497,10 +497,6 @@
                         <a href="{{ route('student.applications.receipt', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition">
                             Unduh Bukti Pendaftaran (PDF)
                         </a>
-                    @elseif($hasDraftApplication)
-                        <a href="{{ route('student.applications.create', $scholarship) }}" class="w-full block text-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl transition">
-                            Lanjutkan Draf Pendaftaran →
-                        </a>
                         @if(Route::has('pendaftaran.dokumen.dari-beasiswa'))
                             <a href="{{ route('pendaftaran.dokumen.dari-beasiswa', $scholarship) }}" class="w-full block text-center py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/30 transition">
                                 Lihat Dokumen Pendaftaran &rarr;

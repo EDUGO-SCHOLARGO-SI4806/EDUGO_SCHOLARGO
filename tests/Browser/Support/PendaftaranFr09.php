@@ -4,7 +4,7 @@ namespace Tests\Browser\Support;
 
 use App\Models\DokumenPendaftaran;
 use App\Models\Fr09Beasiswa;
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
 use App\Models\StudentProfile;

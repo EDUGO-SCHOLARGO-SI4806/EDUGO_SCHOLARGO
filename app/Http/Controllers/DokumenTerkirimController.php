@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UploadDokumenRequest;
 use App\Models\DokumenPendaftaran;
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use App\Services\PendaftaranDokumenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;

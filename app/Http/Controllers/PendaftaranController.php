@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pendaftaran;
 use App\Models\User;
+use App\Services\SinkronPendaftaran;
 use Illuminate\Http\Request;
 
 class PendaftaranController extends Controller
@@ -54,7 +55,7 @@ class PendaftaranController extends Controller
     }
 
     // PBI 36: mahasiswa membatalkan pendaftaran yang belum diverifikasi
-    public function batalkan(Request $request, Pendaftaran $pendaftaran)
+    public function batalkan(Request $request, Pendaftaran $pendaftaran, SinkronPendaftaran $sinkron)
     {
         $user = $request->user();
 
@@ -75,7 +76,7 @@ class PendaftaranController extends Controller
                 ->with('error', 'Pendaftaran yang sudah diverifikasi tidak dapat dibatalkan.');
         }
 
-        $pendaftaran->batalkan($data['alasan_pembatalan'] ?? null);
+        $sinkron->batalkan($pendaftaran, $data['alasan_pembatalan'] ?? null);
 
         // balik ke halaman asal (kartu di Pendaftaranku atau halaman detail)
         return back()->with('success', 'Pendaftaran berhasil dibatalkan.');

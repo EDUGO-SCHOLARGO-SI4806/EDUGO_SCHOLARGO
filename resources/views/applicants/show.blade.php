@@ -28,7 +28,7 @@
         ? implode(' · ', $subtitleParts)
         : 'Profil akademik belum dilengkapi';
 
-    $documentsPayload = $application->documents->map(function ($doc) {
+    $documentsPayload = $application->documents->map(function ($doc) use ($application) {
         $status = 'pending';
         if ($doc->is_valid === true || $doc->verification_status === 'valid') {
             $status = 'valid';

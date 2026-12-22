@@ -39,6 +39,6 @@ class Fr09Beasiswa extends Model
 
     public function pendaftaran(): HasMany
     {
-        return $this->hasMany(Pendaftaran::class, 'beasiswa_id');
+        return $this->hasMany(Fr09Pendaftaran::class, 'beasiswa_id');
     }
 }

@@ -164,6 +164,8 @@ class Beasiswa extends Model
     public function tahapanSeleksi(): HasMany
     {
         return $this->hasMany(TahapanSeleksi::class)->orderBy('urutan');
+    }
+
     public function favoritedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'beasiswa_favorites')->withTimestamps();
@@ -176,6 +178,7 @@ class Beasiswa extends Model
             Scholarship::updateOrCreate(
                 ['id' => $beasiswa->id],
                 [
+                    'user_id'     => $beasiswa->user_id,
                     'name'        => $beasiswa->nama,
                     'organizer'   => $beasiswa->penyelenggara,
                     'description' => $beasiswa->deskripsi,

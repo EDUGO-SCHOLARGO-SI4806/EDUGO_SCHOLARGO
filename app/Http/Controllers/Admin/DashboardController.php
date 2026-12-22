@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Beasiswa;
-use App\Models\ScholarshipRegistration;
+use App\Models\Scholarship;
+use App\Models\ScholarshipApplication;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -37,26 +36,20 @@ class DashboardController extends Controller
      * Kontrak: Collection berisi array dengan kunci
      *   scholarship_id (int), nama (string), draft, diproses, diterima, ditolak, total (int).
      *
-     * Saat ini membaca tabel sementara scholarship_registrations.
-     * TODO PBI 22: selaraskan dengan tabel pendaftaran asli saat sudah masuk ke main.
+     * Dibaca dari tabel pendaftaran asli, scholarship_applications (PBI-22).
      */
     private function registrationSummary(): Collection
     {
-        if (! Schema::hasTable('scholarship_registrations')) {
-            return collect();
-        }
-
-        $counts = ScholarshipRegistration::query()
-            ->selectRaw('beasiswa_id, status, COUNT(*) as jumlah')
-            ->groupBy('beasiswa_id', 'status')
+        $counts = ScholarshipApplication::query()
+            ->selectRaw('scholarship_id, status, COUNT(*) as jumlah')
+            ->groupBy('scholarship_id', 'status')
             ->get();
 
-        $names = Beasiswa::withTrashed()
-            ->whereIn('id', $counts->pluck('beasiswa_id')->unique())
-            ->pluck('nama', 'id');
+        $names = Scholarship::whereIn('id', $counts->pluck('scholarship_id')->unique())
+            ->pluck('name', 'id');
 
         return $counts
-            ->groupBy('beasiswa_id')
+            ->groupBy('scholarship_id')
             ->map(function (Collection $group, $id) use ($names) {
                 $row = [
                     'scholarship_id' => (int) $id,
@@ -68,9 +61,7 @@ class DashboardController extends Controller
                 ];
 
                 foreach ($group as $item) {
-                    if (array_key_exists($item->status, $row)) {
-                        $row[$item->status] = (int) $item->jumlah;
-                    }
+                    $row[$item->statusRingkas()] += (int) $item->jumlah;
                 }
 
                 $row['total'] = $row['draft'] + $row['diproses'] + $row['diterima'] + $row['ditolak'];

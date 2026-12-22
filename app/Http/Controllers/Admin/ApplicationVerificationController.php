@@ -10,6 +10,7 @@ use App\Http\Requests\VerifyDocumentRequest;
 use App\Models\ApplicationDocument;
 use App\Models\ScholarshipApplication;
 use App\Notifications\DocumentVerificationFailed;
+use App\Services\SinkronPendaftaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +35,7 @@ class ApplicationVerificationController extends Controller
         $doc->verified_by = auth()->id();
         $doc->verified_at = now();
         $doc->save();
+        app(SinkronPendaftaran::class)->dokumenDiperiksa($doc);
 
         $this->syncApplicationStatus($doc);
 
@@ -61,8 +63,8 @@ class ApplicationVerificationController extends Controller
         $doc = $this->findDocument($document);
         $filePath = (string) $doc->file_path;
 
-        if ($filePath !== '' && Storage::disk('public')->exists($filePath)) {
-            return response()->file(Storage::disk('public')->path($filePath));
+        if ($disk = $doc->diskBerkas()) {
+            return response()->file(Storage::disk($disk)->path($filePath));
         }
 
         if ($filePath !== '' && file_exists(public_path('storage/' . $filePath))) {
@@ -77,7 +79,18 @@ class ApplicationVerificationController extends Controller
      */
     private function findDocument(int $id): ApplicationDocument
     {
-        return ApplicationDocument::findOrFail($id);
+        $doc = ApplicationDocument::findOrFail($id);
+        $this->pastikanPemilik($doc->application);
+
+        return $doc;
+    }
+
+    /**
+     * Hanya penyelenggara pemilik beasiswa yang boleh memeriksa pendaftarnya.
+     */
+    private function pastikanPemilik(?ScholarshipApplication $application): void
+    {
+        abort_if((int) $application?->scholarship?->user_id !== (int) auth()->id(), 403, 'Anda tidak berhak mengelola pendaftar beasiswa milik penyelenggara lain.');
     }
 
     /**
@@ -105,7 +118,12 @@ class ApplicationVerificationController extends Controller
 
         $allValid = $docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID);
 
-        if ($allValid) {
+        if ($doc->is_valid === false) {
+            // PBI-38: dokumen tidak valid -> pendaftaran langsung ditolak.
+            $application->status = ScholarshipApplication::STATUS_FAILED;
+            $application->status_note = "Dokumen \"{$doc->document_name}\" tidak valid: {$doc->validation_note}";
+            $application->status_changed_at = now();
+        } elseif ($allValid) {
             $application->status = ScholarshipApplication::STATUS_VERIFIED;
             $application->verified_at = now();
         } else {
@@ -124,6 +142,8 @@ class ApplicationVerificationController extends Controller
         ScholarshipApplication $application,
         UpdateApplicationStatusAction $action
     ): RedirectResponse {
+        $this->pastikanPemilik($application);
+
         $targetStatus = ApplicationStatus::from($request->validated('status'));
 
         $action->execute(

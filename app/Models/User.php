@@ -152,9 +152,6 @@ class User extends Authenticatable
         return $this->belongsToMany(Beasiswa::class, 'beasiswa_favorites')->withTimestamps();
     }
 
-    public function scholarshipApplications(): HasMany
-    {
-        return $this->hasMany(ScholarshipApplication::class);
     /**
      * Relasi ke ScholarshipApplication (1-to-many)
      */

@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\DokumenPendaftaran;
 use App\Models\Fr09Beasiswa;
-use App\Models\Pendaftaran;
+use App\Models\Fr09Pendaftaran as Pendaftaran;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
 use App\Models\User;
@@ -124,6 +124,8 @@ class PendaftaranDokumenService
         $dokumen->versi = $dokumen->versi + 1;
         $dokumen->save();
 
+        app(SinkronPendaftaran::class)->dokumenDiganti($pathLama, $dokumen);
+
         // File lama dihapus setelah data baru tersimpan.
         if ($pathLama && $pathLama !== $dokumen->path) {
             Storage::disk(self::DISK)->delete($pathLama);
@@ -155,7 +157,7 @@ class PendaftaranDokumenService
 
         $sudahDikirim = ScholarshipApplication::where('user_id', $pendaftaran->user_id)
             ->where('scholarship_id', $scholarshipId)
-            ->where('status', ScholarshipApplication::STATUS_SUBMITTED)
+            ->submittedOnly()
             ->exists();
 
         return $sudahDikirim ? null : Scholarship::find($scholarshipId);

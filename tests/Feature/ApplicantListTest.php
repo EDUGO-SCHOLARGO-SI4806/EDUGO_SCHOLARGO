@@ -141,7 +141,7 @@ class ApplicantListTest extends TestCase
         $filled->assertOk();
         $filled->assertSee('2 Berkas');
         $filled->assertSee('1 valid');
-        $filled->assertSee('Lihat Detail');
+        $filled->assertSee('Periksa Berkas');
     }
 
     public function test_organizer_can_view_applicant_detail_and_preview_document(): void

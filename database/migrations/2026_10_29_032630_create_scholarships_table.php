@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Tabel sudah dibuat oleh migrasi 2026_10_28.
+        if (Schema::hasTable('scholarships')) {
+            return;
+        }
+
         Schema::create('scholarships', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -25,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('scholarships');
+        // Tabel dihapus oleh migrasi 2026_10_28.
     }
 };
