@@ -24,11 +24,11 @@
         <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-brand-50 text-brand-700 text-xs font-semibold rounded-full mb-2 border border-brand-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span>
-                Portal Mitra • Persyaratan & Kuota
+                PBI-13 • Kelola Persyaratan Terpadu
             </div>
-            <h2 class="text-2xl font-bold text-gray-900">Kelola Persyaratan, Dokumen, & Periode Beasiswa</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Kelola Persyaratan Terpadu Beasiswa</h2>
             <p class="text-sm text-gray-500 mt-1">
-                Tentukan kriteria kualifikasi (IPK & semester), daftar dokumen wajib, serta periode dan batas waktu pendaftaran beasiswa.
+                Atur kriteria akademik (IPK &amp; semester), daftar dokumen persyaratan, serta periode &amp; batas waktu pendaftaran dalam satu halaman terpadu.
             </p>
         </div>
 
@@ -103,23 +103,23 @@
                                 @endif
                             </td>
 
-                            <!-- Dokumen Wajib (PBI-14 / ED-14) -->
+                            <!-- Dokumen Wajib (Tab 2 PBI-13) -->
                             <td class="py-4 px-6">
                                 @php
                                     $docCount = $scholarship->requiredDocuments ? $scholarship->requiredDocuments->count() : 0;
                                     $mandatoryCount = $scholarship->requiredDocuments ? $scholarship->requiredDocuments->where('is_mandatory', true)->count() : 0;
                                 @endphp
                                 @if($docCount > 0)
-                                    <a href="{{ route('requirements.documents', $scholarship->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition">
+                                    <a href="{{ route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'dokumen']) }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                                         {{ $docCount }} Berkas ({{ $mandatoryCount }} Wajib)
                                     </a>
                                 @else
-                                    <span class="text-xs text-gray-400 italic">Belum diatur</span>
+                                    <a href="{{ route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'dokumen']) }}" class="text-xs text-gray-400 hover:text-brand-600 italic">+ Atur Dokumen</a>
                                 @endif
                             </td>
 
-                            <!-- Periode & Batas Waktu (PBI-15) -->
+                            <!-- Periode & Batas Waktu (Tab 3 PBI-13) -->
                             <td class="py-4 px-6">
                                 @if($scholarship->registrationPeriod)
                                     @php
@@ -127,17 +127,17 @@
                                     @endphp
                                     <div class="space-y-1">
                                         @if($period->isOpen())
-                                            <a href="{{ route('requirements.period', $scholarship->id) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                                            <a href="{{ route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'periode']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 Buka • Sisa {{ $period->daysRemaining() }} Hari
                                             </a>
                                         @elseif($period->isUpcoming())
-                                            <a href="{{ route('requirements.period', $scholarship->id) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">
+                                            <a href="{{ route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'periode']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                                 Mendatang
                                             </a>
                                         @else
-                                            <a href="{{ route('requirements.period', $scholarship->id) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                                            <a href="{{ route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'periode']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                                 Ditutup
                                             </a>
@@ -147,7 +147,7 @@
                                         </p>
                                     </div>
                                 @else
-                                    <a href="{{ route('requirements.period', $scholarship->id) }}" class="text-xs text-gray-400 hover:text-brand-600 italic">
+                                    <a href="{{ route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'periode']) }}" class="text-xs text-gray-400 hover:text-brand-600 italic">
                                         + Atur Jadwal
                                     </a>
                                 @endif
@@ -176,19 +176,9 @@
                                         <span>Preview</span>
                                     </a>
 
-                                    <a href="{{ route('requirements.edit', $scholarship->id) }}" class="px-3 py-1.5 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition inline-flex items-center gap-1.5" title="Atur Kriteria IPK & Semester">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                                        <span>Kriteria</span>
-                                    </a>
-
-                                    <a href="{{ route('requirements.documents', $scholarship->id) }}" class="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition inline-flex items-center gap-1.5" title="Atur Daftar Dokumen Wajib">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                                        <span>Dokumen</span>
-                                    </a>
-
-                                    <a href="{{ route('requirements.period', $scholarship->id) }}" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5" title="Atur Periode & Batas Waktu">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                        <span>Periode</span>
+                                    <a href="{{ route('requirements.edit', $scholarship->id) }}" class="px-4 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5" title="Kelola Persyaratan Terpadu (Kriteria, Dokumen, & Periode)">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                        <span>Kelola Persyaratan</span>
                                     </a>
                                 </div>
                             </td>

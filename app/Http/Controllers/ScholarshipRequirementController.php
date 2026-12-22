@@ -11,7 +11,8 @@ use Illuminate\Http\Request;
 class ScholarshipRequirementController extends Controller
 {
     /**
-     * Menampilkan daftar beasiswa, kriteria kualifikasi (PBI-13), dokumen wajib (PBI-14), dan periode pendaftaran (PBI-15)
+     * Menampilkan daftar beasiswa dan ringkasan persyaratan terpadu (PBI-13)
+     * (Kriteria Akademik, Dokumen Persyaratan, dan Periode Pendaftaran)
      */
     public function index()
     {
@@ -23,11 +24,13 @@ class ScholarshipRequirementController extends Controller
     }
 
     /**
-     * Menampilkan form untuk mengatur kriteria kualifikasi beasiswa (PBI-13)
+     * Menampilkan form terpadu kelola persyaratan beasiswa (PBI-13)
+     * Menggabungkan Kriteria IPK & Semester, Dokumen Wajib, dan Periode Pendaftaran
      */
     public function edit($id)
     {
         $scholarship = $this->getScholarship($id);
+        $scholarship->load(['requirement', 'requiredDocuments', 'registrationPeriod']);
         
         $requirement = $scholarship->requirement ?? new ScholarshipRequirement([
             'scholarship_id' => $scholarship->id,
@@ -35,7 +38,26 @@ class ScholarshipRequirementController extends Controller
             'min_semester' => 1,
         ]);
 
-        return view('requirements.edit', compact('scholarship', 'requirement'));
+        $period = $scholarship->registrationPeriod ?? new RegistrationPeriod([
+            'scholarship_id' => $scholarship->id,
+            'open_date'      => now()->toDateString(),
+            'close_date'     => now()->addDays(30)->toDateString(),
+            'is_active'      => true,
+            'description'    => "Periode pendaftaran {$scholarship->name}",
+        ]);
+
+        $presetDocuments = [
+            'Transkrip Nilai Akademik' => 'Transkrip nilai akademik semester terakhir yang disahkan oleh pihak fakultas/kampus.',
+            'Kartu Tanda Penduduk (KTP)' => 'Salinan identitas resmi KTP elektronik yang masih berlaku dan terbaca jelas.',
+            'Kartu Tanda Mahasiswa (KTM)' => 'Kartu identitas mahasiswa aktif dari perguruan tinggi asal.',
+            'Surat Rekomendasi Dosen / Kampus' => 'Surat rekomendasi resmi dari dosen pembimbing akademik atau pimpinan fakultas.',
+            'Surat Pernyataan Tidak Menerima Beasiswa Lain' => 'Surat pernyataan bermeterai bahwa pendaftar tidak sedang menerima beasiswa dari instansi lain.',
+            'Surat Keterangan Tidak Mampu (SKTM) / Slip Gaji Orang Tua' => 'Dokumen keterangan kondisi finansial keluarga dari kelurahan atau instansi terkait.',
+            'Motivation Letter / Esai Beasiswa' => 'Esai motivasi diri dan rencana kontribusi studi (maksimal 2 halaman).',
+            'Sertifikat Prestasi / Organisasi' => 'Piagam penghargaan akademik/non-akademik atau bukti keaktifan organisasi mahasiswa.',
+        ];
+
+        return view('requirements.manage', compact('scholarship', 'requirement', 'period', 'presetDocuments'));
     }
 
     /**
@@ -66,30 +88,17 @@ class ScholarshipRequirementController extends Controller
         );
 
         return redirect()
-            ->route('requirements.index')
-            ->with('success', "Kriteria kualifikasi untuk beasiswa '{$scholarship->name}' berhasil disimpan.");
+            ->route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'kriteria'])
+            ->with('success', "Kriteria akademik untuk beasiswa '{$scholarship->name}' berhasil disimpan.");
     }
 
     /**
      * Menampilkan halaman kelola daftar dokumen wajib per beasiswa (PBI-14 / ED-14)
+     * Terintegrasi ke antarmuka terpadu tab Dokumen (PBI-13)
      */
     public function documents($id)
     {
-        $scholarship = $this->getScholarship($id);
-
-        // Daftar rekomendasi dokumen umum beasiswa untuk memudahkan admin memilih
-        $presetDocuments = [
-            'Transkrip Nilai Akademik' => 'Transkrip nilai akademik semester terakhir yang disahkan oleh pihak fakultas/kampus.',
-            'Kartu Tanda Penduduk (KTP)' => 'Salinan identitas resmi KTP elektronik yang masih berlaku dan terbaca jelas.',
-            'Kartu Tanda Mahasiswa (KTM)' => 'Kartu identitas mahasiswa aktif dari perguruan tinggi asal.',
-            'Surat Rekomendasi Dosen / Kampus' => 'Surat rekomendasi resmi dari dosen pembimbing akademik atau pimpinan fakultas.',
-            'Surat Pernyataan Tidak Menerima Beasiswa Lain' => 'Surat pernyataan bermeterai bahwa pendaftar tidak sedang menerima beasiswa dari instansi lain.',
-            'Surat Keterangan Tidak Mampu (SKTM) / Slip Gaji Orang Tua' => 'Dokumen keterangan kondisi finansial keluarga dari kelurahan atau instansi terkait.',
-            'Motivation Letter / Esai Beasiswa' => 'Esai motivasi diri dan rencana kontribusi studi (maksimal 2 halaman).',
-            'Sertifikat Prestasi / Organisasi' => 'Piagam penghargaan akademik/non-akademik atau bukti keaktifan organisasi mahasiswa.',
-        ];
-
-        return view('requirements.documents', compact('scholarship', 'presetDocuments'));
+        return redirect()->route('requirements.edit', ['id' => $id, 'tab' => 'dokumen']);
     }
 
     /**
@@ -120,7 +129,7 @@ class ScholarshipRequirementController extends Controller
 
         if ($exists) {
             return redirect()
-                ->route('requirements.documents', $scholarship->id)
+                ->route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'dokumen'])
                 ->withErrors(['document_name' => "Dokumen '{$validated['document_name']}' sudah ada dalam daftar persyaratan beasiswa ini."])
                 ->withInput();
         }
@@ -133,7 +142,7 @@ class ScholarshipRequirementController extends Controller
         ]);
 
         return redirect()
-            ->route('requirements.documents', $scholarship->id)
+            ->route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'dokumen'])
             ->with('success', "Dokumen '{$validated['document_name']}' berhasil ditambahkan ke persyaratan beasiswa '{$scholarship->name}'.");
     }
 
@@ -152,7 +161,7 @@ class ScholarshipRequirementController extends Controller
         $statusLabel = $document->is_mandatory ? 'Wajib' : 'Opsional';
 
         return redirect()
-            ->route('requirements.documents', $scholarship->id)
+            ->route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'dokumen'])
             ->with('success', "Status dokumen '{$document->document_name}' berhasil diubah menjadi {$statusLabel}.");
     }
 
@@ -168,7 +177,7 @@ class ScholarshipRequirementController extends Controller
         $document->delete();
 
         return redirect()
-            ->route('requirements.documents', $scholarship->id)
+            ->route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'dokumen'])
             ->with('success', "Dokumen '{$docName}' berhasil dihapus dari daftar persyaratan.");
     }
 
@@ -177,17 +186,7 @@ class ScholarshipRequirementController extends Controller
      */
     public function period($id)
     {
-        $scholarship = $this->getScholarship($id);
-
-        $period = $scholarship->registrationPeriod ?? new RegistrationPeriod([
-            'scholarship_id' => $scholarship->id,
-            'open_date'      => now()->toDateString(),
-            'close_date'     => now()->addDays(30)->toDateString(),
-            'is_active'      => true,
-            'description'    => "Periode pendaftaran {$scholarship->name}",
-        ]);
-
-        return view('requirements.period', compact('scholarship', 'period'));
+        return redirect()->route('requirements.edit', ['id' => $id, 'tab' => 'periode']);
     }
 
     /**
@@ -223,7 +222,7 @@ class ScholarshipRequirementController extends Controller
         );
 
         return redirect()
-            ->route('requirements.period', $scholarship->id)
+            ->route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'periode'])
             ->with('success', "Periode pendaftaran beasiswa '{$scholarship->name}' berhasil diperbarui.");
     }
 
@@ -252,7 +251,7 @@ class ScholarshipRequirementController extends Controller
         }
 
         return redirect()
-            ->back()
+            ->route('requirements.edit', ['id' => $scholarship->id, 'tab' => 'periode'])
             ->with('success', $statusMsg);
     }
 

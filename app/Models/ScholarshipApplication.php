@@ -16,7 +16,6 @@ class ScholarshipApplication extends Model
     public const STATUS_DRAFT     = ApplicationStatus::Draft->value;
     public const STATUS_SUBMITTED = ApplicationStatus::Submitted->value;
     public const STATUS_VERIFIED  = ApplicationStatus::Verified->value;
-    public const STATUS_REVISION  = 'revision';
     public const STATUS_PASSED    = ApplicationStatus::Passed->value;
     public const STATUS_FAILED    = ApplicationStatus::Failed->value;
 
@@ -24,7 +23,6 @@ class ScholarshipApplication extends Model
         self::STATUS_DRAFT     => 'Draft',
         self::STATUS_SUBMITTED => 'Menunggu Verifikasi',
         self::STATUS_VERIFIED  => 'Diverifikasi',
-        self::STATUS_REVISION  => 'Perlu Revisi',
         self::STATUS_PASSED    => 'Lolos',
         self::STATUS_FAILED    => 'Tidak Lolos',
     ];
@@ -129,10 +127,6 @@ class ScholarshipApplication extends Model
             return (string) $this->status;
         }
 
-        if ($docs->contains(fn (ApplicationDocument $d): bool => $d->is_valid === false || $d->verification_status === ApplicationDocument::VERIFICATION_INVALID)) {
-            return self::STATUS_REVISION;
-        }
-
         if ($docs->every(fn (ApplicationDocument $d): bool => $d->is_valid === true || $d->verification_status === ApplicationDocument::VERIFICATION_VALID)) {
             return self::STATUS_VERIFIED;
         }
@@ -144,40 +138,22 @@ class ScholarshipApplication extends Model
     {
         $synced = $this->syncedStatus();
         $enum = ApplicationStatus::tryFrom($synced);
-        if ($enum !== null) {
-            return $enum->label();
-        }
 
-        return match ($synced) {
-            self::STATUS_REVISION => 'Perlu Revisi',
-            default               => ApplicationStatus::Draft->label(),
-        };
+        return $enum?->label() ?? ApplicationStatus::Draft->label();
     }
 
     public function studentStatusBadgeStyle(): string
     {
         $synced = $this->syncedStatus();
         $enum = ApplicationStatus::tryFrom($synced);
-        if ($enum !== null) {
-            return $enum->studentBadgeClass();
-        }
 
-        return match ($synced) {
-            self::STATUS_REVISION => 'bg-rose-50 text-rose-700 border-rose-200',
-            default               => ApplicationStatus::Draft->studentBadgeClass(),
-        };
+        return $enum?->studentBadgeClass() ?? ApplicationStatus::Draft->studentBadgeClass();
     }
 
     public function statusBadgeClass(): string
     {
         $enum = ApplicationStatus::tryFrom((string) $this->status);
-        if ($enum !== null) {
-            return $enum->badgeClass();
-        }
 
-        return match ($this->status) {
-            self::STATUS_REVISION => 'bg-amber-50 text-amber-700 border-amber-200',
-            default               => ApplicationStatus::Draft->badgeClass(),
-        };
+        return $enum?->badgeClass() ?? ApplicationStatus::Draft->badgeClass();
     }
 }
