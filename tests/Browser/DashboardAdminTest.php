@@ -5,7 +5,7 @@ namespace Tests\Browser;
 use App\Models\User;
 use Database\Seeders\AccountSeeder;
 use Database\Seeders\BeasiswaSeeder;
-use Database\Seeders\ScholarshipRegistrationSeeder;
+use Database\Seeders\ScholarshipApplicationSeeder;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -19,7 +19,7 @@ class DashboardAdminTest extends DuskTestCase
         parent::setUp();
         $this->seed(AccountSeeder::class);
         $this->seed(BeasiswaSeeder::class);
-        $this->seed(ScholarshipRegistrationSeeder::class);
+        $this->seed(ScholarshipApplicationSeeder::class);
     }
 
     // TC.DashAdmin.001 - Positive
