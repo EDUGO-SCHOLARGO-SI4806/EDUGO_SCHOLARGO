@@ -467,6 +467,9 @@
     @stack('styles')
 </head>
 <body>
+    @if(auth()->user()?->role === \App\Models\User::ROLE_STUDENT)
+        @include('partials.student-header')
+    @else
     <!-- Navbar -->
     <nav class="sg-navbar">
         <div class="container">
@@ -477,27 +480,44 @@
                 </a>
 
                 <div class="d-flex align-items-center gap-1">
-                    <a href="/" class="nav-link {{ request()->is('/') ? 'active' : '' }}">
-                        <i class="bi bi-house-door"></i> Beranda
+                    <a href="{{ route('beasiswa.index') }}" class="nav-link {{ request()->routeIs('beasiswa.*') ? 'active' : '' }}">
+                        Beranda
                     </a>
-                    <a href="{{ route('profile.show') }}" class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                        <i class="bi bi-person"></i> Profil
+                    <a href="{{ route('student.applications.index') }}" class="nav-link {{ request()->routeIs('student.applications.*') ? 'active' : '' }}">
+                        Pendaftaranku
                     </a>
-                    <a href="#" class="nav-link">
-                        <i class="bi bi-bell"></i> Notifikasi
+                    <a href="{{ route('notifications.index') }}" class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
+                        Notifikasi
+                        @auth
+                            @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
+                            @if($unread)<span class="badge rounded-pill bg-danger">{{ $unread }}</span>@endif
+                        @endauth
                     </a>
+                    <a href="{{ route('pendaftaran.dokumen.list') }}" class="nav-link {{ request()->routeIs('pendaftaran.dokumen.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-arrow-up"></i> Dokumen Saya
+                    </a>
+                    @auth
+                        <form method="POST" action="{{ route('logout') }}" class="d-inline m-0">
+                            @csrf
+                            <button type="submit" class="nav-link border-0 bg-transparent text-danger fw-medium" style="cursor: pointer;">
+                                Keluar
+                            </button>
+                        </form>
+                    @endauth
                 </div>
 
                 <div class="d-flex align-items-center gap-3">
-                    @isset($user)
-                        <a href="{{ route('profile.show') }}" class="nav-avatar text-decoration-none" title="{{ $user->name }}">
-                            {{ strtoupper(substr($user->name, 0, 2)) }}
+                    @php $navUser = $user ?? auth()->user(); @endphp
+                    @if($navUser)
+                        <a href="{{ route('profile.show') }}" class="nav-avatar text-decoration-none" title="{{ $navUser->name }}">
+                            {{ strtoupper(substr($navUser->name, 0, 2)) }}
                         </a>
-                    @endisset
+                    @endif
                 </div>
             </div>
         </div>
     </nav>
+    @endif
 
     <!-- Flash Messages -->
     <div class="container mt-3">

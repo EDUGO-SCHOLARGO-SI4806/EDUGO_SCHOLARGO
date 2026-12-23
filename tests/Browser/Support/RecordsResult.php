@@ -73,6 +73,8 @@ trait RecordsResult
         // EXTRA: screenshot() – mengambil screenshot bukti eksekusi test
         $browser->screenshot($filename);
 
+        $this->copyEvidenceToManualTesting($filename);
+
         $this->lastEvidence = $filename . '.png';
 
         return $filename . '.png';
@@ -161,5 +163,34 @@ trait RecordsResult
         usort($files, fn ($a, $b) => filemtime($b) - filemtime($a));
 
         return basename($files[0]);
+    }
+
+    /**
+     * Salin screenshot bukti PBI Sprint 2 (PBI-31, PBI-32, PBI-33) ke Testing/Edvince/.
+     */
+    private function copyEvidenceToManualTesting(string $filename): void
+    {
+        $pbiNumber = null;
+        if (preg_match('/\bPBI\s*#?\s*-?\s*(31|32|33)\b/i', $this->currentPbi, $matches)) {
+            $pbiNumber = $matches[1];
+        } elseif (preg_match('/^PBI(31|32|33)_/i', $filename, $matches)) {
+            $pbiNumber = $matches[1];
+        }
+
+        if ($pbiNumber === null) {
+            return;
+        }
+
+        $source = base_path('tests/Browser/screenshots/' . $filename . '.png');
+        if (!is_file($source)) {
+            return;
+        }
+
+        $targetDir = base_path('Testing/Edvince/PBI-' . $pbiNumber);
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0775, true);
+        }
+
+        copy($source, $targetDir . '/' . $filename . '.png');
     }
 }

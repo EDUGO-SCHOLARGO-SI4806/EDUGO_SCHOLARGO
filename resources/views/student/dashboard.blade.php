@@ -12,16 +12,6 @@
         a { text-decoration:none; color:inherit; }
 
         /* navbar */
-        .nav { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 32px; display:flex; align-items:center; gap:32px; }
-        .logo { display:flex; align-items:center; gap:8px; font-size:20px; color:var(--navy); }
-        .logo .emo { font-size:24px; line-height:1; }
-        .logo b { color:var(--green-btn); font-weight:400; }
-        .search { flex:0 1 296px; margin:0 auto 0 80px; }
-        .search input { width:100%; border:0; background:#f1f4f8; border-radius:8px; padding:11px 14px; font:inherit; font-size:14px; outline:none; }
-        .menu { display:flex; align-items:center; gap:30px; }
-        .menu a { font-size:14px; font-weight:500; color:var(--navy); }
-        .menu a.on { color:var(--green-btn); }
-        .avatar { width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; }
 
         .wrap { max-width:1216px; margin:0 auto; padding:24px 32px 48px; }
 
@@ -67,30 +57,13 @@
         .btn { display:inline-block; background:var(--green-btn); color:#fff; font-size:13px; font-weight:600; padding:9px 14px; border-radius:8px; }
         .btn.alt { background:#fff; color:var(--green); border:1px solid var(--green-btn); }
 
-        @media (max-width: 900px) { .search { display:none; } .stats { grid-template-columns:repeat(2,1fr); } }
-        @media (max-width: 600px) { .menu { display:none; } .info { grid-template-columns:1fr; } .stats { grid-template-columns:1fr 1fr; gap:12px; } }
+        @media (max-width: 900px) { .stats { grid-template-columns:repeat(2,1fr); } }
+        @media (max-width: 600px) { .info { grid-template-columns:1fr; } .stats { grid-template-columns:1fr 1fr; gap:12px; } }
     </style>
 </head>
 <body>
 
-<header class="nav">
-    <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
-
-    <form class="search" method="GET" action="{{ route('beasiswa.index') }}">
-        <input type="search" name="q" maxlength="100" placeholder="Cari Beasiswa" autocomplete="off">
-    </form>
-
-    <nav class="menu">
-        <a href="{{ route('beasiswa.index') }}">Beranda</a>
-        <a href="{{ route('student.dashboard') }}" class="on">Dashboard</a>
-        <a href="{{ route('profile.show') }}">Profil</a>
-        <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
-            @csrf
-            <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
-        </form>
-        <a href="{{ route('profile.show') }}" class="avatar" title="{{ $nama }}">{{ strtoupper(substr($nama, 0, 1)) }}</a>
-    </nav>
-</header>
+@include('partials.student-header')
 
 <main class="wrap">
     <section class="hero">

@@ -25,6 +25,9 @@
             <div class="progress mt-1" style="height: 6px; background: rgba(255,255,255,0.2); border-radius: 10px;">
                 <div class="progress-bar" role="progressbar" style="width: {{ $completionPercentage }}%; background: #48bb78; border-radius: 10px;" aria-valuenow="{{ $completionPercentage }}" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
+            @if ($belumLengkap = $profile->daftarBelumLengkap())
+                <p class="mt-2 mb-0" style="font-size: 0.85rem; opacity: 0.8;">Belum dilengkapi: {{ implode(', ', $belumLengkap) }}</p>
+            @endif
         </div>
     </div>
 

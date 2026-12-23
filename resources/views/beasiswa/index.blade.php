@@ -11,20 +11,6 @@
         body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--navy); }
         a { text-decoration:none; color:inherit; }
 
-        /*navbar*/
-        .nav { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 32px;
-               display:flex; align-items:center; gap:32px; }
-        .logo { display:flex; align-items:center; gap:8px; font-size:20px; color:var(--navy); }
-        .logo .emo { font-size:24px; line-height:1; }
-        .logo b { color:var(--green-btn); font-weight:400; }
-        .search { flex:0 1 296px; margin:0 auto 0 80px; }
-        .search input { width:100%; border:0; background:#f1f4f8; border-radius:8px; padding:11px 14px; font:inherit; font-size:14px; outline:none; }
-        .menu { display:flex; align-items:center; gap:30px; }
-        .menu a { font-size:14px; font-weight:500; color:var(--navy); }
-        .menu a.on { color:var(--green-btn); }
-        .avatar { width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff;
-                  display:flex; align-items:center; justify-content:center; font-size:14px; }
-
         .wrap { max-width:1216px; margin:0 auto; padding:24px 32px 48px; }
 
         /*heroo*/
@@ -75,9 +61,24 @@
 
         .foot { margin-top:24px; font-size:12px; color:var(--muted); }
 
-        @media (min-width: 1600px) { body { zoom: 1.2; } }
-        @media (max-width: 900px) { .grid { grid-template-columns:repeat(2,1fr); } .search { display:none; } }
-        @media (max-width: 600px) { .grid { grid-template-columns:1fr; } .menu { display:none; } .sel { width:100%; } }
+        /*faq (PBI-32)*/
+        .faq-section { margin-top:48px; padding-top:36px; border-top:1px solid #e5e7eb; display:grid; grid-template-columns:1fr 1.6fr; gap:36px; align-items:start; }
+        .faq-badge { display:inline-block; background:#e7f6ef; color:var(--green); font-size:12px; font-weight:600; padding:5px 12px; border-radius:999px; margin-bottom:12px; }
+        .faq-intro h2 { margin:0 0 10px; font-size:24px; line-height:1.3; color:var(--navy); }
+        .faq-intro p { margin:0; font-size:13px; line-height:1.65; color:var(--muted); }
+        .faq-list { display:flex; flex-direction:column; gap:12px; }
+        .faq-item { background:#fff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; transition:border-color .18s ease, box-shadow .18s ease; }
+        .faq-item.open { border-color:#a7f3d0; box-shadow:0 4px 14px rgba(5,150,105,.07); }
+        .faq-trigger { width:100%; background:transparent; border:0; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; text-align:left; font:inherit; font-size:14px; font-weight:600; color:var(--navy); cursor:pointer; }
+        .faq-trigger:hover { color:var(--green-btn); }
+        .faq-icon { width:28px; height:28px; border-radius:50%; background:#f1f5f9; color:var(--navy); display:inline-flex; align-items:center; justify-content:center; font-size:18px; font-weight:500; line-height:1; flex-shrink:0; transition:transform .2s ease, background .2s ease, color .2s ease; }
+        .faq-item.open .faq-icon { background:#e7f6ef; color:var(--green); transform:rotate(45deg); }
+        .faq-panel { display:none; padding:0 20px 18px; font-size:13px; line-height:1.65; color:#4b5563; }
+        .faq-item.open .faq-panel { display:block; }
+
+        @media (min-width: 1600px) { body { zoom: 1.2; } .sg-student-header { zoom: calc(1 / 1.2); } }
+        @media (max-width: 900px) { .grid { grid-template-columns:repeat(2,1fr); } .faq-section { grid-template-columns:1fr; gap:20px; } }
+        @media (max-width: 600px) { .grid { grid-template-columns:1fr; } .sel { width:100%; } }
     </style>
 </head>
 <body>
@@ -85,34 +86,14 @@
     $nama = auth()->user()?->name ?? 'Mahasiswa';
 @endphp
 
-<header class="nav">
-    <a href="{{ route('beasiswa.index') }}" class="logo"><span class="emo">🎓</span><span>Scholar<b>GO</b></span></a>
-
-    <div class="search">
-        <input form="filter-form" type="search" name="q" value="{{ $keyword }}"
-               maxlength="100" placeholder="Cari Beasiswa" autocomplete="off">
-    </div>
-
-    <nav class="menu">
-        <a href="{{ route('beasiswa.index') }}" class="on">Beranda</a>
-        @auth
-            @if (auth()->user()->role === \App\Models\User::ROLE_STUDENT)
-                <a href="{{ route('student.dashboard') }}">Dashboard</a>
-            @endif
-            <a href="{{ route('profile.show') }}">Profil</a>
-            <form method="POST" action="{{ route('logout') }}" style="display:inline; margin:0;">
-                @csrf
-                <button type="submit" style="background:none; border:none; color:#ef4444; font:inherit; font-size:14px; font-weight:500; cursor:pointer; padding:0;">Keluar</button>
-            </form>
-            <a href="{{ route('profile.show') }}" class="avatar" title="{{ $nama }}">{{ strtoupper(substr($nama, 0, 1)) }}</a>
-        @else
-            <a href="{{ route('login') }}">Masuk</a>
-            <a href="{{ route('register') }}">Daftar</a>
-        @endauth
-    </nav>
-</header>
+@include('partials.student-header', ['searchForm' => 'filter-form', 'searchValue' => $keyword])
 
 <main class="wrap">
+    @if (session('status'))
+        <div role="status" style="margin-bottom:16px;padding:12px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;color:#047857;font-size:13px;font-weight:600;">
+            {{ session('status') }}
+        </div>
+    @endif
     <form id="filter-form" method="GET" action="{{ route('beasiswa.index') }}">
         <section class="hero">
             <h1>Temukan &amp; Daftar Beasiswa Impianmu dengan Mudah</h1>
@@ -197,6 +178,11 @@
                         </svg>
                     </span>
                     {{ $b->penyelenggara }}
+                    @auth
+                        @if(auth()->user()->role === \App\Models\User::ROLE_STUDENT)
+                            @include('partials.liquid-heart', ['beasiswa' => $b, 'saved' => in_array($b->id, $bookmarkedIds, true)])
+                        @endif
+                    @endauth
                 </div>
 
                 <h3>{{ $b->nama }}</h3>
@@ -230,6 +216,82 @@
             Menampilkan {{ $beasiswas->firstItem() }}–{{ $beasiswas->lastItem() }} dari {{ $beasiswas->total() }} beasiswa
         @endif
     </div>
+
+    <!-- Pusat Bantuan / FAQ (PBI-32) -->
+    @php
+        $faqItems = request()->boolean('empty_faq') ? [] : [
+            [
+                'question' => 'Bagaimana cara mendaftar program beasiswa di ScholarGO?',
+                'answer'   => 'Pilih program beasiswa yang tersedia di halaman Beranda, lalu klik Lihat Detail untuk memeriksa syarat, dokumen wajib, dan jadwal pendaftaran. Pastikan profil akademik sudah lengkap sebelum mengirimkan pendaftaran.',
+            ],
+            [
+                'question' => 'Bagaimana cara mengetahui status kelengkapan dokumen persyaratan saya?',
+                'answer'   => 'Buka menu Pendaftaranku di bilah navigasi atas, lalu klik Lihat Detail pada program beasiswa yang kamu ikuti. Di sana tercantum status setiap dokumen persyaratan: Valid, Tidak Valid, atau Belum diperiksa.',
+            ],
+            [
+                'question' => "Apa yang harus saya lakukan jika dokumen ditandai 'Tidak Valid'?",
+                'answer'   => 'Masuk ke halaman detail pendaftaran melalui menu Pendaftaranku dan baca kotak Catatan revisi penyelenggara pada dokumen yang ditandai Tidak Valid. Segera perbaiki berkas sesuai arahan revisi sebelum batas waktu pendaftaran berakhir.',
+            ],
+            [
+                'question' => 'Apa perbedaan status Menunggu Verifikasi dan Dalam Seleksi?',
+                'answer'   => 'Menunggu Verifikasi berarti berkasmu sedang dalam pemeriksaan penyelenggara. Dalam Seleksi berarti seluruh dokumen persyaratanmu telah dinyatakan valid dan kamu sedang mengikuti tahapan seleksi.',
+            ],
+            [
+                'question' => 'Apakah saya bisa memantau batas waktu pendaftaran setiap beasiswa?',
+                'answer'   => 'Ya, sisa hari pendaftaran ditampilkan pada setiap kartu beasiswa di Beranda serta pada halaman Detail Beasiswa. Kamu juga dapat memakai filter Batas Waktu untuk mencari beasiswa yang akan segera ditutup.',
+            ],
+        ];
+    @endphp
+
+    <section class="faq-section" aria-labelledby="faq-heading">
+        <div class="faq-intro">
+            <span class="faq-badge">Pusat Bantuan</span>
+            <h2 id="faq-heading">Pertanyaan yang sering ditanyakan</h2>
+            <p>Temukan jawaban cepat seputar alur pendaftaran beasiswa, kelengkapan berkas, dan status verifikasi dokumen di ScholarGO.</p>
+        </div>
+
+        <div class="faq-list" id="faq-accordion">
+            @forelse ($faqItems as $index => $faq)
+                <div class="faq-item">
+                    <button type="button"
+                            class="faq-trigger"
+                            aria-expanded="false"
+                            aria-controls="faq-panel-{{ $index }}">
+                        <span>{{ $faq['question'] }}</span>
+                        <span class="faq-icon" aria-hidden="true">+</span>
+                    </button>
+                    <div id="faq-panel-{{ $index }}" class="faq-panel">
+                        {{ $faq['answer'] }}
+                    </div>
+                </div>
+            @empty
+                <div class="faq-empty" style="background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:28px 24px;text-align:center;color:#64748b;font-size:14px;">
+                    <strong style="display:block;color:#0f172a;font-size:15px;margin-bottom:4px;">Belum ada pertanyaan FAQ yang tersedia</strong>
+                    <span>Informasi pertanyaan yang sering ditanyakan akan segera ditampilkan di sini.</span>
+                </div>
+            @endforelse
+        </div>
+    </section>
 </main>
+
+<script>
+    document.querySelectorAll('#faq-accordion .faq-trigger').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const item = button.closest('.faq-item');
+            const isOpen = item.classList.contains('open');
+
+            document.querySelectorAll('#faq-accordion .faq-item.open').forEach(function (openItem) {
+                if (openItem !== item) {
+                    openItem.classList.remove('open');
+                    const openBtn = openItem.querySelector('.faq-trigger');
+                    if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            item.classList.toggle('open', !isOpen);
+            button.setAttribute('aria-expanded', String(!isOpen));
+        });
+    });
+</script>
 </body>
 </html>

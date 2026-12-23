@@ -13,6 +13,8 @@
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -55,8 +57,9 @@
     @endphp
 
     <!-- Sidebar Mitra / Admin -->
-    <aside class="w-64 bg-navy-900 text-gray-300 flex flex-col justify-between hidden md:flex shrink-0">
-        <div>
+    {{-- Setinggi layar dan menempel, supaya tombol Keluar di bawah selalu terlihat --}}
+    <aside class="w-64 h-screen sticky top-0 bg-navy-900 text-gray-300 flex-col justify-between hidden md:flex shrink-0">
+        <div class="flex-1 min-h-0 overflow-y-auto">
             <!-- Logo Header -->
             <div class="px-6 py-6 border-b border-navy-800 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
@@ -106,6 +109,11 @@
                         <span>Persyaratan & Kuota</span>
                     </a>
 
+                    <a href="{{ route('applicants.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ request()->routeIs('applicants.*') ? 'bg-brand-600 text-white font-medium shadow-md shadow-brand-600/30' : 'text-gray-400 hover:text-white hover:bg-navy-800/80 transition' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        <span>Data Pendaftar</span>
+                    </a>
+
                     <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-navy-800/80 transition">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                         <span>Pengaturan</span>
@@ -136,21 +144,22 @@
         </div>
 
         <!-- User Profile Footer -->
-        <div class="p-4 border-t border-navy-800 flex items-center justify-between">
+        <div class="p-4 border-t border-navy-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-brand-700 text-white flex items-center justify-center font-bold text-xs uppercase">
                     {{ \Illuminate\Support\Str::of($authUser?->name ?? 'User')->substr(0, 2)->upper() }}
                 </div>
                 <div class="text-xs">
-                    <p class="font-semibold text-white truncate max-w-[120px]">{{ $authUser?->name ?? 'Pengguna' }}</p>
+                    <p class="font-semibold text-white truncate max-w-[100px]">{{ $authUser?->name ?? 'Pengguna' }}</p>
                     <p class="text-gray-400 text-[10px]">{{ $isOrganizer ? 'Penyelenggara Mitra' : ($authUser?->roleLabel() ?? 'Administrator') }}</p>
                 </div>
             </div>
             @auth
             <form action="{{ route('logout') }}" method="POST" class="inline">
                 @csrf
-                <button type="submit" class="text-gray-400 hover:text-rose-400 transition p-1.5 rounded-lg hover:bg-navy-800" title="Keluar / Logout">
+                <button type="submit" class="flex items-center gap-1.5 text-xs font-semibold text-gray-300 hover:text-rose-400 transition p-1.5 rounded-lg hover:bg-navy-800" title="Keluar / Logout">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a2 2 0 01-2-2V7a2 2 0 012-2h4a3 3 0 013 3v1" /></svg>
+                    Keluar
                 </button>
             </form>
             @endauth
@@ -176,6 +185,13 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
                     <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
                 </button>
+                @auth
+                {{-- Sidebar disembunyikan di layar kecil, jadi tombol Keluar ditaruh di sini --}}
+                <form action="{{ route('logout') }}" method="POST" class="md:hidden">
+                    @csrf
+                    <button type="submit" class="text-sm font-semibold text-rose-600 hover:text-rose-700 p-1.5">Keluar</button>
+                </form>
+                @endauth
             </div>
         </header>
 

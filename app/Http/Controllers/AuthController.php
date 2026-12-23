@@ -63,7 +63,22 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
-        $validated = $request->validate([
+        $validated = $this->validateRegistration($request);
+        $user = $this->createRegisteredUser($validated);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return $this->redirectBasedOnRole($user)
+            ->with('success', "Pendaftaran berhasil! Selamat datang, {$user->name}.");
+    }
+
+    /**
+     * Memvalidasi input pendaftaran akun baru
+     */
+    private function validateRegistration(Request $request): array
+    {
+        return $request->validate([
             'name'     => 'required|string|max:150',
             'email'    => 'required|email|unique:users,email|max:150',
             'password' => 'required|string|min:8|confirmed',
@@ -78,21 +93,21 @@ class AuthController extends Controller
             'password.min'       => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'role.required'      => 'Pilih peran akun Anda.',
-            'role.in'             => 'Peran akun yang dipilih tidak valid.',
+            'role.in'            => 'Peran akun yang dipilih tidak valid.',
         ]);
+    }
 
-        $user = User::create([
+    /**
+     * Membuat akun pengguna baru dari data registrasi yang valid
+     */
+    private function createRegisteredUser(array $validated): User
+    {
+        return User::create([
             'name'     => trim($validated['name']),
             'email'    => strtolower(trim($validated['email'])),
             'password' => Hash::make($validated['password']),
             'role'     => $validated['role'],
         ]);
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return $this->redirectBasedOnRole($user)
-            ->with('success', "Pendaftaran berhasil! Selamat datang, {$user->name}.");
     }
 
     /**
