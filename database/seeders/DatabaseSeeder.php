@@ -178,5 +178,8 @@ class DatabaseSeeder extends Seeder
                 $period
             );
         }
+
+        // PBI 40-42: data pendaftaran untuk dashboard & laporan (butuh akun & beasiswa)
+        $this->call(ScholarshipApplicationSeeder::class);
     }
 }
