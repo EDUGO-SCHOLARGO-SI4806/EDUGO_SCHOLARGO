@@ -42,19 +42,17 @@ class PendaftaranDokumenService
      * Siapkan data dokumen untuk mahasiswa yang sedang mendaftar.
      * Aman dipanggil berkali-kali: data yang sudah ada dipakai ulang.
      */
-    public function siapkan(User $user, Scholarship $scholarship): Pendaftaran
-    {
-        $salinan = $this->salinanBeasiswa($scholarship);
+public function siapkan(User $user, Scholarship $scholarship): Pendaftaran
+{
+    $salinan = $this->salinanBeasiswa($scholarship);
 
-        if ($salinan->dokumenPersyaratan()->count() === 0) {
-            $this->salinDokumenWajib($salinan, $scholarship);
-        }
+    $this->salinDokumenWajib($salinan, $scholarship);
 
-        return Pendaftaran::firstOrCreate(
-            ['user_id' => $user->id, 'beasiswa_id' => $salinan->id],
-            ['status' => Pendaftaran::STATUS_DRAFT]
-        );
-    }
+    return Pendaftaran::firstOrCreate(
+        ['user_id' => $user->id, 'beasiswa_id' => $salinan->id],
+        ['status' => Pendaftaran::STATUS_DRAFT]
+    );
+}
 
     /** Data dokumen milik mahasiswa untuk beasiswa ini (null kalau belum ada). */
     public function cari(User $user, Scholarship $scholarship): ?Pendaftaran
@@ -180,23 +178,42 @@ class PendaftaranDokumenService
         return $salinan;
     }
 
-    private function salinDokumenWajib(Fr09Beasiswa $salinan, Scholarship $scholarship): void
-    {
-        $scholarship->loadMissing('requiredDocuments');
+private function salinDokumenWajib(Fr09Beasiswa $salinan, Scholarship $scholarship): void
+{
+    $scholarship->load('requiredDocuments');
 
-        if ($scholarship->requiredDocuments->isEmpty()) {
+    if ($scholarship->requiredDocuments->isEmpty()) {
+        if ($salinan->dokumenPersyaratan()->count() === 0) {
             $salinan->dokumenPersyaratan()->createMany(self::DOKUMEN_BAWAAN);
-
-            return;
         }
 
-        foreach ($scholarship->requiredDocuments->values() as $idx => $doc) {
-            $salinan->dokumenPersyaratan()->create([
-                'nama_dokumen' => $doc->document_name,
+        return;
+    }
+
+    $namaAktif = [];
+
+    foreach ($scholarship->requiredDocuments->values() as $idx => $doc) {
+        $namaAktif[] = $doc->document_name;
+
+        $salinan->dokumenPersyaratan()->updateOrCreate(
+            ['nama_dokumen' => $doc->document_name],
+            [
                 'keterangan' => $doc->description,
                 'wajib' => (bool) ($doc->is_mandatory ?? true),
                 'urutan' => $idx + 1,
-            ]);
-        }
+            ]
+        );
     }
-}
+
+    // Hapus dokumen lama/bawaan yang sudah tidak ada di daftar penyelenggara,
+    // kecuali jika sudah ada mahasiswa yang terlanjur mengunggah file-nya.
+    $sudahDiunggahIds = DokumenPendaftaran::query()
+        ->pluck('dokumen_persyaratan_id')
+        ->unique()
+        ->all();
+
+    $salinan->dokumenPersyaratan()
+        ->whereNotIn('nama_dokumen', $namaAktif)
+        ->when(! empty($sudahDiunggahIds), fn ($q) => $q->whereNotIn('id', $sudahDiunggahIds))
+        ->delete();
+}}
